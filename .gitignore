@@ -1,0 +1,24 @@
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.env
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+coverage/
+test-results/
+playwright-report/
+.run/
+
+# Audio, weights and analysis data never belong in git
+fixtures/generated/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ckpt
+*.th
+*.sqlite3*

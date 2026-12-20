@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import { ChevronsLeft, ChevronsRight, Dumbbell, Library, Moon, Settings, Sun } from '@lucide/vue'
+import { useI18n } from 'vue-i18n'
+import { useTheme } from '@/composables/useTheme'
+import { useLibraryStore } from '@/stores/library'
+import { useWorkspaceStore } from '@/stores/workspace'
+
+defineProps<{ collapsed: boolean }>()
+const library = useLibraryStore()
+const workspace = useWorkspaceStore()
+const { choice, resolved } = useTheme()
+const { t } = useI18n()
+
+function toggleTheme(): void {
+  choice.value = resolved.value === 'dark' ? 'light' : 'dark'
+}
+</script>
+
+<template>
+  <nav class="sidebar" :class="{ collapsed }" :aria-label="t('app.name')">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="var(--accent)" />
+        <path d="M6 11h9M6 16h20M18 21h8" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <div v-if="!collapsed">
+        <strong>{{ t('app.name') }}</strong>
+        <span class="meta">{{ t('app.tagline') }}</span>
+      </div>
+    </div>
+
+    <RouterLink to="/" class="link" :title="collapsed ? t('app.library') : undefined">
+      <Library :size="16" aria-hidden="true" /><span>{{ t('app.library') }}</span>
+    </RouterLink>
+    <RouterLink to="/exercises" class="link" :title="collapsed ? t('app.exercises') : undefined">
+      <Dumbbell :size="16" aria-hidden="true" /><span>{{ t('app.exercises') }}</span>
+    </RouterLink>
+
+    <section v-if="!collapsed && library.recent.length" class="recent">
+      <h2 class="label">{{ t('app.recent') }}</h2>
+      <RouterLink v-for="project in library.recent" :key="project.id" :to="`/song/${project.id}`" class="link song">
+        <span class="music">{{ project.title }}</span>
+      </RouterLink>
+    </section>
+
+    <div class="bottom">
+      <RouterLink to="/settings" class="link" :title="collapsed ? t('app.settings') : undefined">
+        <Settings :size="16" aria-hidden="true" /><span>{{ t('app.settings') }}</span>
+      </RouterLink>
+      <div class="tools">
+        <button class="btn quiet small icon" :aria-label="t('app.theme')" :title="t('app.theme')" @click="toggleTheme">
+          <Moon v-if="resolved === 'light'" :size="15" /><Sun v-else :size="15" />
+        </button>
+        <button
+          class="btn quiet small icon" :aria-label="collapsed ? t('app.expand') : t('app.collapse')"
+          @click="workspace.layout.sidebarCollapsed = !workspace.layout.sidebarCollapsed"
+        >
+          <ChevronsRight v-if="collapsed" :size="15" /><ChevronsLeft v-else :size="15" />
+        </button>
+      </div>
+      <p v-if="!collapsed" class="meta local">{{ library.connected ? t('app.local') : t('app.offline') }}</p>
+    </div>
+  </nav>
+</template>
+
+<style scoped lang="scss">
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 216px;
+  height: 100%;
+  padding: 14px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+
+  &.collapsed {
+    width: 56px;
+    align-items: center;
+
+    .link span {
+      display: none;
+    }
+
+    .tools {
+      flex-direction: column;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 18px;
+
+  strong {
+    display: block;
+    font-family: var(--font-music);
+    font-size: 17px;
+    line-height: 1.1;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+
+  &.router-link-exact-active {
+    background: var(--surface);
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  &.song span {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.recent {
+  margin-top: 18px;
+
+  h2 {
+    padding: 0 10px 4px;
+  }
+}
+
+.bottom {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.tools {
+  display: flex;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.local {
+  padding: 0 10px;
+  font-size: 11px;
+}
+</style>

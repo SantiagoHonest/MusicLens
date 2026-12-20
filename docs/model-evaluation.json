@@ -1,0 +1,687 @@
+{
+ "profile": "standard",
+ "reports": [
+  {
+   "fixture": "piano_chords",
+   "audioSeconds": 33.5,
+   "totalSeconds": 35.4,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 6.22,
+     "peakRssMb": 481
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 5.87,
+     "peakRssMb": 777
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 3.23,
+     "peakRssMb": 308
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 15.75,
+     "peakRssMb": 1007
+    }
+   ],
+   "pulseClear": true,
+   "key": "C mayor",
+   "expectedKey": "C major",
+   "form": [
+    "A",
+    "B"
+   ],
+   "messages": [],
+   "beats": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667,
+    "meanAbsErrorMs": 6.1
+   },
+   "downbeats": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "meanAbsErrorMs": 6.1
+   },
+   "chordTriadShare": 0.998,
+   "chordExactShare": 0.832,
+   "notes": {
+    "stem:other · basic-pitch": {
+     "reference": 96,
+     "estimated": 89,
+     "matched": 85,
+     "precision": 0.955,
+     "recall": 0.885,
+     "f1": 0.919,
+     "offsetAccuracy": 0.988,
+     "meanOnsetDeviationMs": 1.7,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:2 · yourmt3": {
+     "reference": 96,
+     "estimated": 91,
+     "matched": 88,
+     "precision": 0.967,
+     "recall": 0.917,
+     "f1": 0.941,
+     "offsetAccuracy": 0.966,
+     "meanOnsetDeviationMs": -6.0,
+     "onsetToleranceMs": 50
+    },
+    "mezcla completa · yourmt3": {
+     "reference": 96,
+     "estimated": 91,
+     "matched": 88,
+     "precision": 0.967,
+     "recall": 0.917,
+     "f1": 0.941,
+     "offsetAccuracy": 0.966,
+     "meanOnsetDeviationMs": -6.0,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "other": 15.2
+   }
+  },
+  {
+   "fixture": "ensemble",
+   "audioSeconds": 30.3,
+   "totalSeconds": 22.9,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 2.83,
+     "peakRssMb": 556
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 3.48,
+     "peakRssMb": 969
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 2.79,
+     "peakRssMb": 300
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 11.73,
+     "peakRssMb": 1355
+    }
+   ],
+   "pulseClear": true,
+   "key": "C mayor",
+   "expectedKey": "A minor",
+   "form": [
+    "A"
+   ],
+   "messages": [],
+   "beats": {
+    "precision": 0.941,
+    "recall": 1.0,
+    "f1": 0.97,
+    "meanAbsErrorMs": 0.0
+   },
+   "downbeats": {
+    "precision": 0.923,
+    "recall": 1.0,
+    "f1": 0.96,
+    "meanAbsErrorMs": 0.0
+   },
+   "chordTriadShare": 0.958,
+   "chordExactShare": 0.958,
+   "notes": {
+    "stem:drums · yourmt3": {
+     "reference": 144,
+     "estimated": 136,
+     "matched": 106,
+     "precision": 0.779,
+     "recall": 0.736,
+     "f1": 0.757,
+     "offsetAccuracy": 0.698,
+     "meanOnsetDeviationMs": -4.2,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · basic-pitch": {
+     "reference": 48,
+     "estimated": 51,
+     "matched": 42,
+     "precision": 0.824,
+     "recall": 0.875,
+     "f1": 0.848,
+     "offsetAccuracy": 0.476,
+     "meanOnsetDeviationMs": 5.5,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · yourmt3": {
+     "reference": 48,
+     "estimated": 25,
+     "matched": 24,
+     "precision": 0.96,
+     "recall": 0.5,
+     "f1": 0.658,
+     "offsetAccuracy": 0.625,
+     "meanOnsetDeviationMs": -6.9,
+     "onsetToleranceMs": 50
+    },
+    "stem:other · basic-pitch": {
+     "reference": 132,
+     "estimated": 286,
+     "matched": 110,
+     "precision": 0.385,
+     "recall": 0.833,
+     "f1": 0.526,
+     "offsetAccuracy": 0.382,
+     "meanOnsetDeviationMs": -4.6,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:2 · yourmt3": {
+     "reference": 180,
+     "estimated": 142,
+     "matched": 134,
+     "precision": 0.944,
+     "recall": 0.744,
+     "f1": 0.832,
+     "offsetAccuracy": 0.351,
+     "meanOnsetDeviationMs": -5.7,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:88 · yourmt3": {
+     "reference": 180,
+     "estimated": 11,
+     "matched": 4,
+     "precision": 0.364,
+     "recall": 0.022,
+     "f1": 0.042,
+     "offsetAccuracy": 0.0,
+     "meanOnsetDeviationMs": -10.4,
+     "onsetToleranceMs": 50
+    },
+    "mezcla completa · yourmt3": {
+     "reference": 180,
+     "estimated": 178,
+     "matched": 148,
+     "precision": 0.831,
+     "recall": 0.822,
+     "f1": 0.827,
+     "offsetAccuracy": 0.378,
+     "meanOnsetDeviationMs": -5.6,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "drums": 19.5,
+    "bass": 4.0,
+    "other": 8.0
+   }
+  },
+  {
+   "fixture": "aba",
+   "audioSeconds": 53.9,
+   "totalSeconds": 27.2,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 2.68,
+     "peakRssMb": 573
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 4.46,
+     "peakRssMb": 1065
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 3.26,
+     "peakRssMb": 330
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 14.34,
+     "peakRssMb": 922
+    }
+   ],
+   "pulseClear": true,
+   "key": "D menor",
+   "expectedKey": "D minor",
+   "form": [
+    "A",
+    "B",
+    "A'"
+   ],
+   "messages": [],
+   "beats": {
+    "precision": 0.99,
+    "recall": 1.0,
+    "f1": 0.995,
+    "meanAbsErrorMs": 7.0
+   },
+   "downbeats": {
+    "precision": 0.96,
+    "recall": 1.0,
+    "f1": 0.98,
+    "meanAbsErrorMs": 5.2
+   },
+   "chordTriadShare": 0.864,
+   "chordExactShare": 0.719,
+   "sectionBoundaries": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "meanAbsErrorMs": 8.2
+   },
+   "notes": {
+    "stem:drums · yourmt3": {
+     "reference": 96,
+     "estimated": 91,
+     "matched": 87,
+     "precision": 0.956,
+     "recall": 0.906,
+     "f1": 0.93,
+     "offsetAccuracy": 0.989,
+     "meanOnsetDeviationMs": -3.2,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · basic-pitch": {
+     "reference": 72,
+     "estimated": 75,
+     "matched": 71,
+     "precision": 0.947,
+     "recall": 0.986,
+     "f1": 0.966,
+     "offsetAccuracy": 0.014,
+     "meanOnsetDeviationMs": 0.5,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · yourmt3": {
+     "reference": 72,
+     "estimated": 28,
+     "matched": 20,
+     "precision": 0.714,
+     "recall": 0.278,
+     "f1": 0.4,
+     "offsetAccuracy": 0.55,
+     "meanOnsetDeviationMs": -5.9,
+     "onsetToleranceMs": 50
+    },
+    "stem:other · basic-pitch": {
+     "reference": 184,
+     "estimated": 329,
+     "matched": 141,
+     "precision": 0.429,
+     "recall": 0.766,
+     "f1": 0.55,
+     "offsetAccuracy": 0.511,
+     "meanOnsetDeviationMs": -4.1,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:2 · yourmt3": {
+     "reference": 256,
+     "estimated": 106,
+     "matched": 106,
+     "precision": 1.0,
+     "recall": 0.414,
+     "f1": 0.586,
+     "offsetAccuracy": 0.462,
+     "meanOnsetDeviationMs": -7.7,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:88 · yourmt3": {
+     "reference": 256,
+     "estimated": 9,
+     "matched": 9,
+     "precision": 1.0,
+     "recall": 0.035,
+     "f1": 0.068,
+     "offsetAccuracy": 0.222,
+     "meanOnsetDeviationMs": -5.2,
+     "onsetToleranceMs": 50
+    },
+    "mezcla completa · yourmt3": {
+     "reference": 256,
+     "estimated": 143,
+     "matched": 135,
+     "precision": 0.944,
+     "recall": 0.527,
+     "f1": 0.677,
+     "offsetAccuracy": 0.459,
+     "meanOnsetDeviationMs": -7.2,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "drums": 23.0,
+    "bass": 19.7,
+    "other": 25.9
+   }
+  },
+  {
+   "fixture": "variable_tempo",
+   "audioSeconds": 32.0,
+   "totalSeconds": 21.4,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 2.65,
+     "peakRssMb": 537
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 3.59,
+     "peakRssMb": 829
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 2.62,
+     "peakRssMb": 290
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 10.54,
+     "peakRssMb": 1152
+    }
+   ],
+   "pulseClear": true,
+   "key": "C mayor",
+   "expectedKey": "C major",
+   "form": [
+    "A",
+    "A'",
+    "A''"
+   ],
+   "messages": [],
+   "beats": {
+    "precision": 1.0,
+    "recall": 0.729,
+    "f1": 0.843,
+    "meanAbsErrorMs": 7.9
+   },
+   "downbeats": {
+    "precision": 0.667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "meanAbsErrorMs": 3.9
+   },
+   "chordTriadShare": 0.998,
+   "chordExactShare": 0.434,
+   "notes": {
+    "stem:other · basic-pitch": {
+     "reference": 156,
+     "estimated": 158,
+     "matched": 155,
+     "precision": 0.981,
+     "recall": 0.994,
+     "f1": 0.987,
+     "offsetAccuracy": 0.955,
+     "meanOnsetDeviationMs": 0.2,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:2 · yourmt3": {
+     "reference": 156,
+     "estimated": 144,
+     "matched": 143,
+     "precision": 0.993,
+     "recall": 0.917,
+     "f1": 0.953,
+     "offsetAccuracy": 1.0,
+     "meanOnsetDeviationMs": -4.9,
+     "onsetToleranceMs": 50
+    },
+    "mezcla completa · yourmt3": {
+     "reference": 156,
+     "estimated": 144,
+     "matched": 143,
+     "precision": 0.993,
+     "recall": 0.917,
+     "f1": 0.953,
+     "offsetAccuracy": 1.0,
+     "meanOnsetDeviationMs": -4.9,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "other": 42.2
+   }
+  },
+  {
+   "fixture": "no_pulse",
+   "audioSeconds": 42.0,
+   "totalSeconds": 22.4,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 2.45,
+     "peakRssMb": 559
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 4.16,
+     "peakRssMb": 813
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 2.7,
+     "peakRssMb": 295
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 10.87,
+     "peakRssMb": 1150
+    }
+   ],
+   "pulseClear": false,
+   "key": "G mayor",
+   "expectedKey": null,
+   "form": [
+    "A",
+    "B",
+    "C"
+   ],
+   "messages": [
+    "transcription: YourMT3+ no detectó notas en la mezcla."
+   ],
+   "notes": {
+    "stem:other · basic-pitch": {
+     "reference": 21,
+     "estimated": 31,
+     "matched": 6,
+     "precision": 0.194,
+     "recall": 0.286,
+     "f1": 0.231,
+     "offsetAccuracy": 0.833,
+     "meanOnsetDeviationMs": 4.7,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "other": 37.3
+   }
+  },
+  {
+   "fixture": "long_form",
+   "audioSeconds": 211.0,
+   "totalSeconds": 60.1,
+   "models": [
+    {
+     "model": "beat-this",
+     "device": "mps",
+     "seconds": 3.41,
+     "peakRssMb": 686
+    },
+    {
+     "model": "demucs",
+     "device": "mps",
+     "seconds": 12.36,
+     "peakRssMb": 2228
+    },
+    {
+     "model": "basic-pitch",
+     "device": "cpu",
+     "seconds": 6.58,
+     "peakRssMb": 524
+    },
+    {
+     "model": "yourmt3",
+     "device": "mps",
+     "seconds": 34.1,
+     "peakRssMb": 1653
+    }
+   ],
+   "pulseClear": true,
+   "key": "D menor",
+   "expectedKey": "D minor",
+   "form": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A'"
+   ],
+   "messages": [],
+   "beats": {
+    "precision": 0.992,
+    "recall": 0.927,
+    "f1": 0.958,
+    "meanAbsErrorMs": 7.0
+   },
+   "downbeats": {
+    "precision": 0.989,
+    "recall": 0.969,
+    "f1": 0.979,
+    "meanAbsErrorMs": 5.7
+   },
+   "chordTriadShare": 0.864,
+   "chordExactShare": 0.708,
+   "sectionBoundaries": {
+    "precision": 1.0,
+    "recall": 0.727,
+    "f1": 0.842,
+    "meanAbsErrorMs": 4.5
+   },
+   "notes": {
+    "stem:drums · yourmt3": {
+     "reference": 384,
+     "estimated": 383,
+     "matched": 354,
+     "precision": 0.924,
+     "recall": 0.922,
+     "f1": 0.923,
+     "offsetAccuracy": 0.938,
+     "meanOnsetDeviationMs": -4.1,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · basic-pitch": {
+     "reference": 288,
+     "estimated": 291,
+     "matched": 285,
+     "precision": 0.979,
+     "recall": 0.99,
+     "f1": 0.984,
+     "offsetAccuracy": 0.014,
+     "meanOnsetDeviationMs": -0.3,
+     "onsetToleranceMs": 50
+    },
+    "stem:bass · yourmt3": {
+     "reference": 288,
+     "estimated": 87,
+     "matched": 58,
+     "precision": 0.667,
+     "recall": 0.201,
+     "f1": 0.309,
+     "offsetAccuracy": 0.638,
+     "meanOnsetDeviationMs": -8.1,
+     "onsetToleranceMs": 50
+    },
+    "stem:other · basic-pitch": {
+     "reference": 736,
+     "estimated": 1302,
+     "matched": 557,
+     "precision": 0.428,
+     "recall": 0.757,
+     "f1": 0.547,
+     "offsetAccuracy": 0.485,
+     "meanOnsetDeviationMs": -4.2,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:2 · yourmt3": {
+     "reference": 1024,
+     "estimated": 431,
+     "matched": 430,
+     "precision": 0.998,
+     "recall": 0.42,
+     "f1": 0.591,
+     "offsetAccuracy": 0.442,
+     "meanOnsetDeviationMs": -8.1,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:24 · yourmt3": {
+     "reference": 1024,
+     "estimated": 17,
+     "matched": 6,
+     "precision": 0.353,
+     "recall": 0.006,
+     "f1": 0.012,
+     "offsetAccuracy": 0.333,
+     "meanOnsetDeviationMs": -9.6,
+     "onsetToleranceMs": 50
+    },
+    "mix:yourmt3:88 · yourmt3": {
+     "reference": 1024,
+     "estimated": 45,
+     "matched": 45,
+     "precision": 1.0,
+     "recall": 0.044,
+     "f1": 0.084,
+     "offsetAccuracy": 0.444,
+     "meanOnsetDeviationMs": -14.4,
+     "onsetToleranceMs": 50
+    },
+    "mezcla completa · yourmt3": {
+     "reference": 1024,
+     "estimated": 580,
+     "matched": 539,
+     "precision": 0.929,
+     "recall": 0.526,
+     "f1": 0.672,
+     "offsetAccuracy": 0.462,
+     "meanOnsetDeviationMs": -8.7,
+     "onsetToleranceMs": 50
+    }
+   },
+   "stemsSdrDb": {
+    "drums": 22.9,
+    "bass": 20.1,
+    "other": 26.1
+   }
+  }
+ ]
+}

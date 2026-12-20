@@ -1,0 +1,84 @@
+# Arquitectura
+
+```
+Navegador (Vue 3 + Quasar)            127.0.0.1:8765
+  ├─ REST /api/v1 + SSE  ───────────►  API FastAPI ──► SQLite (WAL)  ◄── worker (proceso aparte)
+  ├─ audio por HTTP Range ─────────►   (sirve también la interfaz)          │ 1 trabajo pesado a la vez
+  └─ bus de interfaz (SSE + ack) ◄──   ▲                                    ▼
+                                       │                       run_job (grupo de procesos propio)
+Claude Code / cliente MCP ── stdio ──► servidor MCP ── lee la base         │
+                           ── HTTP (127.0.0.1:8766, Bearer) ─┘              ▼
+Ollama (opcional) ◄── mentor (API) ── mismas herramientas     runners de modelos (venv aislado, subprocesos)
+```
+
+## Piezas
+
+| Pieza | Responsabilidad | Por qué así |
+|---|---|---|
+| `music-engine` | Decodificación, features, ritmo, armonía, estructura, actividad, motivos, roles, comparación y exportación MIDI. Sin dependencias web. | Se prueba y reutiliza sola (scripts de evaluación, MCP). |
+| `model-runners` | Un entorno con torch 2.16, demucs 4.1, beat-this 1.1, basic-pitch 0.4 (ONNX) y mt3-infer 0.2 + transformers 4.45.1. | Sus versiones chocan con las de la app (transformers, numpy, setuptools). Como subproceso, la memoria se libera al terminar y se puede cancelar con `killpg`. |
+| API | Contratos Pydantic, persistencia, seguridad, streaming SSE, Range de audio, overlay de correcciones, exportaciones, mentor. | Una sola fuente de verdad para web, MCP y mentor. |
+| Worker | Cola persistente en SQLite, un proceso por trabajo, medición de RSS, cancelación real, recuperación tras caída. | Si el worker muere, al arrancar marca el trabajo como `interrupted` y conserva el último análisis bueno. |
+| Web | Biblioteca, workspace, motor de audio y paneles de detalle. | Canvas para lo denso; DOM accesible para lo navegable. |
+| MCP | Las 19 herramientas, más recursos y prompts. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
+
+## Flujo de un análisis
+
+1. **Importación.** Se valida la extensión, el tamaño, la duración y el espacio libre. El original se guarda en solo
+   lectura y se calcula su SHA-256.
+2. **Etapas.** `pipeline.py` ejecuta `decode → features → beats → separation → transcription → harmony → structure →
+   motifs → summary`. Cada etapa escribe su resultado parcial a través de un `Sink`, que en la API es
+   `DatabaseSink`. La interfaz lo recibe por SSE y refresca solo esa parte.
+3. **Caché.** Va en `cache/<sha[:32]>/`. Cada resultado de modelo se identifica por modelo, versión, SHA de pesos y
+   parámetros. Reanalizar con el mismo perfil es casi instantáneo, y dos proyectos con el mismo audio comparten caché.
+4. **Persistencia.** Pistas y notas se guardan como filas indexadas, para consultar por rango. Pulsos, acordes,
+   secciones, eventos y motivos se guardan como artefactos JSON por ejecución, con ids estables.
+5. **Correcciones.** Son entradas versionadas, por ejemplo `note.update`, `chord.set` o `section.split`, con
+   deshacer y rehacer. Se aplican al leer y se identifican por contenido (altura e inicio, tiempo), no por id, para
+   que sobrevivan a un nuevo análisis.
+
+## Modelos y alternativas
+
+| Etapa | Principal | Alternativa real si falta |
+|---|---|---|
+| Pulso y compás | Beat This! | librosa beat tracking + regla de pulso claro |
+| Separación | Demucs htdemucs (6 stems en perfil profundo) | Sin stems; se avisa |
+| Transcripción | Basic Pitch por stem y YourMT3+ sobre la mezcla, como fuentes alternativas por pista | Basic Pitch sobre la mezcla |
+| Armonía, tonalidad, estructura, motivos, roles | Algoritmos propios explicables (chroma CQT, Viterbi, Krumhansl, novedad, recurrencia) | — |
+
+No se mezclan automáticamente notas de distintas fuentes: cada pista guarda todas sus fuentes y el usuario elige la
+activa.
+
+**Decisión:** se sustituyó All-In-One por Beat This!. All-In-One necesita madmom y natten, que no compilan de forma
+fiable en ARM, y los modelos de madmom tienen licencia no comercial. Beat This! es MIT, funciona en MPS y midió
+F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor propio (ver TEST_REPORT).
+
+## Audio en el navegador
+
+- Un único `AudioContext` a 44,1 kHz. La reproducción es una lista de **segmentos**, cada uno con la regla «el
+  tiempo de canción `from` suena en el instante de contexto `startsAt`».
+- Un seek o la vuelta de un bucle crean un segmento nuevo; todas las capas se programan contra el mismo segmento.
+- El audio llega en trozos de 1 s (PCM16 por HTTP Range, caché LRU de 24) con fundidos de 6 ms.
+- Las notas MIDI se sintetizan con osciladores, y la interfaz marca esa escucha como reconstrucción.
+- Un limitador protege la salida maestra. Original y stems son modos de escucha excluyentes.
+- Las velocidades 0,5–0,9× se sirven pre-renderizadas por el servidor con `atempo` de FFmpeg, que conserva la
+  altura.
+- Sincronía medida con `OfflineAudioContext`: menos de 0,1 ms entre audio y notas (ver TEST_REPORT).
+
+## Seguridad
+
+- `LocalOnlyMiddleware`: Host debe ser `127.0.0.1` o `localhost`, y Origin debe estar en la lista local, lo que
+  impide el DNS rebinding.
+- Toda mutación exige el token `x-musiclens-token`. Se guarda en un archivo de la carpeta de datos con permisos
+  `0600`.
+- Las rutas de archivo se construyen desde UUID validados y se rechaza cualquier escape de la carpeta.
+- Los nombres de archivo subidos no se usan como rutas.
+- El servidor MCP no expone shell ni archivos. Las acciones de interfaz no inician reproducción. Crear ejercicios o
+  anotaciones exige `confirm=true`.
+
+## Memoria (M5, 16 GB)
+
+- Un solo trabajo pesado a la vez, y cada modelo en su propio proceso.
+- Con menos de 4 GB disponibles se activa el modo de baja memoria: YourMT3+ procesa lotes de 1 en vez de 4.
+- El pico medido fue 2,2 GB (Demucs sobre 3:31).
+- El mentor rechaza conversar mientras hay un análisis en marcha.

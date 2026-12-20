@@ -1,0 +1,26 @@
+[project]
+name = "musiclens-model-runners"
+version = "0.1.0"
+description = "Isolated environment for the heavy audio models MusicLens runs as subprocesses"
+requires-python = "==3.11.*"
+dependencies = [
+  "demucs==4.1.0",
+  "beat-this==1.1.0",
+  "basic-pitch==0.4.0",
+  "onnxruntime>=1.19",
+  "mt3-infer==0.2.0",
+  "transformers==4.45.1", # version YourMT3 was published with; v5 removed modules it imports
+  "soundfile>=0.13.1",
+  "setuptools<81",
+]
+
+[tool.uv]
+package = false
+# basic-pitch runs through its bundled ONNX weights, so the CoreML and TensorFlow backends are not needed.
+override-dependencies = [
+  "coremltools ; sys_platform == 'never'",
+  "tensorflow-macos ; sys_platform == 'never'",
+  "tensorflow ; sys_platform == 'never'",
+]
+# Resolve only for Apple Silicon; the x86_64 markers would otherwise pin torch 2.2.
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]

@@ -1,0 +1,70 @@
+/* Design tokens. Every colour in the app comes from here. */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --panel: #efeee9;
+  --text: #202522;
+  --text-2: #5b635d;
+  --border: #daddd6;
+  --border-strong: #8b938c;
+  --accent: #28665b;
+  --accent-soft: #dfe9e5;
+  --on-accent: #ffffff;
+  --focus: #176fca;
+  --danger: #a33b2c;
+  --warning: #8a5a12;
+  --warning-soft: #f5ead6;
+  --selection: rgb(23 111 202 / 14%);
+  --loop: rgb(40 102 91 / 16%);
+  --grid: #e7e6e0;
+  --grid-strong: #cfd0c9;
+
+  --role-base: #8064a2;
+  --role-colchon: #518f91;
+  --role-pulso: #b17b36;
+  --role-melodia: #426eae;
+  --role-destellos: #b36c91;
+  --role-tension: #b55c4c;
+  --role-teclas: #64835a;
+  --role-ritmo: #707a86;
+  --role-none: #8b938c;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  /* New York, the macOS system serif, names musical things: sections, chords and songs. */
+  --font-music: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --shadow: 0 1px 2px rgb(32 37 34 / 8%), 0 8px 24px rgb(32 37 34 / 10%);
+}
+
+:root[data-theme='dark'] {
+  --bg: #171b1a;
+  --surface: #202624;
+  --panel: #1b201e;
+  --text: #f1f3ee;
+  --text-2: #b4bdb7;
+  --border: #39433e;
+  --border-strong: #77837c;
+  --accent: #81c7b4;
+  --accent-soft: #28403a;
+  --on-accent: #10201c;
+  --focus: #6db1f5;
+  --danger: #f0917f;
+  --warning: #e2b565;
+  --warning-soft: #3b3220;
+  --selection: rgb(109 177 245 / 20%);
+  --loop: rgb(129 199 180 / 18%);
+  --grid: #29312d;
+  --grid-strong: #45504a;
+
+  --role-base: #a98fca;
+  --role-colchon: #74b5b7;
+  --role-pulso: #d6a05a;
+  --role-melodia: #7ba3dd;
+  --role-destellos: #d692b5;
+  --role-tension: #dc8474;
+  --role-teclas: #8db081;
+  --role-ritmo: #9aa5b1;
+  --role-none: #77837c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 35%);
+}

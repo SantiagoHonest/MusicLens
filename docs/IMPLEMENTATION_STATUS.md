@@ -1,0 +1,82 @@
+# Estado de implementación
+
+Leyenda:
+
+- **Probado:** implementado y cubierto por una prueba automática o una medición real.
+- **Implementado:** el código existe y se usó en la app, pero sin prueba automática.
+- **Degradado:** funciona con una limitación conocida.
+- **Bloqueado:** no se pudo hacer.
+
+| Requisito | Estado | Evidencia o nota |
+|---|---|---|
+| **Entrada y biblioteca** | | |
+| Importar MP3, WAV, FLAC y M4A | Probado | `test_audio.py`: alineación de los cuatro formatos; E2E de importación |
+| Importar MIDI (proyecto sintetizado) | Probado | E2E MIDI; aviso «Audio sintetizado…» |
+| Grabación con micrófono (sin procesado, escuchar, guardar o descartar) | Implementado | `RecordDialog.vue`; sin prueba con micrófono real |
+| Biblioteca persistente con búsqueda, filtros, orden y edición | Probado | `test_library.py` y E2E; persiste tras reiniciar el servidor |
+| Límites de tamaño, duración y disco; archivo corrupto; nombre malicioso | Probado | `test_library.py` |
+| **Análisis** | | |
+| Cola persistente, un worker y progreso por etapa con SSE | Probado | `test_security_and_jobs.py`; polling de respaldo |
+| Cancelación real, recuperación tras caída y reintento por etapa | Probado | kill del grupo de procesos; estado `interrupted` |
+| Perfiles ligero, estándar y profundo | Probado / Implementado | Ligero y estándar medidos; profundo sin medir en la app |
+| Pulsos, downbeats y mapa de compases sin forzar 4/4 | Probado | Beat This! y regla de pulso claro (`no_pulse` muestra segundos) |
+| Separación en stems | Probado | Demucs en MPS; SDR en TEST_REPORT |
+| Transcripción por stem y de la mezcla, con fuentes alternativas | Probado | F1 en TEST_REPORT; selector de fuente por pista |
+| Acordes, alternativas, bajo, inversión y grado; tonalidad global y local | Probado | `test_analysis.py`. **Degradado:** `ensemble` confunde la relativa (C mayor por A menor) |
+| Secciones A/B/A′ con interpretación intro/outro | Probado | `aba`: F1 1,0. **Degradado:** `long_form`: recall 0,73 |
+| Entradas, salidas, actividad y residuo de separación | Probado | `test_analysis.py` |
+| Motivos con transposición y diferencias | Probado | `test_analysis.py` |
+| Funciones base, colchón, pulso… con razones; desconocido | Probado | Reglas explicables; editables por API (`track.update`); sin editor visual de funciones |
+| Caché por hash, modelo, versión y parámetros | Probado | Reanálisis instantáneo; caché compartida |
+| Resultados parciales y manifest con procedencia | Probado | Inspector → Procedencia |
+| Descarga de pesos con consentimiento y SHA-256 | Probado | Sin consentimiento → 422 |
+| **Workspace** | | |
+| Cabecera, transporte, timeline con regla, secciones, acordes y eventos | Probado | E2E y capturas |
+| Filas de pista con M/S, volumen, fuente, advertencias y expandir (56 → 100 px) | Implementado | Capturas |
+| Vistas Audio, MIDI y Composición | Implementado | Capturas |
+| Zoom anclado al cursor; mapa de la canción; seguimiento del cursor | Probado | `workspace.test.ts` |
+| Selección por arrastre y bucle A/B por la regla | Probado | E2E |
+| Paneles redimensionables y persistentes; plegado a 1280 px; apilado en móvil | Implementado | Capturas a 1440, 1280 y 390 px |
+| Virtualización vertical de filas | Degradado | No hace falta con menos de 20 pistas: cada fila es un canvas. Las bandas solo crean nodos para lo visible |
+| **Detalle** | | |
+| Piano roll con hover, edición, deshacer y rehacer, cuantización visual | Probado | E2E MIDI (añadir y deshacer) |
+| Armonía: evidencia, chroma, alternativas, movimiento de voces y corrección | Probado | E2E |
+| Ritmo: rejilla plegada, densidad, síncopa, curva de tempo, corrección de pulso | Implementado | Correcciones probadas por API |
+| Textura con unidades y explicación | Implementado | |
+| Comparar A/B (pulsos o segundos), alternar escucha, cuatro categorías | Probado | E2E |
+| Notas ancladas a rango y pista | Probado | E2E |
+| Texto alternativo y tabla de datos en los gráficos | Implementado | `DataTable` en piano roll, ritmo y textura |
+| **Audio** | | |
+| Un reloj, segmentos y fundidos; original y stems excluyentes; limitador | Probado | Sincronía de 0,02 ms (OfflineAudioContext) |
+| MIDI sintetizado etiquetado como reconstrucción | Implementado | |
+| Velocidad 0,5–0,9× conservando la altura | Probado | `test_results.py` (render con atempo) |
+| Metrónomo; atajos que no actúan al escribir | Implementado | |
+| **Mentor y estudio** | | |
+| Mentor Ollama con streaming, herramientas, citas, cancelación e historial | Probado | Fake Ollama en pytest. Real: qwen3.5:9b y gemma4:12b |
+| Sin Ollama: configuración, no un chat falso | Probado | E2E |
+| Modo estudio en 6 pasos con explicación oculta | Implementado | Explicación basada solo en la comparación medida |
+| Acciones Escuchar, Aislar, Comparar y Crear ejercicio | Implementado | En Contexto y Estudio; el chat del mentor no las repite |
+| **MCP** | | |
+| 19 herramientas, recursos y prompts por stdio | Probado | `test_mcp.py` con el cliente del SDK |
+| Streamable HTTP solo en loopback con Bearer | Probado | 401 sin token |
+| Bus de interfaz con sessionId, caducidad y ack; app cerrada → no disponible | Probado | |
+| Conexión manual desde Claude Code | Implementado | `make mcp-config`; no ejecutado para no tocar tu configuración |
+| **Exportación** | | |
+| MIDI con mapa de tempo, JSON versionado, Markdown y ZIP (audio opcional) | Probado | `test_results.py` y E2E (JSON) |
+| Ejercicios originales con MIDI y `SynthMateExercise v1` | Probado | Compatibilidad con SynthMate **no verificada** |
+| MIDI de referencia y métricas con tolerancias | Probado | `test_results.py` |
+| **Seguridad y operación** | | |
+| Loopback, Host y Origin, token 0600, sin telemetría | Probado | `test_security_and_jobs.py` |
+| `make setup`, `dev`, `start`, `doctor`, `test`, `e2e`, `test-models`, `backup` | Probado | Ejecutados en el M5; `backup` probado contra una carpeta temporal |
+
+## Notas para reanudar
+
+- Los entornos se recrearon con `make setup` (53 s) usando el Python 3.11 gestionado por uv en `~/.local/share/uv`.
+  Después pasaron `make doctor`, `make test`, los E2E y una evaluación con modelos reales.
+- Los pesos usados en las pruebas se descargaron a una carpeta temporal. En tu equipo, `make models` los descarga a
+  `~/Library/Application Support/MusicLens/models`.
+- Mejoras posibles:
+  - un editor visual de funciones de pista (hoy solo por API);
+  - medir el perfil profundo en la app;
+  - virtualizar filas si una canción tiene más de 20 pistas;
+  - probar el micrófono en un navegador real.

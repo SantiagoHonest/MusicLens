@@ -1,0 +1,303 @@
+<script setup lang="ts">
+import { Notify } from 'quasar'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import type { Chord, Section } from '@/api/types'
+import ResizeHandle from '@/components/common/ResizeHandle.vue'
+import DetailPanel from '@/components/detail/DetailPanel.vue'
+import SidePanel from '@/components/side/SidePanel.vue'
+import TimelineView from '@/components/timeline/TimelineView.vue'
+import AnalyseDialog from '@/components/workspace/AnalyseDialog.vue'
+import AnalysisBanner from '@/components/workspace/AnalysisBanner.vue'
+import ExportDialog from '@/components/workspace/ExportDialog.vue'
+import ReferenceDialog from '@/components/workspace/ReferenceDialog.vue'
+import TransportBar from '@/components/workspace/TransportBar.vue'
+import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
+import { useShortcuts } from '@/composables/useShortcuts'
+import { useUiBridge } from '@/composables/useUiBridge'
+import { useLibraryStore } from '@/stores/library'
+import { usePlayerStore } from '@/stores/player'
+import { useSongStore } from '@/stores/song'
+import { useWorkspaceStore, type View } from '@/stores/workspace'
+import { formatRange } from '@/utils/time'
+
+const props = defineProps<{ id: string }>()
+const song = useSongStore()
+const player = usePlayerStore()
+const workspace = useWorkspaceStore()
+const library = useLibraryStore()
+const router = useRouter()
+const { t } = useI18n()
+
+const exporting = ref(false)
+const referencing = ref(false)
+const analysing = ref(false)
+const loadError = ref<string | null>(null)
+const loaded = ref(false)
+const compact = ref(window.innerWidth < 900)
+
+const job = computed(() => library.jobFor(props.id))
+const stageSignature = computed(() => JSON.stringify(Object.entries(job.value?.stages ?? {}).map(([name, stage]) => [name, stage.status])))
+const views = computed<View[]>(() => ['audio', 'midi', 'composition'])
+
+useUiBridge()
+
+async function load(): Promise<void> {
+  loaded.value = false
+  loadError.value = null
+  player.resetForSong()
+  workspace.resetForSong()
+  try {
+    await song.open(props.id)
+    loaded.value = true
+  } catch (error) {
+    loadError.value = (error as Error).message
+  }
+}
+
+function pickSection(section: Section): void {
+  workspace.select({ start: section.start, end: section.end })
+  workspace.sideTab = 'inspector'
+}
+
+function pickChord(chord: Chord): void {
+  workspace.selectedChordId = chord.id
+  workspace.detailTab = 'harmony'
+  void player.seek(chord.start)
+}
+
+async function retry(stages: string[]): Promise<void> {
+  try {
+    await library.analyse(props.id, (song.project?.profile as 'light' | 'standard' | 'deep' | null) ?? 'standard', stages)
+  } catch (error) {
+    Notify.create({ type: 'negative', message: (error as Error).message })
+  }
+}
+
+function nudge(seconds: number): void {
+  void player.seek(Math.min(song.duration, Math.max(0, player.position + seconds)))
+}
+
+/** One bar when the meter is known, otherwise two seconds. */
+function barLength(): number {
+  const downbeats = song.beats.filter((beat) => beat.downbeat)
+  return downbeats.length > 1 ? song.duration / downbeats.length : 2
+}
+
+async function loopSelection(): Promise<void> {
+  if (workspace.selection) {
+    await player.setLoop(workspace.selection)
+    if (!player.loopEnabled) await player.toggleLoop()
+  } else await player.toggleLoop()
+}
+
+async function history(direction: 'undo' | 'redo'): Promise<void> {
+  if (direction === 'undo' ? !song.history.canUndo : !song.history.canRedo) return
+  await song.moveHistory(direction)
+  Notify.create({ message: direction === 'undo' ? t('common.undo') : t('common.redo'), timeout: 1200 })
+}
+
+useShortcuts({
+  ' ': () => void player.toggle(),
+  l: () => void loopSelection(),
+  escape: () => workspace.select(null),
+  '+': () => workspace.zoom(1.5, undefined, song.duration),
+  '=': () => workspace.zoom(1.5, undefined, song.duration),
+  '-': () => workspace.zoom(1 / 1.5, undefined, song.duration),
+  '0': () => workspace.fit(song.duration),
+  arrowleft: () => nudge(-5),
+  arrowright: () => nudge(5),
+  'shift+arrowleft': () => nudge(-barLength()),
+  'shift+arrowright': () => nudge(barLength()),
+  home: () => void player.seek(0),
+  '1': () => (workspace.view = 'audio'),
+  '2': () => (workspace.view = 'midi'),
+  '3': () => (workspace.view = 'composition'),
+  'mod+z': () => void history('undo'),
+  'mod+shift+z': () => void history('redo'),
+})
+
+onBeforeUnmount(() => player.pause())
+
+watch(() => props.id, load, { immediate: true })
+// A stage that finishes brings its partial result into view without waiting for the whole analysis.
+watch(stageSignature, () => loaded.value && void song.refresh())
+watch(() => job.value?.status, (status, previous) => {
+  if (previous && ['queued', 'running'].includes(previous) && status && !['queued', 'running'].includes(status)) void song.refresh()
+})
+</script>
+
+<template>
+  <div v-if="loadError" class="state">
+    <p class="notice error" role="alert">{{ loadError }}</p>
+    <div class="actions">
+      <button class="btn" @click="load">{{ t('common.retry') }}</button>
+      <button class="btn quiet" @click="router.push('/')">{{ t('workspace.back') }}</button>
+    </div>
+  </div>
+  <div v-else-if="!loaded" class="state"><p class="meta">{{ t('common.loading') }}</p></div>
+
+  <div v-else class="workspace" :class="{ compact }" :style="{ '--header-width': compact ? '132px' : '220px' }">
+    <WorkspaceHeader @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" />
+    <TransportBar />
+    <AnalysisBanner @retry="retry" @analyse="analysing = true" />
+
+    <div class="body">
+      <div class="center">
+        <div class="viewbar">
+          <div class="segmented" role="tablist" :aria-label="t('workspace.views.audio')">
+            <button v-for="(view, index) in views" :key="view" role="tab" :aria-selected="workspace.view === view" :title="`${index + 1}`" @click="workspace.view = view">
+              {{ t(`workspace.views.${view}`) }}
+            </button>
+          </div>
+          <span v-if="workspace.view === 'composition'" class="meta hint" :title="t('workspace.compositionHint')">{{ t('workspace.compositionHint') }}</span>
+          <span v-if="workspace.view === 'midi' || player.listening === 'midi'" class="meta hint">{{ t('track.reconstruction') }}</span>
+          <span v-if="song.isSynthetic" class="chip">{{ song.tracks.find((track) => track.key === 'original')?.warnings[0] ?? t('track.reconstruction') }}</span>
+          <span class="spacer" />
+          <template v-if="workspace.selection">
+            <span class="num meta nowrap">{{ t('workspace.selection', { range: formatRange(workspace.selection) }) }}</span>
+            <button class="btn quiet small" @click="loopSelection">{{ t('workspace.loopSelection') }}</button>
+            <button class="btn quiet small" @click="workspace.select(null)">{{ t('workspace.clearSelection') }}</button>
+          </template>
+          <span class="history">
+            <button class="btn quiet small" :disabled="!song.history.canUndo" :title="`${t('common.undo')} (⌘Z)`" @click="history('undo')">{{ t('common.undo') }}</button>
+            <button class="btn quiet small" :disabled="!song.history.canRedo" :title="`${t('common.redo')} (⇧⌘Z)`" @click="history('redo')">{{ t('common.redo') }}</button>
+          </span>
+        </div>
+        <div class="timeline-area">
+          <TimelineView @pick-section="pickSection" @pick-chord="pickChord" />
+        </div>
+        <ResizeHandle
+          direction="vertical" :label="t('workspace.detail')" :min="140" :max="560" :value="workspace.layout.detailHeight" invert
+          @resize="(value) => (workspace.layout.detailHeight = value)"
+        />
+        <div class="detail-area" :style="{ height: `${workspace.layout.detailHeight}px` }">
+          <DetailPanel />
+        </div>
+      </div>
+      <template v-if="workspace.layout.mentorOpen">
+        <ResizeHandle
+          direction="horizontal" :label="t('workspace.mentorOpen')" :min="280" :max="560" :value="workspace.layout.mentorWidth" invert
+          @resize="(value) => (workspace.layout.mentorWidth = value)"
+        />
+        <div class="side-area" :style="{ width: `${workspace.layout.mentorWidth}px` }"><SidePanel /></div>
+      </template>
+    </div>
+    <p v-if="compact" class="notice mobile">{{ t('workspace.mobileNote') }}</p>
+
+    <ExportDialog v-model="exporting" />
+    <ReferenceDialog v-model="referencing" />
+    <AnalyseDialog v-model="analysing" />
+  </div>
+</template>
+
+<style scoped lang="scss">
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 40px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.viewbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nowrap,
+.viewbar .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.history {
+  display: flex;
+}
+
+.timeline-area {
+  flex: 1;
+  min-height: 160px;
+}
+
+.detail-area {
+  flex: none;
+  min-height: 0;
+}
+
+.side-area {
+  flex: none;
+  min-width: 0;
+  height: 100%;
+}
+
+.mobile {
+  display: none;
+}
+
+/* Small screens: listen and read. The timeline stays, the side panel moves below it. */
+.compact {
+  height: auto;
+  min-height: 100%;
+
+  .body {
+    flex-direction: column;
+  }
+
+  .side-area {
+    width: 100% !important;
+    height: auto;
+  }
+
+  .timeline-area {
+    height: 360px;
+    flex: none;
+  }
+
+  .mobile {
+    display: flex;
+    margin: 8px 12px;
+  }
+
+  .viewbar .meta,
+  .viewbar .history {
+    display: none;
+  }
+}
+</style>

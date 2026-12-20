@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { Metronome, Pause, Play, Repeat, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { RATES } from '@/audio/engine'
+import { usePlayerStore, type Listening } from '@/stores/player'
+import { useSongStore } from '@/stores/song'
+import { useWorkspaceStore } from '@/stores/workspace'
+import { barPosition, formatTime } from '@/utils/time'
+
+const player = usePlayerStore()
+const song = useSongStore()
+const workspace = useWorkspaceStore()
+const { t } = useI18n()
+
+const bar = computed(() => (song.hasBars ? barPosition(song.beats, player.position) : null))
+const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(() => [
+  { value: 'original', label: t('transport.listenOriginal'), enabled: Boolean(song.original) },
+  { value: 'stems', label: t('transport.listenStems'), enabled: player.canUseStems },
+  { value: 'midi', label: t('transport.listenMidi'), enabled: player.canUseMidi },
+])
+</script>
+
+<template>
+  <div class="transport" role="toolbar" :aria-label="t('transport.play')">
+    <div class="group">
+      <button class="btn primary icon play" :aria-label="player.playing ? t('transport.pause') : t('transport.play')" :title="`${player.playing ? t('transport.pause') : t('transport.play')} (Espacio)`" @click="player.toggle()">
+        <Pause v-if="player.playing" :size="16" fill="currentColor" /><Play v-else :size="16" fill="currentColor" />
+      </button>
+      <button class="btn quiet icon" :aria-label="t('transport.stop')" :title="t('transport.stop')" @click="player.stop()"><Square :size="14" /></button>
+    </div>
+
+    <output class="clock" :aria-label="t('transport.position')">
+      <strong class="num">{{ formatTime(player.position, 1) }}</strong>
+      <span class="num meta">{{ bar ? `${bar.bar}.${bar.beat}` : `/ ${formatTime(song.duration)}` }}</span>
+    </output>
+
+    <div class="group">
+      <button
+        class="btn quiet small" :aria-pressed="player.loopEnabled" :disabled="!player.loop"
+        :title="player.loop ? `${formatTime(player.loop.start, 1)}–${formatTime(player.loop.end, 1)} (L)` : t('transport.loopSet')"
+        @click="player.toggleLoop()"
+      >
+        <Repeat :size="14" />
+        <span class="num">{{ player.loop ? `${formatTime(player.loop.start, 1)}–${formatTime(player.loop.end, 1)}` : t('transport.loop') }}</span>
+      </button>
+    </div>
+
+    <div class="segmented" role="radiogroup" :aria-label="t('transport.listening')" :title="t('transport.listenHint')">
+      <button
+        v-for="mode in modes" :key="mode.value" role="radio" :aria-checked="player.listening === mode.value"
+        :aria-pressed="player.listening === mode.value" :disabled="!mode.enabled" @click="player.listening = mode.value"
+      >
+        {{ mode.label }}
+      </button>
+    </div>
+
+    <label class="speed" :title="t('transport.speedHint')">
+      <span class="meta">{{ t('transport.speed') }}</span>
+      <select class="input small" :value="player.rate" :disabled="player.preparingRate" @change="player.setRate(Number(($event.target as HTMLSelectElement).value))">
+        <option v-for="rate in RATES" :key="rate" :value="rate">{{ rate }}×</option>
+      </select>
+      <span v-if="player.preparingRate" class="meta">…</span>
+    </label>
+
+    <label class="volume">
+      <Volume2 :size="15" aria-hidden="true" />
+      <span class="visually-hidden">{{ t('transport.volume') }}</span>
+      <input v-model.number="player.master" type="range" min="0" max="1" step="0.01" :aria-label="t('transport.volume')" />
+    </label>
+
+    <button
+      class="btn quiet small icon" :aria-pressed="player.metronome" :disabled="!player.canUseMetronome"
+      :aria-label="t('transport.metronome')" :title="player.canUseMetronome ? t('transport.metronome') : t('transport.metronomeOff')"
+      @click="player.metronome = !player.metronome"
+    >
+      <Metronome :size="15" />
+    </button>
+
+    <div class="group zoom">
+      <button class="btn quiet small icon" :aria-label="t('workspace.zoomOut')" :title="`${t('workspace.zoomOut')} (−)`" @click="workspace.zoom(1 / 1.5, undefined, song.duration)"><ZoomOut :size="15" /></button>
+      <button class="btn quiet small icon" :aria-label="t('workspace.zoomFit')" :title="t('workspace.zoomFit')" @click="workspace.fit(song.duration)"><Maximize2 :size="14" /></button>
+      <button class="btn quiet small icon" :aria-label="t('workspace.zoomIn')" :title="`${t('workspace.zoomIn')} (+)`" @click="workspace.zoom(1.5, undefined, song.duration)"><ZoomIn :size="15" /></button>
+    </div>
+    <p v-if="player.error" class="meta error" role="alert">{{ player.error }}</p>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  background: var(--panel);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.play {
+  width: 36px;
+  min-height: 34px;
+  border-radius: 50%;
+}
+
+.clock {
+  display: grid;
+  min-width: 82px;
+  line-height: 1.15;
+
+  strong {
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.speed,
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input.small {
+  width: auto;
+  min-height: 28px;
+  padding: 2px 26px 2px 8px;
+}
+
+.volume input {
+  width: 84px;
+  accent-color: var(--accent);
+}
+
+.zoom {
+  margin-left: auto;
+}
+
+.error {
+  color: var(--danger);
+}
+
+@media (max-width: 1100px) {
+  .volume,
+  .speed .meta {
+    display: none;
+  }
+}
+</style>
