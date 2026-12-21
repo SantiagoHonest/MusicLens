@@ -32,9 +32,16 @@ export const useLearningStore = defineStore('learning', () => {
     sessions.value = await api.get<LearningSessionRecord[]>(`/projects/${projectId}/learning`)
   }
 
+  /** Keep the resumable list in step with the open session (progress, status). */
+  function syncSession(record: LearningSessionRecord): void {
+    session.value = record
+    sessions.value = sessions.value.map((item) => (item.id === record.id ? record : item))
+  }
+
   async function startPath(projectId: string, pathId: string): Promise<void> {
-    session.value = await api.post<LearningSessionRecord>(`/projects/${projectId}/learning`, { pathId })
-    sessions.value = [session.value, ...sessions.value]
+    const record = await api.post<LearningSessionRecord>(`/projects/${projectId}/learning`, { pathId })
+    sessions.value = [record, ...sessions.value]
+    session.value = record
     await showCurrent()
   }
 
@@ -51,8 +58,9 @@ export const useLearningStore = defineStore('learning', () => {
   /** Command from the mentor or a scene: open a session at a step. */
   async function present(sessionId: string, index: number): Promise<CommandOutcome> {
     try {
-      session.value = await api.get<LearningSessionRecord>(`/learning/${sessionId}`)
-      if (index >= 0 && index !== session.value.current) await move(index)
+      const record = await api.get<LearningSessionRecord>(`/learning/${sessionId}`)
+      syncSession(record)
+      if (index >= 0 && index !== record.current) await move(index)
       return await showCurrent()
     } catch (failure) {
       return { ok: false, status: 'failed', reason: (failure as Error).message }
@@ -62,7 +70,7 @@ export const useLearningStore = defineStore('learning', () => {
   async function patch(body: Record<string, unknown>): Promise<void> {
     if (!session.value) return
     try {
-      session.value = await api.patch<LearningSessionRecord>(`/learning/${session.value.id}`, body)
+      syncSession(await api.patch<LearningSessionRecord>(`/learning/${session.value.id}`, body))
       error.value = null
     } catch (failure) {
       error.value = (failure as Error).message

@@ -50,9 +50,8 @@ const unfinished = computed(() => props.sessions.filter((item) => item.status ==
 .featured, .path {
   display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2); border: 1px solid var(--border);
   border-radius: var(--radius-m); background: var(--panel-2); text-align: left; cursor: pointer;
-  &:hover { border-color: var(--border-strong); }
+  &:hover { border-color: var(--accent); }
 }
-.featured { border-color: var(--accent); }
 .text { display: grid; gap: 2px; }
 .letter {
   display: grid; place-items: center; min-width: 28px; height: 28px; flex: none; padding: 0 4px; border-radius: var(--radius-s);
