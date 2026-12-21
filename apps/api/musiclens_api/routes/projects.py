@@ -8,17 +8,17 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from musiclens_engine import audio, midi_io
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..database import get_session
-from ..models import AnalysisRun, Job, Project, new_id, now
-from ..schemas import AnalysisRequest, JobOut, Profile, ProjectOut, ProjectPatch
-from ..services import library, storage
+from ..models import Project, new_id, now
+from ..schemas import AnalysisRequest, IdentityOut, IdentityPatch, JobOut, Profile, ProjectOut, ProjectPatch
+from ..services import identity, library, storage
+from ..services.queueing import has_active_job, queue_analysis
+from ..studio import research
 
 router = APIRouter(prefix="/projects", tags=["projects"])
-ACTIVE = ("queued", "running")
 
 
 def require_project(session: Session, project_id: str) -> Project:
@@ -36,6 +36,9 @@ def import_project(
     profile: Profile = Form("standard"),
     recorded: bool = Form(False),
     analyse: bool = Form(True),
+    import_source: str = Form("", max_length=20),
+    capture_integrity: str = Form("", max_length=20),
+    research_session_id: str = Form("", max_length=36),
     session: Session = Depends(get_session),
 ) -> ProjectOut:
     """Validate and store the original untouched, then queue its analysis."""
@@ -63,13 +66,25 @@ def import_project(
         )
         session.add(project)
         session.flush()
+        identity.record_import(session, project, import_source or None, {"status": capture_integrity})
+        _attach_research_session(session, project, research_session_id)
         if analyse:
-            _queue_analysis(session, project, profile, [])
+            queue_analysis(session, project, profile, [])
         session.flush()
         return library.project_view(session, project)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
         raise
+
+
+def _attach_research_session(session: Session, project: Project, research_session_id: str) -> None:
+    """The user picked a session that was waiting for this recording. An unknown or taken session aborts the import."""
+    if not research_session_id:
+        return
+    try:
+        research.attach_project(session, research_session_id, project.id, "user")
+    except research.ResearchError as error:
+        raise HTTPException(422, str(error)) from error
 
 
 def _store_upload(file: UploadFile, target: Path) -> str:
@@ -101,17 +116,6 @@ def _validate(path: Path, is_midi: bool) -> float | None:
     if duration and duration > limit * 60:
         raise HTTPException(422, f"La grabación dura más de {limit} minutos, el máximo configurado.")
     return duration
-
-
-def _queue_analysis(session: Session, project: Project, profile: str, stages: list[str]) -> Job:
-    run = AnalysisRun(project_id=project.id, profile=profile)
-    session.add(run)
-    session.flush()
-    job = Job(kind="analysis", project_id=project.id, run_id=run.id, payload={"stages": stages})
-    session.add(job)
-    project.analysis_status = "queued"
-    session.flush()
-    return job
 
 
 @router.get("")
@@ -147,10 +151,39 @@ def edit_project(project_id: str, changes: ProjectPatch, session: Session = Depe
     return library.project_view(session, project)
 
 
+@router.get("/{project_id}/identity")
+def get_identity(project_id: str, session: Session = Depends(get_session)) -> IdentityOut:
+    return identity.view(session, require_project(session, project_id))
+
+
+@router.patch("/{project_id}/identity")
+def edit_identity(project_id: str, changes: IdentityPatch, session: Session = Depends(get_session)) -> IdentityOut:
+    """Descriptive metadata only. Analyses are untouched: nothing here is part of any cache key."""
+    project = require_project(session, project_id)
+    sent = changes.model_dump(exclude_unset=True)
+    renamed = {"workTitle": "work_title", "references": "external_refs"}
+    try:
+        return identity.update(session, project, {renamed.get(key, key): value for key, value in sent.items()})
+    except identity.IdentityError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@router.post("/{project_id}/identity/proposals/{proposal_id}/{decision}")
+def resolve_identity_proposal(project_id: str, proposal_id: str, decision: str,
+                              session: Session = Depends(get_session)) -> IdentityOut:
+    if decision not in ("accept", "reject"):
+        raise HTTPException(404, "Decisión desconocida.")
+    project = require_project(session, project_id)
+    try:
+        return identity.resolve_proposal(session, project, proposal_id, decision == "accept")
+    except identity.IdentityError as error:
+        raise HTTPException(404, str(error)) from error
+
+
 @router.delete("/{project_id}", status_code=204)
 def delete_project(project_id: str, session: Session = Depends(get_session)) -> None:
     project = require_project(session, project_id)
-    if session.scalar(select(Job.id).where(Job.project_id == project_id, Job.status.in_(ACTIVE))):
+    if has_active_job(session, project_id):
         raise HTTPException(409, "La canción se está analizando. Cancela el análisis antes de eliminarla.")
     storage.delete_project_files(session, project)
     session.delete(project)
@@ -160,6 +193,6 @@ def delete_project(project_id: str, session: Session = Depends(get_session)) -> 
 def start_analysis(project_id: str, request: AnalysisRequest, session: Session = Depends(get_session)) -> JobOut:
     """Re-analyse. Annotations and corrections are kept because they live outside the run."""
     project = require_project(session, project_id)
-    if session.scalar(select(Job.id).where(Job.project_id == project_id, Job.status.in_(ACTIVE))):
+    if has_active_job(session, project_id):
         raise HTTPException(409, "Ya hay un análisis en curso para esta canción.")
-    return library.job_view(_queue_analysis(session, project, request.profile, list(request.stages)))
+    return library.job_view(queue_analysis(session, project, request.profile, list(request.stages)))

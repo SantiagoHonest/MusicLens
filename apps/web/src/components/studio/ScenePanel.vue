@@ -13,9 +13,21 @@ const { t } = useI18n()
 
 const scene = computed(() => studio.currentScene)
 
-/** Scene buttons are declarative commands, run through the same orchestrator as the mentor's. */
+/** Scene buttons name what to do; the orchestrator command that does it is looked up here. */
+const COMMAND_BY_SCENE_ACTION: Record<string, string> = {
+  open_workspace: 'workspace.open',
+  open_visualization: 'visualization.open',
+  start_experiment: 'experiment.open',
+  focus_region: 'focus.region',
+}
+
+/** Scene buttons are declarative commands run by the user, so a sequence may start from here. */
 async function run(action: SceneAction): Promise<void> {
-  const outcome = await applyCommand({ id: 'local', version: 2, projectId: studio.projectId ?? '', action: action.action, arguments: action.args ?? {}, expiresAt: 0 })
+  if (action.action === 'play_sequence') return listening.start()
+  if (action.action === 'restore') return void restoreScene()
+  const command = COMMAND_BY_SCENE_ACTION[action.action]
+  if (!command) return console.warn('Scene action not supported by the window', action.action)
+  const outcome = await applyCommand({ id: 'local', version: 2, projectId: studio.projectId ?? '', action: command, arguments: action.args ?? {}, expiresAt: 0 })
   if (!outcome.ok) console.warn('Scene action failed', outcome.reason)
 }
 </script>

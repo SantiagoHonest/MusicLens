@@ -4,10 +4,12 @@ import { Notify } from 'quasar'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import type { Profile } from '@/api/types'
+import type { Profile, SessionSummary } from '@/api/types'
 import { PcmRecorder, SILENCE_PEAK } from '@/audio/pcmRecorder'
 import { toEmbedSource, toHttpsUrl } from '@/utils/embed'
+import ResearchSessionPicker from '@/components/research/ResearchSessionPicker.vue'
 import { useLibraryStore } from '@/stores/library'
+import { useResearchStore } from '@/stores/research'
 import { formatTime } from '@/utils/time'
 import EmbeddedSource from './EmbeddedSource.vue'
 import ProfilePicker from './ProfilePicker.vue'
@@ -16,7 +18,9 @@ type Phase = 'idle' | 'ready' | 'recording' | 'review' | 'saving' | 'denied' | '
 type Source = 'microphone' | 'tab'
 
 const open = defineModel<boolean>({ required: true })
+const props = defineProps<{ initialSessionId?: string }>()
 const library = useLibraryStore()
+const research = useResearchStore()
 const router = useRouter()
 const { t } = useI18n()
 
@@ -29,6 +33,7 @@ const elapsed = ref(0)
 const take = ref<Blob | null>(null)
 const takeUrl = ref('')
 const title = ref('')
+const sessionId = ref('')
 const profile = ref<Profile>('light')
 let stream: MediaStream | null = null
 let recorder: MediaRecorder | null = null
@@ -45,12 +50,24 @@ const showsPlayer = computed(() => embed.value !== null && ['idle', 'ready', 're
 const deniedMessage = computed(() => t(source.value === 'tab' ? 'record.tabDenied' : 'record.denied'))
 const mimeType = computed(() => ['audio/webm;codecs=opus', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type)) ?? '')
 
-watch(open, (value) => {
+watch(open, async (value) => {
   if (value) {
     phase.value = 'idle'
     title.value = defaultTitle('record.defaultTitle')
+    sessionId.value = ''
+    await research.loadWaiting()
+    if (props.initialSessionId) {
+      sessionId.value = props.initialSessionId
+      prefill(research.waiting.find((session) => session.id === props.initialSessionId) ?? null)
+    }
   } else release()
 })
+
+/** What the mentor expected fills the title, visibly and editable: the user confirms it by keeping the take. */
+function prefill(session: SessionSummary | null): void {
+  const expected = session?.expected.work_title
+  if (typeof expected === 'string') title.value = expected
+}
 
 function defaultTitle(key: 'record.defaultTitle' | 'record.defaultTabTitle'): string {
   return t(key, { date: new Date().toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) })
@@ -187,7 +204,7 @@ async function keep(): Promise<void> {
   const extension = source.value === 'tab' ? 'wav' : take.value.type.includes('mp4') ? 'm4a' : 'webm'
   try {
     const file = new File([take.value], `${source.value === 'tab' ? 'pestana' : 'grabacion'}.${extension}`, { type: take.value.type })
-    const project = await library.importFile(file, { title: title.value, artist: '', profile: profile.value, recorded: true }, () => undefined)
+    const project = await library.importFile(file, { title: title.value, artist: '', profile: profile.value, recorded: true, researchSessionId: sessionId.value, importSource: source.value === 'tab' ? 'tab-capture' : 'microphone' }, () => undefined)
     open.value = false
     await router.push(`/song/${project.id}`)
   } catch (error) {
@@ -255,6 +272,7 @@ onBeforeUnmount(release)
           <p class="muted">{{ t('record.listen') }}</p>
           <audio :src="takeUrl" controls class="take" />
           <label class="field"><span>{{ t('import.songTitle') }}</span><input v-model="title" class="input" /></label>
+          <ResearchSessionPicker v-model="sessionId" @pick="prefill" />
           <ProfilePicker v-model="profile" />
         </template>
 

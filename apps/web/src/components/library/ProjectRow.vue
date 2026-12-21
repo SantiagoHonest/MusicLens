@@ -30,7 +30,7 @@ function open(): void {
     <span class="title" role="cell">
       <component :is="icon" :size="16" class="kind" aria-hidden="true" />
       <span>
-        <strong class="music">{{ project.title }}</strong>
+        <strong class="music">{{ project.displayTitle }}</strong>
         <span v-if="native" class="meta">
           <span class="chip">{{ t('connect.library.badge', { revision: native.latestRevision }) }}</span>
           <span v-if="staleRevision && native.analysedRevision !== null"> {{ t('connect.library.stale', { revision: native.analysedRevision }) }}</span>
@@ -46,7 +46,7 @@ function open(): void {
     </span>
     <span role="cell" class="meta">{{ formatDate(project.openedAt) }}</span>
     <span role="cell" @click.stop>
-      <button class="btn quiet small icon" :aria-label="`Acciones de ${project.title}`">
+      <button class="btn quiet small icon" :aria-label="`Acciones de ${project.displayTitle}`">
         <Ellipsis :size="16" />
         <q-menu auto-close anchor="bottom right" self="top right">
           <div class="menu">

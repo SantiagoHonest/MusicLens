@@ -44,19 +44,19 @@ def _settings(preset: str | None, focus: str | None, style: str | None, density:
 
 def create(session: Session, project_id: str, preset: str | None = None, focus: str | None = None,
            style: str | None = None, density: str | None = None, title: str | None = None,
-           author: str = "user") -> dict:
+           author: str = "user", emphasis: dict | None = None) -> dict:
     song = Song(session, project_id)
     count = len(session.scalars(select(ListeningScript.id).where(ListeningScript.project_id == project_id)).all())
     if count >= MAX_SCRIPTS_PER_PROJECT:
         raise StoreError(f"Hay {count} guiones en esta canción: borra alguno antes de crear otro.")
     settings = _settings(preset, focus, style, density)
-    built = scripts.generate(song, settings["focus"], settings["style"], settings["density"])
+    built = scripts.generate(song, settings["focus"], settings["style"], settings["density"], emphasis)
     item = ListeningScript(
         project_id=project_id, run_id=song.project.active_run_id, revision=len(song.corrections),
         fingerprint=scripts.fingerprint(song), schema_version=scripts.SCHEMA_VERSION,
         title=(title or settings["title"])[:200], focus=settings["focus"], style=settings["style"],
         density=settings["density"], generator="rules" if author == "user" else "mentor", author=author,
-        config={"preset": preset}, cues=built["cues"], limitations=built["limitations"], state={},
+        config={"preset": preset, **({"emphasis": emphasis} if emphasis else {})}, cues=built["cues"], limitations=built["limitations"], state={},
     )
     session.add(item)
     session.flush()
@@ -120,7 +120,7 @@ def regenerate(session: Session, script_id: str) -> dict:
     """Rebuild the cues for the current analysis with the same settings; the title and runtime state stay."""
     item = _get(session, script_id)
     song = Song(session, item.project_id)
-    built = scripts.generate(song, item.focus, item.style, item.density)
+    built = scripts.generate(song, item.focus, item.style, item.density, item.config.get("emphasis"))
     item.cues, item.limitations = built["cues"], built["limitations"]
     item.run_id, item.revision, item.fingerprint = song.project.active_run_id, len(song.corrections), scripts.fingerprint(song)
     item.generator = "rules"

@@ -4,14 +4,17 @@ import { Notify } from 'quasar'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import type { Profile } from '@/api/types'
+import type { Profile, SessionSummary } from '@/api/types'
+import ResearchSessionPicker from '@/components/research/ResearchSessionPicker.vue'
 import { useLibraryStore } from '@/stores/library'
+import { useResearchStore } from '@/stores/research'
 import ProfilePicker from './ProfilePicker.vue'
 
 const open = defineModel<boolean>({ required: true })
-const props = defineProps<{ initialFile?: File | null }>()
+const props = defineProps<{ initialFile?: File | null; initialSessionId?: string }>()
 const emit = defineEmits<{ closed: [] }>()
 const library = useLibraryStore()
+const research = useResearchStore()
 const router = useRouter()
 const { t } = useI18n()
 
@@ -19,6 +22,7 @@ const ACCEPT = '.mp3,.wav,.flac,.m4a,.mid,.midi,audio/*,audio/midi'
 const file = ref<File | null>(null)
 const title = ref('')
 const artist = ref('')
+const sessionId = ref('')
 const profile = ref<Profile>(library.preferences.defaultProfile)
 const progress = ref<number | null>(null)
 const error = ref<string | null>(null)
@@ -27,15 +31,27 @@ const input = ref<HTMLInputElement>()
 
 const limits = computed(() => library.capabilities?.limits ?? { uploadMb: 500, durationMinutes: 30 })
 
-watch(open, (value) => {
+watch(open, async (value) => {
   if (!value) return
   reset()
+  await research.loadWaiting()
+  if (props.initialSessionId) {
+    sessionId.value = props.initialSessionId
+    prefill(research.waiting.find((session) => session.id === props.initialSessionId) ?? null)
+  }
   if (props.initialFile) choose(props.initialFile)
 })
 
+/** What the mentor expected fills the form, visibly and editable: it is the user who confirms it by importing. */
+function prefill(session: SessionSummary | null): void {
+  const expected = session?.expected ?? {}
+  title.value = (expected.work_title as string | undefined) ?? title.value
+  artist.value = (expected.artist as string | undefined) ?? artist.value
+}
+
 function reset(): void {
   file.value = null
-  title.value = artist.value = ''
+  title.value = artist.value = sessionId.value = ''
   progress.value = error.value = null
   profile.value = library.preferences.defaultProfile
 }
@@ -57,7 +73,7 @@ async function submit(analyse: boolean): Promise<void> {
   error.value = null
   progress.value = 0
   try {
-    const details = { title: title.value, artist: artist.value, profile: profile.value, analyse }
+    const details = { title: title.value, artist: artist.value, profile: profile.value, analyse, researchSessionId: sessionId.value }
     const project = await library.importFile(file.value, details, (share) => (progress.value = share))
     open.value = false
     Notify.create({ message: t('import.done', { title: project.title }) })
@@ -94,6 +110,7 @@ async function submit(analyse: boolean): Promise<void> {
       <div v-if="file" class="fields">
         <label class="field"><span>{{ t('import.songTitle') }}</span><input v-model="title" class="input" maxlength="300" /></label>
         <label class="field"><span>{{ t('import.artist') }}</span><input v-model="artist" class="input" maxlength="300" /></label>
+        <ResearchSessionPicker v-model="sessionId" @pick="prefill" />
         <ProfilePicker v-model="profile" />
       </div>
 

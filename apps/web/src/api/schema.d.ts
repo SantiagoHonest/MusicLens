@@ -148,6 +148,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Identity */
+        get: operations["get_identity_api_v1_projects__project_id__identity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Identity
+         * @description Descriptive metadata only. Analyses are untouched: nothing here is part of any cache key.
+         */
+        patch: operations["edit_identity_api_v1_projects__project_id__identity_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/identity/proposals/{proposal_id}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Identity Proposal */
+        post: operations["resolve_identity_proposal_api_v1_projects__project_id__identity_proposals__proposal_id___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/analysis": {
         parameters: {
             query?: never;
@@ -1346,6 +1384,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/research/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["list_sessions_api_v1_research_sessions_get"];
+        put?: never;
+        /** Create Session */
+        post: operations["create_session_api_v1_research_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session Detail */
+        get: operations["get_session_detail_api_v1_research_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Session */
+        delete: operations["delete_session_api_v1_research_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        /** Edit Session */
+        patch: operations["edit_session_api_v1_research_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/research/sessions/{session_id}/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach Session */
+        post: operations["attach_session_api_v1_research_sessions__session_id__attach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/sessions/{session_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Observe Session */
+        post: operations["observe_session_api_v1_research_sessions__session_id__observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/sessions/{session_id}/checkpoints/{checkpoint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Checkpoint */
+        delete: operations["delete_checkpoint_api_v1_research_sessions__session_id__checkpoints__checkpoint_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/hypotheses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Hypotheses */
+        get: operations["list_hypotheses_api_v1_research_hypotheses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/hypotheses/{hypothesis_id}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Observe Hypothesis */
+        post: operations["observe_hypothesis_api_v1_research_hypotheses__hypothesis_id__observations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/hypotheses/{hypothesis_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Hypothesis
+         * @description The user closes the loop: it needs at least one observation of theirs.
+         */
+        post: operations["review_hypothesis_api_v1_research_hypotheses__hypothesis_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/hypotheses/{hypothesis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Hypothesis */
+        delete: operations["delete_hypothesis_api_v1_research_hypotheses__hypothesis_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/research/investigations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Investigations */
+        get: operations["list_investigations_api_v1_research_investigations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app": {
         parameters: {
             query?: never;
@@ -1877,6 +2091,11 @@ export interface components {
             /** Updateavailable */
             updateAvailable: boolean;
         };
+        /** AttachRequest */
+        AttachRequest: {
+            /** Projectid */
+            projectId: string;
+        };
         /** BeatMapOut */
         BeatMapOut: {
             /** Beats */
@@ -1938,6 +2157,21 @@ export interface components {
              * @default true
              */
             analyse: boolean;
+            /**
+             * Import Source
+             * @default
+             */
+            import_source: string;
+            /**
+             * Capture Integrity
+             * @default
+             */
+            capture_integrity: string;
+            /**
+             * Research Session Id
+             * @default
+             */
+            research_session_id: string;
         };
         /** Body_upload_reference_api_v1_projects__project_id__reference_put */
         Body_upload_reference_api_v1_projects__project_id__reference_put: {
@@ -2384,6 +2618,178 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** HypothesisOut */
+        HypothesisOut: {
+            /** Id */
+            id: string;
+            /** Sessionid */
+            sessionId: string | null;
+            /** Projectid */
+            projectId: string | null;
+            /** Question */
+            question: string;
+            /** Claim */
+            claim: string;
+            /** Start */
+            start: number | null;
+            /** End */
+            end: number | null;
+            /** Supporting */
+            supporting: {
+                [key: string]: unknown;
+            }[];
+            /** Contradicting */
+            contradicting: {
+                [key: string]: unknown;
+            }[];
+            /** Pending */
+            pending: {
+                [key: string]: unknown;
+            }[];
+            /** Alternatives */
+            alternatives: string[];
+            /** Limitations */
+            limitations: string[];
+            /** Observations */
+            observations: {
+                [key: string]: unknown;
+            }[];
+            /** Status */
+            status: string;
+            /** Statuslabel */
+            statusLabel: string;
+            /** History */
+            history: {
+                [key: string]: unknown;
+            }[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** IdentityOut */
+        IdentityOut: {
+            /** Projectname */
+            projectName: string;
+            /** Displaytitle */
+            displayTitle: string;
+            /** Worktitle */
+            workTitle: string | null;
+            /** Artist */
+            artist: string | null;
+            /** Composer */
+            composer: string | null;
+            /** Album */
+            album: string | null;
+            /** Year */
+            year: number | null;
+            /** Version */
+            version: string | null;
+            /**
+             * Authorship
+             * @enum {string}
+             */
+            authorship: "own" | "external" | "unknown";
+            /** References */
+            references: {
+                [key: string]: string;
+            }[];
+            /** Notes */
+            notes: string | null;
+            /** Tags */
+            tags: string[];
+            /** Provenance */
+            provenance: {
+                [key: string]: components["schemas"]["IdentityProvenanceOut"];
+            };
+            /** Proposals */
+            proposals: components["schemas"]["IdentityProposalOut"][];
+            observed: components["schemas"]["ObservedOut"];
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * IdentityPatch
+         * @description Descriptive data of the work, all optional. Only the fields sent change; null or empty clears one.
+         */
+        IdentityPatch: {
+            /** Worktitle */
+            workTitle?: string | null;
+            /** Artist */
+            artist?: string | null;
+            /** Composer */
+            composer?: string | null;
+            /** Album */
+            album?: string | null;
+            /** Year */
+            year?: number | null;
+            /** Version */
+            version?: string | null;
+            /** Authorship */
+            authorship?: ("own" | "external" | "unknown") | null;
+            /** References */
+            references?: components["schemas"]["ReferenceIn"][] | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** IdentityProposalOut */
+        IdentityProposalOut: {
+            /** Id */
+            id: string;
+            /** Field */
+            field: string;
+            /** Value */
+            value: unknown;
+            /** Source */
+            source: string;
+            /** Reason */
+            reason: string;
+            /** Createdat */
+            createdAt: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** IdentityProvenanceOut */
+        IdentityProvenanceOut: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "confirmed";
+            /** Source */
+            source: string;
+            /** Updatedat */
+            updatedAt: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** InvestigationOut */
+        InvestigationOut: {
+            /** Id */
+            id: string;
+            /** Projectid */
+            projectId: string;
+            /** Sessionid */
+            sessionId: string | null;
+            /** Hypothesisid */
+            hypothesisId: string | null;
+            /** Analyzer */
+            analyzer: string;
+            /** Origin */
+            origin: string;
+            /** Originlabel */
+            originLabel: string;
+            /** Purpose */
+            purpose: string;
+            /** Status */
+            status: string;
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            };
+            /** Createdat */
+            createdAt: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** JobOut */
         JobOut: {
             /** Id */
@@ -2625,6 +3031,33 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** ObservationRequest */
+        ObservationRequest: {
+            /** Text */
+            text: string;
+        };
+        /** ObservedOut */
+        ObservedOut: {
+            /** Durationseconds */
+            durationSeconds: number | null;
+            /**
+             * Sourcetype
+             * @enum {string}
+             */
+            sourceType: "audio" | "recording" | "midi" | "synthmate";
+            /** Importsource */
+            importSource: string;
+            /** Captureintegrity */
+            captureIntegrity: {
+                [key: string]: unknown;
+            };
+            /** Originalname */
+            originalName: string;
+            /** Audiosha256 */
+            audioSha256: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** OccurrenceOut */
         OccurrenceOut: {
             /** Start */
@@ -2714,6 +3147,15 @@ export interface components {
             /** Form */
             form: components["schemas"]["FormPartOut"][];
             native?: components["schemas"]["NativeProjectOut"] | null;
+            /** Displaytitle */
+            displayTitle: string;
+            /** Worktitle */
+            workTitle?: string | null;
+            /**
+             * Pendingproposals
+             * @default 0
+             */
+            pendingProposals: number;
         } & {
             [key: string]: unknown;
         };
@@ -2734,6 +3176,16 @@ export interface components {
             reason: string | null;
         } & {
             [key: string]: unknown;
+        };
+        /** ReferenceIn */
+        ReferenceIn: {
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Url */
+            url: string;
         };
         /** RegionFactsOut */
         RegionFactsOut: {
@@ -2771,6 +3223,14 @@ export interface components {
             end: number;
         } & {
             [key: string]: unknown;
+        };
+        /** ReviewRequest */
+        ReviewRequest: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** RhythmLayerOut */
         RhythmLayerOut: {
@@ -2897,6 +3357,118 @@ export interface components {
             values: (number | null)[];
         } & {
             [key: string]: unknown;
+        };
+        /** SessionCreate */
+        SessionCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Learninggoal
+             * @default
+             */
+            learningGoal: string;
+            /** Projectid */
+            projectId?: string | null;
+            /** Expected */
+            expected?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Questions
+             * @default []
+             */
+            questions: string[];
+            /**
+             * Perspectives
+             * @default []
+             */
+            perspectives: string[];
+        };
+        /** SessionOut */
+        SessionOut: {
+            /** Id */
+            id: string;
+            /** Projectid */
+            projectId: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting-recording" | "active" | "finished";
+            /** Learninggoal */
+            learningGoal: string;
+            /** Expected */
+            expected: {
+                [key: string]: unknown;
+            };
+            /** Context */
+            context: {
+                [key: string]: unknown;
+            }[];
+            /** Questions */
+            questions: {
+                [key: string]: unknown;
+            }[];
+            /** Perspectives */
+            perspectives: string[];
+            /** Plan */
+            plan: {
+                [key: string]: unknown;
+            }[];
+            /** Conclusions */
+            conclusions: {
+                [key: string]: unknown;
+            }[];
+            /** Observations */
+            observations: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Checkpoints
+             * @default []
+             */
+            checkpoints: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Hypotheses
+             * @default []
+             */
+            hypotheses: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Investigations
+             * @default []
+             */
+            investigations: {
+                [key: string]: unknown;
+            }[];
+            /** Updatedat */
+            updatedAt: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** SessionPatch */
+        SessionPatch: {
+            /** Title */
+            title?: string | null;
+            /** Learninggoal */
+            learningGoal?: string | null;
+            /**
+             * Addquestions
+             * @default []
+             */
+            addQuestions: string[];
+            /**
+             * Addconclusions
+             * @default []
+             */
+            addConclusions: string[];
+            /** Status */
+            status?: ("active" | "finished") | null;
         };
         /** SessionRequest */
         SessionRequest: {
@@ -3068,6 +3640,10 @@ export interface components {
             } | null;
             /** Listeningsession */
             listeningSession?: {
+                [key: string]: unknown;
+            } | null;
+            /** Research */
+            research?: {
                 [key: string]: unknown;
             } | null;
         };
@@ -3382,6 +3958,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_identity_api_v1_projects__project_id__identity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_identity_api_v1_projects__project_id__identity_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_identity_proposal_api_v1_projects__project_id__identity_proposals__proposal_id___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+                decision: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -6166,6 +6841,432 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sessions_api_v1_research_sessions_get: {
+        parameters: {
+            query?: {
+                projectId?: string | null;
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_session_api_v1_research_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_detail_api_v1_research_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_session_api_v1_research_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_session_api_v1_research_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attach_session_api_v1_research_sessions__session_id__attach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    observe_session_api_v1_research_sessions__session_id__observations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_checkpoint_api_v1_research_sessions__session_id__checkpoints__checkpoint_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hypotheses_api_v1_research_hypotheses_get: {
+        parameters: {
+            query?: {
+                projectId?: string | null;
+                sessionId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    observe_hypothesis_api_v1_research_hypotheses__hypothesis_id__observations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hypothesis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObservationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_hypothesis_api_v1_research_hypotheses__hypothesis_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hypothesis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_hypothesis_api_v1_research_hypotheses__hypothesis_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hypothesis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_investigations_api_v1_research_investigations_get: {
+        parameters: {
+            query: {
+                projectId: string;
+                sessionId?: string | null;
+                hypothesisId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationOut"][];
                 };
             };
             /** @description Validation Error */

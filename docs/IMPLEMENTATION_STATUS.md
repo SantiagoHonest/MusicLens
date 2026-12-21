@@ -88,6 +88,22 @@ Leyenda:
 | Menú contextual musical, modo ayuda (?), F1 y ⇧F10 | Probado | `help.test.ts`, E2E |
 | MCP pedagógico: 22 herramientas, comandos `listening.*`, 15 prompts, recursos | Probado | `test_insights.py`, `test_connect.py`, E2E con el bus real |
 | Flujo pedagógico con la app SynthMate abierta | No verificado | Contrato probado con su cliente real; falta un proyecto nativo real |
+| **Laboratorio de investigación** | | |
+| Identidad de la obra (opcional, con procedencia) y propuestas del mentor; no invalida análisis | Probado | `test_identity.py` (11); E2E escenarios A y B en Chrome real |
+| Sesión de investigación antes de la grabación, asociación explícita y varias sesiones por canción | Probado | `test_research.py`; E2E escenario B (mentor por MCP stdio real) |
+| Contexto equivocado no altera el análisis independiente; el mentor puede contradecirlo | Probado | `test_research.py` (análisis idénticos antes y después; `tempo-check` y `key-check`) |
+| Obra propia sin título/artista y audio sin pulso estable | Probado | `test_research.py` (escenario F, fixture `no_pulse`): `not-supported`, hipótesis no puede pasar a «respaldada» |
+| Reanálisis selectivo con comparación | Probado / Degradado | Etapas del pipeline sobre canción completa; **sin** transcripción/separación por región |
+| Hypothesis Lab con reglas de evidencia | Probado | `test_research.py`; E2E (revisión por el usuario) |
+| Escucha de validación (A/B) preparada por el mentor; el sonido lo inicia el usuario | Probado | `test_research.py`; E2E escenario E (botón «Escuchar» de la escena) |
+| Guion de escucha personalizado (`hypothesisIds`, `skipTechniques`, técnicas cubiertas en puntos de control) | Probado | `test_research.py` (fixture `pedagogy`); sin prueba E2E |
+| Puntos de control pedagógicos con permiso, retomables y borrables | Probado | `test_research.py`; borrado por la API (sin E2E del botón) |
+| Acceso al audio del cliente declarado (`unknown` por defecto) y guía `research-lab` coherente con las herramientas reales | Probado | `test_research.py` comprueba que toda herramienta citada en la guía existe |
+| Estado compartido `research` en `get_workspace_state` | Probado | Test de herramienta con ventana simulada; el cliente real lo publica (E2E B/E indirectamente) |
+| Botones de acción de una escena (`play_sequence`, `open_workspace`, `open_visualization`, `start_experiment`, `focus_region`, `restore`) | Implementado | **Corregido**: antes enviaban nombres que el orquestador no conocía. `next_step` y `save_finding` siguen sin acción en la ventana |
+| Ejercicio SynthMate desde un descubrimiento y análisis del resultado con la app real | No verificado | Sin un SynthMate real; la compatibilidad del formato `SynthMateExercise` no está verificada |
+| El mentor percibe audio directo | No verificable | Depende del cliente; MusicLens no envía audio por MCP, por eso el acceso por defecto es `unknown` |
+| Cliente MCP real de terceros (Claude Desktop, etc.) recorriendo el flujo completo | No verificado | Se probó con el cliente oficial del SDK por stdio, no con un modelo real |
 
 ## Notas para reanudar
 

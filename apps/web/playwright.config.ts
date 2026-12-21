@@ -6,7 +6,9 @@ import { join, resolve } from 'node:path'
 // Each run starts MusicLens on its own port with an empty data folder.
 // Models are disabled so results are fast and deterministic: the app must degrade honestly.
 const PORT = 8799
-const dataDir = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'musiclens-e2e-'))
+// Workers load this file again: the folder is created once and shared through the environment.
+const dataDir = process.env.E2E_DATA_DIR ?? mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'musiclens-e2e-'))
+process.env.E2E_DATA_DIR = dataDir
 const root = resolve(import.meta.dirname, '../..')
 
 export default defineConfig({

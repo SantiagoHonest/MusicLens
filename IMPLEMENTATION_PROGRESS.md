@@ -177,3 +177,80 @@ Inicio: 2026-12-21. Línea base: ruff/eslint/vue-tsc OK, 219 pytest, 35 vitest.
 - [x] E  Manual /manual + menú contextual + modo ayuda + capturas Playwright (datos en `src/manual/`, textos en `i18n/manual.ts`, 24 gráficas con fenómeno/ejes/lectura/qué no concluir, buscador sin acentos, glosario bilingüe, «Abrir herramienta» vía `?tool=`; menú musical extensible en `src/help/` con menú nativo en campos, enlaces, texto seleccionado y ⇧; `?`, F1 y ⇧F10; 16 capturas reales con `make manual-shots`; Focus amplía la vista pertinente; corregida una carrera en la caché de analizadores; texto de vinculación SynthMate verificado contra su código)
 - [x] F  MCP (insights, story, relaciones, guiones, sesión de escucha, prompts) + pruebas SynthMate (22 herramientas en `studio/tools_pedagogy.py`; reutilizadas sin duplicar: get_analysis_evidence, identify_learning_opportunities ≈ get_learning_opportunities, start_learning_path ≈ create_guided_analysis; comandos `listening.*` del bus con ack real y sin sonido sin permiso; recursos `musiclens://techniques` y `musiclens://listening/policies`; 15 prompts nuevos; corregido `UiState`, que rechazaba el estado de la escucha. SynthMate: `make connect-crosscheck` con el cliente real pasa; flujo con la app SynthMate abierta (vincular desde su UI, Focus en un guion nativo, variante) **pendiente de verificar a mano**: el fixture nativo es de 4 s y no tiene material para técnicas)
 - [x] G  Docs (MANUAL, README, MCP, Connect, STATUS, TEST_REPORT) — también ARCHITECTURE (sección «Experiencia pedagógica»). Verificación final 21/12/2026: `make test` (ruff, eslint, vue-tsc, 260 pytest, 64 vitest), `make e2e` (12 + 1 omitida), `make manual-shots` y `make connect-crosscheck` pasan. Pendiente manual: flujo con la app SynthMate abierta y un proyecto nativo real.
+
+---
+
+# v5 · Laboratorio de investigación dirigido por IA
+
+Inicio: 2026-12-21. Línea base: ruff/eslint/vue-tsc OK, 260 pytest, 64 vitest. Sin commits (regla del usuario).
+
+## Auditoría (resumen)
+
+- Ya existía y se reutiliza: registro de analizadores con caché por run+versión+parámetros+correcciones, 151 herramientas
+  MCP, `AnalysisPresentation`, guiones de escucha, bus de interfaz con ack, `Finding`, `Experiment`, `LearningSession`,
+  SynthMate Connect, `get_workspace_state`.
+- Huecos: `LearningSession.project_id` obligatorio (no hay sesión sin audio), `evaluate_musical_hypothesis` sin estado,
+  sin contexto externo con procedencia, sin registro de investigaciones, `Project` sin identidad de la obra.
+- Tiempos medidos (fixture MIDI de 54 s, sin caché): todos los analizadores de estudio tardan < 0,2 s. Lo lento es el
+  pipeline (separación, transcripción), que ya corre como trabajo persistente con progreso y cancelación.
+
+## Decisiones
+
+- **Identidad = tabla aparte** (`project_identity`, 1:1, creada bajo demanda; migración 0005). `Project.title` queda como
+  nombre interno; `displayTitle` = título de la obra o nombre del proyecto. Nada de la identidad entra en claves de caché.
+- **Procedencia por campo**: solo existe `confirmed` (el usuario lo escribió o aceptó una propuesta). Las sugerencias del
+  mentor van a `proposals` y no cambian nada hasta que el usuario las acepta (`propose_project_metadata`, con `confirm`).
+- **Origen e integridad de captura**: el cliente informa de `import_source` (archivo, micrófono, pestaña); la integridad
+  queda `unknown` salvo que el cliente la informe. No se inventa.
+- Quasar solo activa eventos de puntero en un `div` hijo directo de `q-dialog`: un `<form>` como raíz deja el diálogo
+  sin clics (el antiguo `ProjectEditDialog` tenía ese fallo latente; sustituido por `IdentityDialog`).
+
+## Hitos
+
+- [x] **Hito 1 · Identidad y contexto del proyecto**: tabla `project_identity`, rutas `GET/PATCH /projects/{id}/identity` y
+  propuestas, `propose_project_metadata`, identidad en `get_project_context` y `get_song_overview`, `IdentityDialog`
+  (cabecera y biblioteca), búsqueda por título de la obra. Verificado: 11 pytest nuevos (271 en total), 71 vitest,
+  E2E `research.spec.ts` escenario A en Chrome real (importar sin contexto → completar identidad → análisis intacto).
+- [x] **Hito 2 · Investigación dirigida**: `ResearchSession` (tabla, migración 0006) con `project_id` nullable y estado
+  «esperando grabación»; registro de investigaciones; Hypothesis Lab; reanálisis selectivo. Verificado: 16 pytest
+  (`test_research.py`) + 1 por stdio real (`test_mcp.py`), `make test` (290 pytest, 71 vitest) y E2E escenarios A y B
+  en Chrome real, con el mentor simulado por el protocolo MCP (`scripts/mentor_call.py`).
+  - Decisiones: la sesión solo **coordina** (enlaces por id en `links`, `Investigation.session_id`,
+    `Hypothesis.session_id`); contexto externo con `category: external-context` (nunca evidencia del audio).
+  - Origen de cada investigación decidido **en el servidor**: `independent` (lectura base sin parámetros),
+    `specific` (región/parámetros/hipótesis) y `context-assisted` (candidato externo o contexto citado). La corrección
+    validada (D) es el overlay que ya se aplica a toda lectura; se anota con el número de correcciones activas.
+  - Dos analizadores nuevos que ponen un candidato al audio **sin sustituir** la lectura independiente: `tempo-check`
+    (autocorrelación de ataques vs. tempo candidato, medio/doble y mapa de pulsos) y `key-check` (perfil tonal de la
+    región, posición del candidato entre 24 tonalidades, relativa).
+  - La hipótesis no admite confianza numérica y el servidor rechaza «respaldada» sin evidencia a favor que no dependa
+    del contexto, o con evidencia en contra adjunta; «revisada por el usuario» exige una observación suya.
+  - Asociación explícita: elegir sesión en Importar/Grabar (nunca por defecto); lo esperado se rellena visible en el
+    formulario y el resto de campos llega como **propuestas** que el usuario acepta o descarta en la identidad.
+  - Herramientas de trabajo del mentor (sesiones, hipótesis, investigaciones) son `kind=write` **sin `confirm`**, igual
+    que `create_learning_session` (el flag `confirm` solo existe donde se toca algo del usuario o se gasta CPU:
+    `propose_project_metadata`, `request_reanalysis`).
+  - Reanálisis: reutiliza el job existente (`services/queueing.py`); la pasada anterior se conserva y se compara al
+    terminar (`studio/run_compare.py`). **Limitación**: solo por etapas y de canción completa; no hay transcripción o
+    separación por región (habría que recortar el audio para los modelos). Solo se fuerzan las etapas listadas.
+  - Aviso: el panel «Investigar» consulta cada 5 s porque el mentor escribe por MCP (el bus actual solo lleva comandos
+    de interfaz, no cambios de datos).
+
+- [x] **Hito 3 · Mentor interactivo**: `prepare_auditory_validation` (escena A/B con pregunta y sin explicación; registra la
+  validación en la hipótesis y enlaza la presentación a la sesión), estado compartido `research` en `UiState` y
+  `get_workspace_state`, `create_listening_script` con `hypothesisIds`/`skipTechniques`/`sessionId`, `link_to_research_session`,
+  `declare_audio_access` (por defecto `unknown`), guía `musiclens://guide/research-lab`, recurso
+  `musiclens://capabilities/client-audio`, 4 prompts de investigación e `INSTRUCTIONS` del servidor. Verificado: 23 pytest en
+  `test_research.py` (incluye comprobar que toda herramienta de la guía existe), E2E escenario E en Chrome real.
+  - **Bug previo corregido**: los botones de acción de una escena enviaban `play_sequence`, `open_workspace`… como
+    comandos y el orquestador no los conocía (solo `console.warn`). `ScenePanel.vue` ahora los traduce; `next_step` y
+    `save_finding` quedan sin acción en la ventana.
+  - **Bug del arnés E2E corregido**: `mentor()` no pasaba `MUSICLENS_PORT`, así que las herramientas de interfaz iban al
+    puerto por defecto (una app real, si estuviera abierta). Ahora apunta al servidor de prueba.
+- [x] **Hito 4 · Continuidad creativa (parcial)**: `save_learning_checkpoint` (migración 0007, exige `confirm`, borrable por el
+  usuario en «Investigar»); los guiones de la sesión omiten las técnicas ya cubiertas; otra conversación retoma con
+  `list_research_sessions` y `get_research_session`. **No verificado**: ejercicio SynthMate con la app real (la compatibilidad
+  de `SynthMateExercise` sigue sin comprobarse).
+- [x] **Hito 5 · Robustez (parcial)**: escenario F a nivel de herramienta (obra propia sin título, audio sin pulso, hipótesis
+  que no puede pasar a «respaldada»). Pendientes: flujo completo de 21 pasos con un cliente real, E2E de refinamiento selectivo (D)
+  y de F en la interfaz, y los problemas de fiabilidad del motor del caso «Says» (no hay audio real de la pieza en el entorno).
