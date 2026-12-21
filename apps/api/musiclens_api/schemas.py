@@ -605,6 +605,8 @@ class UiState(In):
     experiment: dict[str, Any] | None = None
     learning: dict[str, Any] | None = None
     audio: dict[str, Any] | None = None
+    # Listening Companion: script, mode (flow/focus), active cue and phase.
+    listeningSession: dict[str, Any] | None = None
 
 
 class UiAck(In):

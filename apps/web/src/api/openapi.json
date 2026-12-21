@@ -4233,6 +4233,301 @@
     }
    }
   },
+  "/api/v1/studio/listening-presets": {
+   "get": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Listening Presets",
+    "operationId": "listening_presets_api_v1_studio_listening_presets_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Listening Presets Api V1 Studio Listening Presets Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/listening-scripts": {
+   "get": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "List Scripts",
+    "operationId": "list_scripts_api_v1_projects__project_id__listening_scripts_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Scripts Api V1 Projects  Project Id  Listening Scripts Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Create Script",
+    "operationId": "create_script_api_v1_projects__project_id__listening_scripts_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScriptRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Script Api V1 Projects  Project Id  Listening Scripts Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/listening-scripts/{script_id}": {
+   "get": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Get Script",
+    "operationId": "get_script_api_v1_listening_scripts__script_id__get",
+    "parameters": [
+     {
+      "name": "script_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Script Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Script Api V1 Listening Scripts  Script Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Update Script",
+    "operationId": "update_script_api_v1_listening_scripts__script_id__patch",
+    "parameters": [
+     {
+      "name": "script_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Script Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScriptUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Update Script Api V1 Listening Scripts  Script Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Delete Script",
+    "operationId": "delete_script_api_v1_listening_scripts__script_id__delete",
+    "parameters": [
+     {
+      "name": "script_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Script Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/listening-scripts/{script_id}/regenerate": {
+   "post": {
+    "tags": [
+     "pedagogy"
+    ],
+    "summary": "Regenerate Script",
+    "operationId": "regenerate_script_api_v1_listening_scripts__script_id__regenerate_post",
+    "parameters": [
+     {
+      "name": "script_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Script Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Regenerate Script Api V1 Listening Scripts  Script Id  Regenerate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/app": {
    "get": {
     "tags": [
@@ -8232,6 +8527,133 @@
     "type": "object",
     "title": "SaveInsightRequest"
    },
+   "ScriptRequest": {
+    "properties": {
+     "preset": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "enjoy",
+         "layers",
+         "development",
+         "ear"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "inmersiva",
+         "acompanada",
+         "entrenamiento"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style"
+     },
+     "density": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "esencial",
+         "equilibrada",
+         "detallada"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Density"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ScriptRequest"
+   },
+   "ScriptUpdate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "cues": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array",
+        "maxItems": 60
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cues"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ScriptUpdate"
+   },
    "SectionOut": {
     "properties": {
      "id": {
@@ -8853,6 +9275,18 @@
        }
       ],
       "title": "Audio"
+     },
+     "listeningSession": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Listeningsession"
      }
     },
     "additionalProperties": false,

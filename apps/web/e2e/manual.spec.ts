@@ -174,3 +174,31 @@ test('sound evolution and the Connect settings, for the manual', async ({ page }
   await page.waitForTimeout(500)
   await shot(page, 'settings-connect')
 })
+
+test('the mentor opens a listening script in the window and the answer reports the real acknowledgement', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const projectId = await importSong(page, PEDAGOGY, 'Escucha dirigida')
+  await settle(page)
+  const token = (await (await request.get('/api/v1/token')).json()).token as string
+  const headers = { 'x-musiclens-token': token }
+  // The window publishes what it shows a moment after loading; the bus only targets a window showing the song.
+  await expect.poll(async () => (await (await request.post('/api/v1/tools/get_workspace_state', {
+    headers, data: { arguments: {} },
+  })).json()).projectId).toBe(projectId)
+  const created = await (await request.post('/api/v1/tools/create_listening_script', {
+    headers, data: { arguments: { projectId, preset: 'layers' } },
+  })).json()
+  const scriptId = created.script.id as string
+  const started = await (await request.post('/api/v1/tools/start_listening_session', {
+    headers, data: { arguments: { scriptId, play: true } },
+  })).json()
+  expect(started.persisted).toBe(true)
+  expect(started.delivered).toBe(true)
+  // Mentor playback is not allowed by default: the window prepared it and nothing sounds.
+  expect(started.status).toBe('prepared')
+  await expect(page.getByText('Reconocer capas').first()).toBeVisible()
+  await expect(page.locator('.play[aria-label="Reproducir"]')).toBeVisible()
+  await expect.poll(async () => (await (await request.post('/api/v1/tools/get_listening_session_state', {
+    headers, data: { arguments: {} },
+  })).json()).listeningSession).toMatchObject({ scriptId, mode: 'flow' })
+})

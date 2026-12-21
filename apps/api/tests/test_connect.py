@@ -17,6 +17,7 @@ from musiclens_api.connect.auth import desk
 from musiclens_api.database import session_scope
 from musiclens_api.models import Job, NativeAsset, NativeProject, Project
 from musiclens_api.services import storage
+from musiclens_api.studio import techniques
 
 EXAMPLES = Path(__file__).parent / "fixtures" / "connect"
 SYNTHMATE = Path(__file__).parents[3].parent / "SynthMate" / "integration" / "musiclens-connect" / "schemas"
@@ -429,4 +430,19 @@ def test_web_origin_is_refused_until_the_person_allows_it(anonymous):
                                     "javascript:alert(1)", "https://localhost"])
 def test_only_bare_https_origins_can_be_trusted(anonymous, origin):
     response = anonymous.post("/api/v1/connect/origins", json={"origin": origin}, headers=local_token(anonymous))
+    assert response.status_code == 422
+
+
+def test_pedagogy_on_a_short_synthmate_project_invents_nothing(anonymous, run_queued_job):
+    """The native fixture is 4 s with one scene: no technique has material, and every tool says so honestly."""
+    project_id = native_song(anonymous, run_queued_job)
+    found = tool(anonymous, "get_compositional_insights", {"projectId": project_id, "limit": 40})
+    data = found.get("data") or found
+    assert data["items"] == [] and len(data["notFound"]) + len(data["skipped"]) == len(techniques.TECHNIQUES)
+    script = tool(anonymous, "create_listening_script", {"projectId": project_id, "preset": "layers"})["script"]
+    assert script["cues"] == 0 and "No hay ejemplos fiables" in script["limitations"][0]
+    started = tool(anonymous, "start_listening_session", {"scriptId": script["id"]})
+    assert started["persisted"] is True and started["delivered"] is False  # no window open
+    response = anonymous.post("/api/v1/tools/transfer_technique_to_synthmate", headers=local_token(anonymous),
+                              json={"arguments": {"projectId": project_id, "insightId": "ins-invented"}})
     assert response.status_code == 422

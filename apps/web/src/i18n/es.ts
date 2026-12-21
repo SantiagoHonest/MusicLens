@@ -705,6 +705,8 @@ export default {
         'visualization.mode': 'cambió el modo de una vista', 'comparison.show': 'preparó una comparación',
         'anatomy.expand': 'desplegó la anatomía', 'anatomy.collapse': 'plegó la anatomía', 'scene.apply': 'presentó una escena',
         'scene.restore': 'restauró la vista anterior', 'learning.present': 'abrió un paso de aprendizaje',
+        'listening.start': 'abrió una escucha comentada', 'listening.pause': 'pausó la escucha', 'listening.cue': 'preparó un comentario de la escucha',
+        'listening.resume': 'continuó la escucha',
         'experiment.open': 'abrió un experimento', 'experiment.preview': 'preparó la variante', 'experiment.apply': 'aplicó la variante',
         'experiment.compare': 'preparó una comparación A/B', 'experiment.reset': 'restableció el original',
         'transport.play': 'una escucha', 'transport.pause': 'pausó', 'transport.stop': 'detuvo la reproducción',

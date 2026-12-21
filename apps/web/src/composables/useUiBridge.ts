@@ -7,6 +7,7 @@ import { Notify } from 'quasar'
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { API, api } from '@/api/client'
+import { useCompanionStore } from '@/stores/companion'
 import { useExperimentsStore } from '@/stores/experiments'
 import { useLearningStore } from '@/stores/learning'
 import { useListeningStore } from '@/stores/listening'
@@ -14,6 +15,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { listeningState } from '@/studio/listeningCommands'
 import { applyCommand } from '@/studio/orchestrator'
 import type { CommandOutcome, UiCommand } from '@/studio/types'
 
@@ -30,6 +32,7 @@ export function useUiBridge(): void {
   const experiments = useExperimentsStore()
   const learning = useLearningStore()
   const listening = useListeningStore()
+  const companion = useCompanionStore()
   const { t } = useI18n()
   let source: EventSource | null = null
   let heartbeat: ReturnType<typeof setInterval> | undefined
@@ -54,6 +57,7 @@ export function useUiBridge(): void {
       scene: studio.currentScene ? { ...studio.currentScene, highlights: studio.highlights.length, stack: studio.sceneStack.length } : null,
       experiment: experiments.current ? { id: experiments.current.id, type: experiments.current.type, side: experiments.side } : null,
       learning: learning.session ? { sessionId: learning.session.id, pathId: learning.session.pathId, current: learning.session.current } : null,
+      listeningSession: listeningState(),
     }
   }
 
@@ -110,7 +114,8 @@ export function useUiBridge(): void {
   })
   watch(
     () => [song.id, workspace.selection, workspace.selectedTrackKeys, player.soloed, player.playing, studio.workspaceId,
-      studio.panes, studio.focus, studio.currentScene, experiments.side, learning.session?.current, listening.running],
+      studio.panes, studio.focus, studio.currentScene, experiments.side, learning.session?.current, listening.running,
+      companion.script?.id, companion.mode, companion.direction.cue?.id, companion.browsing],
     publish,
   )
 }

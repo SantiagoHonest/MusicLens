@@ -86,3 +86,40 @@ describe('listening companion', () => {
     expect(player.position).toBe(50)
   })
 })
+
+describe('listening commands from the mentor', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    useStudioStore().catalog = catalog
+    const song = useSongStore()
+    song.project = { id: 'p', duration: 60 } as typeof song.project
+    useCompanionStore().select({
+      id: 's', projectId: 'p', runId: 'r', title: 'Guion', focus: 'global', style: 'inmersiva', density: 'esencial',
+      generator: 'rules', cues: [cue], limitations: [], state: {}, stale: false, updatedAt: '',
+    })
+  })
+
+  it('prepares a repeat without sound unless the user allowed mentor playback', async () => {
+    const { listeningCommand } = await import('@/studio/listeningCommands')
+    const player = usePlayerStore()
+    const outcome = await listeningCommand('listening.cue', { scriptId: 's', cueId: 'cue-1', action: 'repeat' })
+    expect(outcome).toMatchObject({ ok: true, status: 'prepared' })
+    expect(player.loop).toEqual(cue.loop)
+    expect(player.position).toBe(cue.loop.start)
+    expect(player.playing).toBe(false)
+  })
+
+  it('rejects cues of another script, and resumes without starting sound', async () => {
+    const { listeningCommand, listeningState } = await import('@/studio/listeningCommands')
+    expect((await listeningCommand('listening.cue', { scriptId: 'other', cueId: 'cue-1', action: 'focus' })).ok).toBe(false)
+    expect((await listeningCommand('listening.resume', {})).ok).toBe(false)
+    const player = usePlayerStore()
+    await player.seek(22)
+    await listeningCommand('listening.cue', { scriptId: 's', cueId: 'cue-1', action: 'investigate' })
+    expect(listeningState()).toMatchObject({ scriptId: 's', mode: 'focus', focusCueId: 'cue-1' })
+    const resumed = await listeningCommand('listening.resume', { option: 'interrupt' })
+    expect(resumed.ok).toBe(true)
+    expect(player.position).toBe(22)
+    expect(player.playing).toBe(false)
+  })
+})

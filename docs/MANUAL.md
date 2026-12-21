@@ -1,11 +1,10 @@
-# Manual de MusicLens (borrador para revisión)
+# Manual de MusicLens
 
-> **Estado:** borrador en texto plano. Cuando lo apruebes, este contenido se convierte en (1) la landing de manual
-> dentro de la app y (2) los textos de ayuda del clic derecho. El texto de cada vista y de cada botón saldrá de
-> `apps/web/src/i18n/es.ts` para que manual y ayuda contextual digan lo mismo.
->
-> **Cómo revisarlo:** las partes entre `[verificar]` son detalles que hay que comprobar contra la interfaz real al
-> implementarlo. Al final (sección 14) están las decisiones que necesito que tomes.
+> **Versión en texto.** El manual principal está dentro de la app, en **Manual** (ruta `/manual`): índice,
+> buscador, glosario bilingüe, atajos, capturas reales y el botón **Abrir herramienta**. Sus textos viven en
+> `apps/web/src/i18n/manual.ts` y su estructura en `apps/web/src/manual/`; la ayuda contextual (tecla **?**, F1 y
+> «¿Qué es esto?» del clic derecho) usa esas mismas entradas. Este documento resume lo mismo para leerlo fuera de
+> la app.
 
 ---
 
@@ -118,14 +117,14 @@ Escribe **notas** ancladas a un rango, guarda **hallazgos** en el Cuaderno y cre
 ```
 ┌────────┬────────────────────────────────────────────────┬──────────────┐
 │ Barra  │ Cabecera: volver · título · estado · exportar   │              │
-│ lateral├────────────────────────────────────────────────┤  Panel de    │
-│ (Biblio│ Transporte: ▶ ■ posición · bucle · velocidad ·  │  contexto    │
-│ teca,  │ volumen · metrónomo · fuente de escucha         │  ─ Contexto  │
-│ Ejerci-├────────────────────────────────────────────────┤  ─ Estudio   │
-│ cios,  │ Mapa de la canción + línea de tiempo            │  ─ Mentor    │
-│ Ajustes)│  secciones · acordes · eventos · pistas        │              │
-│        ├──────┬─────────────────────────────────────────┤              │
-│        │ Rail │ Vistas de análisis (labs) y panel de    │              │
+│ lateral├────────────────────────────────────────────────┤  Inspector   │
+│ (Biblio│ Transporte: ▶ ■ posición · bucle · velocidad ·  │              │
+│ teca,  │ volumen · metrónomo · fuente de escucha         │  Elemento    │
+│ Ejerci-├────────────────────────────────────────────────┤  Escena      │
+│ cios,  │ Mapa de la canción + línea de tiempo            │  Experimento │
+│ Manual,│  secciones · acordes · eventos · pistas        │  Aprender    │
+│ Ajustes├──────┬─────────────────────────────────────────┤  Cuaderno    │
+│   ?)   │ Rail │ Vistas de análisis (labs) y panel de    │  Mentor      │
 │        │ de   │ detalle (piano roll, armonía, ritmo…)   │              │
 │        │ herr.│                                          │              │
 └────────┴──────┴─────────────────────────────────────────┴──────────────┘
@@ -156,9 +155,12 @@ Piano roll · Armonía · Ritmo · Textura · Comparar · Notas. Cada gráfico t
 
 ### El panel derecho
 
-- **Contexto**: qué se mide en la selección (capas activas, progresión, motivos, eventos) y acciones rápidas
-  (Escuchar, Aislar, Comparar, Crear ejercicio). La pestaña *Procedencia* dice de dónde sale cada dato.
-- **Estudio**: la escucha guiada de seis pasos (sección 7.9).
+- **Elemento**: qué se mide en la selección (capas activas, progresión, motivos, eventos) y de dónde sale cada dato.
+- **Escena**: lo que preparó una escena (tuya, de un descubrimiento o del mentor): hechos, hipótesis, preguntas y
+  **Volver a la vista anterior**.
+- **Experimento**: pruebas A/B sobre la región.
+- **Aprender**: el Recorrido, la sesión de 10 minutos y los itinerarios (sección 7).
+- **Cuaderno**: tus hallazgos y la biblioteca de técnicas (sección 10).
 - **Mentor**: chat con IA si la tienes configurada (sección 8).
 
 ### La barra de herramientas (rail)
@@ -201,7 +203,8 @@ SynthMate  ←── Connect ──→  MusicLens  ←── MCP ──→  IA (
 1. Abre MusicLens y ve a **Ajustes → MusicLens Connect · SynthMate**.
 2. Elige qué podrá hacer SynthMate (los permisos, ver tabla). Por defecto vienen marcados los cuatro seguros.
 3. Pulsa **Crear código**. Aparece un código de 6 caracteres (por ejemplo `ABC-123`) que **caduca en 5 minutos**, es de un solo uso y se anula tras unos pocos intentos fallidos. Crear un código nuevo anula el anterior.
-4. En SynthMate abre el **Panel Connect** y escribe el código. Usa la dirección que MusicLens muestra en
+4. En SynthMate pulsa el indicador **«MusicLens: …»** de la barra superior y, en **«Vincular con MusicLens»**,
+   escribe el código (antes de 5 minutos). Usa la dirección que MusicLens muestra en
    «Dirección para SynthMate».
 5. Si abres SynthMate publicado en la web (no en tu Mac), MusicLens te mostrará un aviso «SynthMate intentó
    conectarse desde…» con un botón **Permitir**. El navegador puede pedir además acceso a la red local.
@@ -296,8 +299,10 @@ Todos los pasos siguen el mismo método (así sabrás siempre qué toca):
 5. **Experimento** (cuando aplica): cambia una sola cosa y compara.
 6. **Transferencia**: una tarea para tu propia música, con tu respuesta guardada en el Cuaderno.
 
-**Regla de oro del modo estudio:** formula tu idea *antes* de leer la explicación. Puedes ocultar la explicación y
-revelarla con **Mostrar lo que mide MusicLens**.
+**Regla de oro:** formula tu idea *antes* de leer la explicación. Los pasos que lo piden esconden la explicación
+hasta que pulsas **Revelar**, y algunos plantean antes un **ejercicio de reconocimiento** con opciones sacadas de
+los datos de la canción (solo se ofrecen las que se pueden comprobar). Si a la canción le falta algo para una
+parada (compases fiables, capas separables…), la parada se salta o se adapta y te dice por qué.
 
 ### El Recorrido completo: 8 paradas
 
@@ -414,11 +419,28 @@ Recomiendo hacerlas en orden la primera vez. Cada parada usa una o varias de las
 
 Las rutas **N** solo aparecen en proyectos conectados desde SynthMate.
 
-### 7.9 El Modo estudio (panel derecho)
+### 7.9 La sesión de 10 minutos
 
-Una escucha de **seis pasos** sobre dos secciones de tu canción: *Observa el mapa → Escucha una capa → Formula una
-hipótesis → Compara → Explica la técnica → Practica*. Es la versión corta del Recorrido, ideal para una sesión de
-10 minutos.
+El itinerario **10′** (pestaña **Aprender** o la invitación tras el primer análisis) recorre en cinco pasos lo
+esencial: la forma, una capa, el descubrimiento más claro de la canción y una idea para componer. Sustituye al
+antiguo «Modo estudio».
+
+### 7.10 Escucha comentada
+
+El icono de **auriculares** de la barra abre la escucha comentada: la pieza entera con comentarios breves en los
+momentos útiles, sobre un carril propio en la línea de tiempo.
+
+1. Elige un enfoque: **Escuchar y disfrutar**, **Reconocer capas**, **Comprender el desarrollo** o **Entrenar el
+   oído**. MusicLens prepara un guion con reglas a partir del análisis; si no hay ejemplos fiables para ese
+   enfoque, el guion queda vacío y lo dice.
+2. Estilos: **Inmersiva** (pocos comentarios), **Acompañada** (*Prepárate* → *Ahora* → *Qué ha pasado*) y
+   **Entrenamiento auditivo** (solo la pregunta; la respuesta con **Revelar**).
+3. Nada pausa ni cambia el audio por sí solo. Si un momento te interesa, pulsa **Investigar**: entras en **Focus**,
+   se abre la vista que lo explica con su región y la escucha queda guardada.
+4. **Continuar escucha** restaura posición, fuente, solos y bucle. Elige desde dónde seguir: desde donde la dejaste,
+   desde la posición actual, después del fragmento, repitiendo el fragmento con contexto o desde el principio.
+5. **Narración** (opcional) lee los comentarios con la voz del sistema y baja la música mientras habla.
+6. Si cambias el análisis o corriges algo, el guion se marca como *desactualizado* y puedes regenerarlo.
 
 ---
 
@@ -609,7 +631,7 @@ todos los conceptos que has anotado en todas tus canciones.
 
 ### Ejercicios
 
-Desde la pestaña Contexto o Estudio, **Crear ejercicio** genera material **original**: usa solo el tempo y el modo
+Desde la pestaña **Aprender** (o un descubrimiento), **Crear ejercicio** genera material **original**: usa solo el tempo y el modo
 de la canción, con otra tónica y progresión. Técnicas: construir por capas, transformar un motivo, movimiento sin
 cambiar la armonía, conectar con inversiones. Cada ejercicio se puede **escuchar** y **descargar en MIDI**; también
 en el formato `SynthMateExercise v1`. *Aviso:* su compatibilidad con SynthMate **no está verificada**.
@@ -684,7 +706,10 @@ Los títulos, artistas y anotaciones son **datos no confiables**: nunca se trata
 | ⇧ ← / ⇧ → | Mover un compás |
 | 1 / 2 / 3 | Vistas Audio, MIDI y Composición |
 | ⌘Z / ⇧⌘Z | Deshacer / rehacer correcciones |
-| Clic derecho | Ayuda del elemento (ver sección 15) |
+| ? | Modo ayuda: explica cada control al pasar el ratón o el foco |
+| F1 | Ayuda del elemento con foco |
+| Clic derecho / ⇧F10 | Menú musical del elemento (sección 14) |
+| ⇧ + clic derecho | Menú del navegador |
 
 Los atajos **no actúan mientras escribes** en un campo de texto.
 
@@ -708,113 +733,25 @@ Registro del lanzador: `~/Library/Application Support/MusicLens/logs/launcher.lo
 
 ---
 
-## 14. Decisiones que necesito de ti antes de implementar
+## 14. Ayuda contextual
 
-1. **¿Un único «Recorrido completo» nuevo?** Hoy las rutas A–J son independientes. Propongo crear una ruta nueva
-   que encadene las 8 paradas (sección 7) reutilizando los pasos existentes, y mantener A–J como rutas sueltas.
-   Alternativa: solo ordenarlas y numerarlas en la interfaz.
-2. **¿Dónde empieza un usuario novato?** Propongo que, tras el primer análisis, un banner ofrezca «¿Quieres que te
-   guíe?» y abra la Parada 1. Alternativa: solo un botón fijo «Recorrido» en la cabecera.
-3. **Fuente del contenido del manual.** Propongo datos estructurados en `apps/web/src/manual/` con textos en
-   `i18n/es.ts` (misma fuente que la ayuda del clic derecho). Alternativa: renderizar este `.md` tal cual (más
-   rápido, menos control del diseño).
-4. **Capturas.** Propongo usar capturas reales de `docs/screenshots/` y esquemas SVG propios para los diagramas
-   (sin dependencias nuevas). Si quieres capturas por cada vista, hay que generarlas con Playwright.
-5. **Idioma.** Solo español, como el resto de la app. ¿Correcto?
-6. **Sección SynthMate:** el paso 4 de «vincular» (dónde se escribe el código en SynthMate) lo tomo de los textos de
-   la propia app («Panel Connect»). [verificar] el nombre exacto del panel en la versión actual de SynthMate: no se
-   puede inspeccionar su repositorio.
+- **Clic derecho** sobre algo musical (una sección, un acorde, una pista, un descubrimiento, un comentario o una
+  vista) abre un **menú musical** con las acciones que tienen sentido allí: **¿Qué es esto?**, **Escuchar**,
+  **Aislar** (o **Quitar aislamiento**), **Comparar** (con la mezcla, si es una capa; o región A y B),
+  **Investigar**, **Preguntar al mentor** (deja la pregunta escrita, no la envía) y **Guardar hallazgo**. Las
+  acciones que no se pueden hacer aparecen desactivadas con el motivo.
+- En campos de texto, enlaces, texto seleccionado y con **⇧ + clic derecho** se mantiene el menú del navegador.
+  Con el teclado, **⇧F10** abre el menú del elemento con foco. **Esc** cierra primero lo más reciente.
+- **?** (o el botón de ayuda de la barra lateral) activa el **modo ayuda**: al pasar el ratón o el foco por un
+  control aparece su explicación con el enlace **Ver en el manual**; un clic explica en vez de actuar. **F1** muestra
+  la ayuda del elemento con foco.
+- Nada de esto saca al usuario del workspace: la ayuda es una tarjeta flotante; solo **Ver en el manual** navega, y
+  el manual ofrece **Volver al proyecto** y **Abrir herramienta**.
+- Para desarrolladores: las acciones del menú están en `apps/web/src/help/`; un módulo puede añadir las suyas con
+  `registerContextAction`. Los elementos declaran su contexto con `data-help` y `data-ctx-*`.
 
----
+## 15. Capturas del manual
 
-## 15. Apéndice A: ayuda con clic derecho (diseño)
-
-### Qué hace
-
-Al hacer **clic derecho** sobre un elemento con ayuda, aparece una **pequeña tarjeta** junto al cursor con:
-
-- **Título** (qué es).
-- **Qué hace** (una frase).
-- **Cómo se usa** (1–3 pasos o gestos).
-- **Atajo** si lo tiene.
-- Enlace «Ver en el manual» (abre la sección exacta).
-
-Se cierra con Esc, clic fuera, desplazamiento o al pulsar otro elemento. Respeta «reducir movimiento».
-
-### Dónde NO se activa (para no estorbar)
-
-Hoy la app **no usa ningún clic derecho propio** (el menú de cada fila de la biblioteca se abre con clic normal), así
-que no hay conflictos con acciones existentes. Para no romper hábitos del navegador, **se deja el menú nativo** en:
-
-- campos de texto, áreas de texto, selectores y elementos editables (copiar y pegar);
-- cuando hay texto seleccionado;
-- enlaces y archivos arrastrables;
-- **⇧ + clic derecho** en cualquier sitio (siempre abre el menú nativo; es la salida de emergencia);
-- durante un arrastre (selección en la línea de tiempo, edición del piano roll).
-
-### Qué elementos tendrán ayuda
-
-- Barra lateral: Biblioteca, Ejercicios, Ajustes, tema, actualizar, plegar.
-- Biblioteca: Importar, Grabar, filtros, orden, fila de canción, estado, etiquetas.
-- Cabecera del workspace: volver, estado del análisis, exportar, MIDI de referencia, ajustes de análisis.
-- Transporte: reproducir, detener, posición, bucle, velocidad, volumen, metrónomo, fuente de escucha.
-- Línea de tiempo: regla, mapa, banda de secciones, banda de acordes, cabecera de pista (M, S, volumen, fuente),
-  clip, zoom.
-- Rail: cada espacio de trabajo y herramienta.
-- Cada vista (lab): título, modos, botón Escuchar, hallazgos y limitaciones, y cada parámetro.
-- Panel de detalle: cada pestaña y sus controles principales.
-- Panel derecho: Contexto, Estudio, Mentor y sus acciones.
-- Experimentos, Cuaderno y Ejercicios.
-- Ajustes: modelos, Connect (código, permisos, orígenes, revocar), MCP, tema.
-- Live Studio: indicador de conexión, revisión, modos y botones de reproducción en SynthMate.
-
-### Ejemplo de tarjeta
-
-> **Bucle A/B**
-> Repite un tramo de la canción sin parar.
-> *Cómo se usa:* arrastra sobre la regla o selecciona un rango en las pistas y pulsa **L**. Pulsa **L** de nuevo para
-> salir.
-> **Atajo:** L · [Ver en el manual]
-
-### Cómo se implementaría (para decidir)
-
-- Una directiva Vue (`v-help="'transport.loop'"`) que registra la clave de ayuda del elemento y un único componente
-  global que escucha `contextmenu` y muestra la tarjeta. Los textos viven en `i18n/es.ts` bajo `help.*` y se
-  reutilizan en el manual.
-- El teclado y los lectores de pantalla también deben poder acceder: propongo que la tecla **?** (o `F1`) abra la
-  ayuda del elemento enfocado. En pantallas táctiles, pulsación larga.
-
----
-
-## 16. Apéndice B: diseño de la landing del manual (propuesta)
-
-**Objetivo:** que no parezca una página de texto, sino una pequeña guía visual e interactiva dentro de la propia
-app (ruta `/manual`, entrada «Manual» en la barra lateral y botón «?» en el workspace).
-
-### Estructura de la página
-
-1. **Hero:** título, una frase («Aprende a escuchar cómo se construye una canción») y dos tarjetas grandes para
-   **elegir tu camino**: *Con un archivo de audio* / *Con SynthMate*. Un tercer enlace: *Quiero que me guíen*.
-2. **«Qué puedes descubrir»:** las 8 dimensiones como una **línea de tiempo/ruta horizontal** con icono y pregunta
-   de cada parada (es el mapa del Recorrido).
-3. **Camino A, paso a paso:** *stepper* vertical de 5 pasos, cada uno con una captura real y una anotación sobre ella.
-4. **Camino B, paso a paso:** diagrama SynthMate ↔ MusicLens ↔ IA y *stepper* de vinculación con el código de 6
-   caracteres, tabla visual de permisos (con candados en los sensibles) y los 6 modos del Live Studio.
-5. **Recorre la pantalla:** captura del workspace con **puntos numerados** que, al pasar el ratón, explican cada zona.
-6. **El Recorrido guiado:** las 8 paradas como tarjetas expandibles (pregunta, dónde, qué escuchar, cómo leer, señal
-   de que lo entendiste, cuidado).
-7. **Galería «Cómo leer cada gráfica»:** una tarjeta por vista con miniatura, filtro por dimensión (forma, capas,
-   armonía, ritmo, sonido, tensión) y detalle desplegable.
-8. **Usar la IA:** comparativa visual Claude (MCP) / Ollama (local) / sin IA, con ejemplos de preguntas para copiar.
-9. **¿Cuánto fiarte de un dato?:** escala visual de procedencia con las etiquetas de colores que ya usa la app.
-10. **Atajos** como teclas ilustradas y **Problemas frecuentes** como acordeón con buscador.
-
-### Comportamiento y diseño
-
-- Navegación lateral fija con la sección actual resaltada (scroll-spy) y buscador del manual.
-- Usa solo los tokens de `tokens.scss` (colores, espacios, radios), tema claro/oscuro y tipografía de la app.
-  Ilustraciones en SVG propios y capturas reales; sin imágenes de stock ni librerías nuevas.
-- Microinteracciones discretas (resaltado al pasar el ratón, expansión suave), respetando «reducir movimiento».
-- Cada tarjeta de ayuda del clic derecho enlaza a su ancla del manual (`/manual#transporte-bucle`).
-- Accesible: orden de foco, contraste AA, textos alternativos, navegable con teclado.
-- Responsive: en pantallas estrechas la navegación se convierte en menú desplegable.
+Las capturas del manual integrado son reales: `make manual-shots` arranca un MusicLens temporal, importa los
+fixtures sintéticos (`make fixtures`) y las guarda en `apps/web/public/manual/shots/`. Una prueba comprueba que
+cada captura que cita el manual existe.

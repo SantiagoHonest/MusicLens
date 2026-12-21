@@ -244,3 +244,130 @@ def test_a_result_stored_meanwhile_by_another_request_is_kept(api, pedagogy):
         # The second request computed it too, before seeing the first one's row.
         analyzers._store(song_b, key, analyzer, {**stored, "computedAt": "later"})
         assert second.get(DerivedResult, key).payload["computedAt"] == stored["computedAt"]
+
+
+# --- MCP: pedagogy tools ------------------------------------------------------------------------------------
+
+
+class _Window:
+    """Stands in for the interface bus: records commands and answers like an open (or closed) window."""
+
+    def __init__(self, open_: bool = True):
+        self.open, self.sent = open_, []
+
+    def send(self, project_id: str, action: str, payload: dict) -> dict:
+        self.sent.append((project_id, action, payload))
+        if not self.open:
+            return {"available": False, "delivered": False, "presented": False, "reason": "No hay ninguna ventana."}
+        return {"available": True, "delivered": True, "presented": True, "status": "applied"}
+
+    def state(self, _project_id):
+        return {"available": self.open, "projectId": None, "listeningSession": None}
+
+
+def _call(name: str, arguments: dict, window: _Window | None = None) -> dict:
+    from musiclens_api.tools import ToolContext, call_tool
+
+    window = window or _Window()
+    with session_scope() as session:
+        return call_tool(ToolContext(session, window.send, window.state), name, arguments)
+
+
+def test_mcp_insights_are_paged_cited_and_marked_untrusted(api, pedagogy):
+    first = _call("get_compositional_insights", {"projectId": pedagogy["id"], "limit": 2})
+    data = first["data"] if "data" in first else first
+    assert len(data["items"]) == 2 and data["total"] >= 3 and data["nextOffset"] == 2
+    assert any("instrucciones" in warning for warning in first["warnings"])
+    technique = data["items"][0]["techniqueId"]
+    filtered = _call("get_compositional_insights", {"projectId": pedagogy["id"], "technique": technique})
+    items = (filtered.get("data") or filtered)["items"]
+    assert items and all(item["techniqueId"] == technique for item in items)
+
+
+def test_mcp_finds_techniques_and_where_they_appear(api, pedagogy):
+    by_words = _call("find_compositional_technique", {"query": "motivo"})
+    assert by_words["techniques"]
+    any_id = next(iter(techniques.TECHNIQUES))
+    by_id = _call("find_compositional_technique", {"query": any_id, "projectId": pedagogy["id"]})
+    assert by_id["techniques"][0]["id"] == any_id and "inThisSong" in by_id
+
+
+def test_mcp_hypotheses_are_never_refuted_by_absence(api, pedagogy, sweep):
+    from musiclens_api.tools import ToolError
+
+    present = _read(pedagogy)["insights"][0]
+    supported = _call("evaluate_musical_hypothesis", {"projectId": pedagogy["id"], "hypothesis": "Creo que pasa aquí",
+                                                      "technique": present["techniqueId"], "start": present["start"],
+                                                      "end": present["end"]})
+    assert (supported.get("data") or supported)["verdict"] == "supported"
+    reading = _read(sweep)
+    if reading["skipped"]:
+        skipped = _call("evaluate_musical_hypothesis", {"projectId": sweep["id"], "hypothesis": "Hay algo",
+                                                        "technique": reading["skipped"][0]["technique"]})
+        assert (skipped.get("data") or skipped)["verdict"] == "insufficient"
+    missing = _call("evaluate_musical_hypothesis", {"projectId": sweep["id"], "hypothesis": "Hay algo",
+                                                    "technique": reading["notFound"][0]})
+    answer = missing.get("data") or missing
+    assert answer["verdict"] == "not-found" and "No prueba que no exista" in answer["reason"]
+    with pytest.raises(ToolError):
+        _call("evaluate_musical_hypothesis", {"projectId": sweep["id"], "hypothesis": "x y z", "technique": "nope"})
+
+
+def _read(project: dict) -> dict:
+    with session_scope() as session:
+        return insights.read(Song(session, project["id"]))
+
+
+def test_mcp_writes_need_confirmation(api, pedagogy):
+    insight = _read(pedagogy)["insights"][0]
+    preview = _call("save_listening_insight", {"projectId": pedagogy["id"], "insightId": insight["id"]})
+    assert preview["saved"] is False
+    saved = _call("save_listening_insight", {"projectId": pedagogy["id"], "insightId": insight["id"], "confirm": True,
+                                             "application": "Lo probaré en mi estribillo"})
+    assert saved["saved"] is True and saved["finding"]["evidence"]["insightId"] == insight["id"]
+    transfer = _call("transfer_technique_to_synthmate", {"projectId": pedagogy["id"], "insightId": insight["id"]})
+    assert transfer["created"] is False and transfer["synthmate"]["status"] == "unverified"
+
+
+def test_mcp_scripts_and_listening_direction_report_what_the_window_did(api, pedagogy):
+    from musiclens_api.tools import ToolError
+
+    created = _call("create_listening_script", {"projectId": pedagogy["id"], "preset": "development"})["script"]
+    listed = _call("list_listening_scripts", {"projectId": pedagogy["id"]})["scripts"]
+    assert created["id"] in {item["id"] for item in listed}
+    script = _call("get_listening_script", {"scriptId": created["id"]})
+    cue_id = script["cues"][0]["id"]
+    assert _call("get_listening_cue", {"scriptId": created["id"], "cueId": cue_id})["cue"]["id"] == cue_id
+    with pytest.raises(ToolError):
+        _call("update_listening_script", {"scriptId": created["id"], "cues": [{"id": "x"}]})
+
+    closed = _Window(open_=False)
+    started = _call("start_listening_session", {"scriptId": created["id"]}, closed)
+    assert started["persisted"] is True and started["delivered"] is False
+
+    window = _Window()
+    _call("investigate_listening_cue", {"scriptId": created["id"], "cueId": cue_id}, window)
+    _call("resume_listening_session", {"projectId": pedagogy["id"], "option": "after"}, window)
+    assert [action for _, action, _ in window.sent] == ["listening.cue", "listening.resume"]
+    assert window.sent[0][2] == {"scriptId": created["id"], "cueId": cue_id, "action": "investigate"}
+    with pytest.raises(ToolError):
+        _call("focus_listening_cue", {"scriptId": created["id"], "cueId": "invented"}, window)
+    assert len(window.sent) == 2  # an unknown cue never reaches the window
+
+
+def test_mcp_scene_from_an_insight_is_stored_even_with_the_window_closed(api, pedagogy):
+    insight = _read(pedagogy)["insights"][0]
+    closed = _Window(open_=False)
+    result = _call("present_learning_scene", {"projectId": pedagogy["id"], "insightId": insight["id"]}, closed)
+    assert result["persisted"] is True and result["presented"] is False
+    assert closed.sent[0][1] == "scene.apply"
+
+
+def test_mcp_prompts_and_resources_for_pedagogy():
+    from musiclens_api.studio import resources
+
+    assert len(resources.PEDAGOGY_PROMPTS) == 15
+    assert all(name.isascii() for name in resources.PEDAGOGY_PROMPTS)
+    static = resources.static_resources()
+    assert static["musiclens://techniques"][1]["techniques"]
+    assert "rules" in static["musiclens://listening/policies"][1]
