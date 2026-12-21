@@ -151,6 +151,68 @@ def resonances(spectrum_db: np.ndarray, freqs: np.ndarray, limit: int = 6) -> li
     return found
 
 
+MAX_WINDOWS = 48
+MIN_WINDOW_SECONDS = 2.0
+SAMPLE_SECONDS = 4.0
+
+
+def evolution_windows(start: float, end: float) -> list[tuple[float, float]]:
+    """Consecutive windows covering the whole region: 2 s or longer, at most MAX_WINDOWS (multi-resolution)."""
+    length = max(end - start, 1e-3)
+    size = max(MIN_WINDOW_SECONDS, length / MAX_WINDOWS)
+    count = max(1, int(np.ceil(length / size - 1e-6)))
+    return [(start + i * size, min(end, start + (i + 1) * size)) for i in range(count)]
+
+
+def _window_measures(mono: np.ndarray, rate: int) -> dict:
+    size = 2048
+    if len(mono) < size:
+        mono = np.pad(mono, (0, size - len(mono)))
+    window = np.hanning(size)
+    frames = np.array([mono[i : i + size] * window for i in range(0, len(mono) - size + 1, size)])
+    power = np.abs(np.fft.rfft(frames, axis=1)) ** 2
+    freqs = np.fft.rfftfreq(size, 1 / rate)
+    totals = power.sum(axis=1) + 1e-12
+    loud = 10 * np.log10(totals / size) > 10 * np.log10(totals.max() / size) - 40
+    centroid = (power * freqs).sum(axis=1) / totals
+    flatness = np.exp(np.mean(np.log(power + 1e-12), axis=1)) / (np.mean(power, axis=1) + 1e-12)
+    rms = float(np.sqrt(np.mean(mono**2)))
+    bands = []
+    for low, high in band_edges():
+        mask = (freqs >= low) & (freqs < high)
+        bands.append(round(float(10 * np.log10(power[:, mask].sum(axis=1).mean() + 1e-12)), 1))
+    return {
+        "centroidHz": round(float(np.median(centroid[loud]))) if loud.any() else None,
+        "flatness": round(float(np.median(flatness[loud])), 3) if loud.any() else None,
+        "rmsDb": round(20 * np.log10(rms + 1e-9), 1),
+        "bandsDb": bands,
+    }
+
+
+def sonority_evolution(path: Path, start: float, end: float) -> dict:
+    """Spectral descriptors per window over the whole region. Each window is measured on a centred sample of at
+    most SAMPLE_SECONDS, so the cost is bounded; the real coverage is reported, never implied."""
+    windows = evolution_windows(start, end)
+    readings, sampled = [], 0.0
+    for a, b in windows:
+        length = min(SAMPLE_SECONDS, b - a)
+        middle = (a + b) / 2
+        stereo, rate = read_region(path, middle - length / 2, middle + length / 2)
+        sampled += len(stereo) / rate
+        readings.append({"start": round(a, 3), "end": round(b, 3), **_window_measures(stereo.mean(axis=1), rate)})
+    region = max(end - start, 1e-6)
+    return {
+        "windows": readings,
+        "bandsHz": BAND_CENTERS,
+        "coverage": {
+            "regionSeconds": round(region, 2),
+            "windowSeconds": round(windows[0][1] - windows[0][0], 2) if windows else 0,
+            "sampledSeconds": round(sampled, 2),
+            "share": round(min(1.0, sampled / region), 3),
+        },
+    }
+
+
 def describe_sonority(stereo: np.ndarray, rate: int) -> dict:
     mono = stereo.mean(axis=1)
     size = 4096

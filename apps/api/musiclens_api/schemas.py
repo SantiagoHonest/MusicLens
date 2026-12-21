@@ -127,6 +127,7 @@ class TrackOut(Out):
     warnings: list[str]
     roles: list[RoleOut]
     functions: list[FunctionOut] = []
+    detectedFunctions: list[FunctionOut] = Field([], description="The estimate, kept when the user replaced it")
     family: Family = "unclassified"
     color: HexColor | None = None
     activity: ActivityOut
@@ -496,6 +497,7 @@ class TrackUpdate(In):
     label: str | None = Field(None, min_length=1, max_length=100)
     roles: list[Role] | None = Field(None, max_length=8)
     functions: list[FunctionId] | None = Field(None, max_length=4)
+    resetFunctions: bool = Field(False, description="Return to the estimated (or SynthMate-configured) functions")
     color: HexColor | Literal["auto"] | None = Field(None, description="Colour override; «auto» restores the family")
     activeSource: str | None = Field(None, max_length=40)
 
@@ -603,6 +605,8 @@ class UiState(In):
     experiment: dict[str, Any] | None = None
     learning: dict[str, Any] | None = None
     audio: dict[str, Any] | None = None
+    # Listening Companion: script, mode (flow/focus), active cue and phase.
+    listeningSession: dict[str, Any] | None = None
 
 
 class UiAck(In):

@@ -291,6 +291,8 @@ export async function applyCommand(command: UiCommand): Promise<CommandOutcome> 
     stores().listening.cancel()
     return ok({ cancelled: true })
   }
+  // Loaded on demand: the companion store itself imports this module.
+  if (action.startsWith('listening.')) return (await import('./listeningCommands')).listeningCommand(action, args)
   if (action.startsWith('transport.')) return transport(action, args)
   if (action.startsWith('mix.')) return mix(action, args)
   if (action.startsWith('audition.')) return audition(action, args)

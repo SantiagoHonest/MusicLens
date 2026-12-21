@@ -1,4 +1,4 @@
-.PHONY: app setup setup-models models dev start build doctor test test-models connect-crosscheck e2e lint types fixtures mcp-config backup
+.PHONY: app setup setup-models models dev start build doctor test test-models connect-crosscheck e2e manual-shots lint types fixtures mcp-config backup
 
 VENV := .venv/bin
 
@@ -49,6 +49,10 @@ connect-crosscheck: ## SynthMate's real Connect client against a temporary Music
 
 e2e: build fixtures
 	npm run e2e --prefix apps/web
+
+manual-shots: build fixtures ## Real screenshots for the integrated manual (apps/web/public/manual/shots)
+	MANUAL_SHOTS=1 npm run e2e --prefix apps/web -- manual.spec.ts
+	npm run build --prefix apps/web
 
 types: ## Regenerate the TypeScript contracts from OpenAPI
 	$(VENV)/python scripts/export_openapi.py

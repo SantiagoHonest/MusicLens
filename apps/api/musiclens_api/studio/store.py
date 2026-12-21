@@ -41,7 +41,10 @@ def finding_view(item: Finding) -> dict:
 
 
 def save_finding(session: Session, project_id: str, data: dict, author: str) -> dict:
-    Song(session, project_id)
+    song = Song(session, project_id)
+    # The analysis and correction state it was written against: reopened later, the UI can say it is historical.
+    context = {"runId": song.project.active_run_id, "corrections": len(song.corrections)}
+    data = {**data, "evidence": {**(data.get("evidence") or {}), "context": context}}
     if data.get("kind", "interpretation") not in FINDING_KINDS:
         raise StoreError("Tipo de hallazgo no válido.")
     if data.get("visualization") and data["visualization"] not in catalog.VISUALIZATIONS:

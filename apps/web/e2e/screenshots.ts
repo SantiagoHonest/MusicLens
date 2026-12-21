@@ -34,7 +34,7 @@ async function main(): Promise<void> {
       await page.screenshot({ path: `${OUT}/harmony-1440.png` })
       await page.getByRole('tab', { name: 'Composición' }).click()
       await page.getByRole('tab', { name: 'Ritmo' }).click()
-      await page.getByRole('tab', { name: 'Estudio' }).click()
+      await page.getByRole('tab', { name: 'Aprender' }).click()
       await page.waitForTimeout(800)
       await page.screenshot({ path: `${OUT}/composition-rhythm-study-1440.png` })
       await page.getByRole('tab', { name: 'Mentor' }).click()

@@ -45,7 +45,7 @@ function findingRange(finding: Finding): string {
 </script>
 
 <template>
-  <section class="lab" :class="{ active: studio.activePane === index }" :aria-label="spec?.title" @pointerdown="studio.activePane = index">
+  <section class="lab" :class="{ active: studio.activePane === index }" :data-help="`chart.${pane.visualization}`" :aria-label="spec?.title" @pointerdown="studio.activePane = index">
     <header class="head">
       <div class="titles">
         <h2 class="panel-title">{{ spec?.label ?? pane.visualization }}</h2>

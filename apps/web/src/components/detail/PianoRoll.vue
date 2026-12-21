@@ -256,7 +256,7 @@ watch(() => track.value?.key, centreRegister)
     <template v-else>
       <div ref="scroller" class="scroll">
         <canvas
-          ref="canvas" tabindex="0" :class="{ editing }" :style="{ width: `${width}px`, height: `${height}px` }" role="img" :aria-label="description"
+          ref="canvas" tabindex="0" :class="{ editing }" data-help="chart.piano-roll" :data-ctx-track="track.key" :style="{ width: `${width}px`, height: `${height}px` }" role="img" :aria-label="description"
           @pointerdown="onPointerDown" @pointermove="onHover" @pointerleave="hoveredId = null" @dblclick="onDoubleClick" @keydown="onKey"
         />
       </div>

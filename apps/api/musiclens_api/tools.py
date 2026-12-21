@@ -528,9 +528,10 @@ def _register_studio_tools() -> None:
     """Studio tools live in their own modules; they import helpers from this one, hence the late import."""
     from .connect.tools import CONNECT_TOOLS
     from .studio.tools_direction import DIRECTION_TOOLS
+    from .studio.tools_pedagogy import PEDAGOGY_TOOLS
     from .studio.tools_query import QUERY_TOOLS
 
-    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *CONNECT_TOOLS):
+    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *PEDAGOGY_TOOLS, *CONNECT_TOOLS):
         if tool.name in TOOLS:
             raise RuntimeError(f"Duplicated tool {tool.name}")
         TOOLS[tool.name] = tool

@@ -26,4 +26,7 @@ export const LAB_COMPONENTS: Record<string, Component> = {
   'synth-anatomy': defineAsyncComponent(() => import('./SynthAnatomyLab.vue')),
   'composition-history': defineAsyncComponent(() => import('./CompositionHistoryLab.vue')),
   'reference-bridge': defineAsyncComponent(() => import('./ReferenceBridgeLab.vue')),
+  insights: defineAsyncComponent(() => import('./InsightsLab.vue')),
+  'composition-story': defineAsyncComponent(() => import('./StoryLab.vue')),
+  relationships: defineAsyncComponent(() => import('./RelationshipsLab.vue')),
 }

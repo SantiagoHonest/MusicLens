@@ -51,42 +51,57 @@ ChatGPT web o Claude web no pueden acceder a `localhost`.
 
 ## Herramientas
 
-Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de evidencia.
+Hay 151 herramientas. Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de
+evidencia. ⁱ = actúa sobre la ventana abierta; ʷ = escribe y necesita `confirm=true` (sin él devuelve una vista
+previa). La lista sale del registro real (`musiclens_api.tools.TOOLS`).
 
-| Herramienta | Tipo | Notas |
+**Básicas y SynthMate Connect** (41): `list_projects`, `get_song_overview`, `get_tracks`, `get_section`, `get_notes`, `get_chord_progression`, `compare_sections`, `detect_motifs`, `get_arrangement_events`, `get_spectral_changes`, `get_rhythm_analysis`, `get_evidence`, `get_selection`ⁱ, `highlight_region`ⁱ, `solo_tracks`ⁱ, `loop_region`ⁱ, `seek`ⁱ, `create_practice_exercise`ʷ, `save_annotation`ʷ, `get_chords`, `list_native_projects`, `get_native_project`, `get_native_snapshot`, `list_native_revisions`, `compare_native_revisions`, `get_semantic_manifest`, `get_native_events`, `list_native_experiment_types`, `get_synthmate_command_status`, `get_live_state`ⁱ, `synthmate_transport`ⁱ, `synthmate_layer`ⁱ, `synthmate_audition`ⁱ, `synthmate_render_audio`ⁱ, `synthmate_preview_experiment`ⁱ, `synthmate_cancel_experiment`ⁱ, `synthmate_request_commit`ⁱ, `synthmate_show_annotation`ⁱ, `synthmate_restore_state`ⁱ, `synthmate_cancel_command`ⁱ, `synthmate_request_resync`ⁱ
+
+**Consulta y análisis** (32): `get_project_context`, `get_available_analyses`, `get_analysis_catalog`, `get_stems`, `get_musical_voices`, `get_musical_roles`, `get_sections`, `get_patterns`, `get_motifs`, `get_events`, `get_audio_features`, `get_learning_session`, `get_analysis_evidence`, `analyze_dimension`, `analyze_region`, `analyze_layer_relationships`, `analyze_voice_relationships`, `analyze_harmony`, `analyze_rhythm`, `analyze_motifs`, `analyze_sonority`, `analyze_register`, `analyze_density`, `analyze_transitions`, `analyze_development`, `compare_regions`, `compare_tracks`, `find_similar_patterns`, `find_musical_events`, `identify_learning_opportunities`, `list_experiment_types`, `list_learning_paths`
+
+**Dirección de la interfaz** (56): `open_workspace`ⁱ, `open_visualization`ⁱ, `set_workspace_layout`ⁱ, `focus_region`ⁱ, `select_tracks`ⁱ, `select_voices`ⁱ, `select_motif`ⁱ, `highlight_elements`ⁱ, `annotate_region`ⁱ, `set_visualization_mode`ⁱ, `set_visualization_parameters`ⁱ, `show_comparison`ⁱ, `expand_anatomy`ⁱ, `collapse_anatomy`ⁱ, `reveal_elements`ⁱ, `clear_highlights`ⁱ, `restore_workspace`ⁱ, `play_region`ⁱ, `pause_playback`ⁱ, `stop_playback`ⁱ, `mute_tracks`ⁱ, `set_track_gain`ⁱ, `set_playback_speed`ⁱ, `set_playback_source`ⁱ, `play_notes`ⁱ, `play_chord`ⁱ, `play_motif`ⁱ, `play_voice`ⁱ, `audition_frequency_band`ⁱ, `play_comparison`ⁱ, `play_layer_sequence`ⁱ, `restore_mix`ⁱ, `cancel_sequence`ⁱ, `get_command_status`ⁱ, `get_workspace_state`ⁱ, `get_playback_state`ⁱ, `create_experiment`ⁱ, `configure_experiment`ⁱ, `preview_experiment`ⁱ, `apply_experiment`ⁱ, `compare_experiment`ⁱ, `reset_experiment`ⁱ, `save_experiment`ʷ, `start_learning_path`ⁱ, `create_learning_session`ʷ, `create_learning_step`ʷ, `present_learning_step`ⁱ, `next_learning_step`ⁱ, `previous_learning_step`ⁱ, `save_learning_finding`ʷ, `finish_learning_session`ʷ, `validate_presentation`, `preview_presentation`, `present_analysis`ⁱ, `save_presentation`ʷ, `restore_presentation`ⁱ
+
+**Pedagogía y escucha comentada** (22): `get_compositional_insights`, `find_compositional_technique`, `get_composition_story`, `analyze_compositional_relationships`, `evaluate_musical_hypothesis`, `present_learning_scene`ⁱ, `prepare_listening_exercise`ⁱ, `transfer_technique_to_synthmate`ʷ, `save_listening_insight`ʷ, `list_listening_scripts`, `get_listening_script`, `get_listening_cue`, `create_listening_script`ʷ, `update_listening_script`ʷ, `generate_listening_cues`ʷ, `start_listening_session`ⁱ, `pause_listening_session`ⁱ, `get_listening_session_state`, `focus_listening_cue`ⁱ, `repeat_listening_cue`ⁱ, `investigate_listening_cue`ⁱ, `resume_listening_session`ⁱ
+
+### Pedagogía y escucha comentada
+
+| Herramienta | Qué hace | Garantías |
 |---|---|---|
-| `list_projects` | lectura | |
-| `get_song_overview` | lectura | Punto de partida |
-| `get_tracks` | lectura | Funciones estimadas con razones |
-| `get_section` | lectura | |
-| `get_notes` | lectura | Máximo 120 s por consulta, con paginación |
-| `get_chord_progression` | lectura | Grados, inversiones y alternativas |
-| `compare_sections` | lectura | |
-| `detect_motifs` | lectura | |
-| `get_arrangement_events` | lectura | |
-| `get_spectral_changes` | lectura | |
-| `get_rhythm_analysis` | lectura | |
-| `get_evidence` | lectura | |
-| `get_selection` | interfaz | Qué está mirando el usuario |
-| `highlight_region` | interfaz | No inicia reproducción |
-| `solo_tracks` | interfaz | No inicia reproducción |
-| `loop_region` | interfaz | No inicia reproducción |
-| `seek` | interfaz | No inicia reproducción |
-| `create_practice_exercise` | escritura | Sin `confirm=true` devuelve una vista previa |
-| `save_annotation` | escritura | Sin `confirm=true` devuelve una vista previa |
+| `get_compositional_insights` | Técnicas que la canción usa de verdad, con hechos, evidencias, pregunta y escucha | Paginada; incluye `skipped` y `notFound`; nunca inventa ejemplos |
+| `find_compositional_technique` | Busca en el registro de técnicas por id o palabras, y dónde aparece en una canción | |
+| `get_composition_story` | Relato de la pieza: secciones, retornos, capas que entran y salen | |
+| `analyze_compositional_relationships` | Cómo conviven pares de capas | |
+| `evaluate_musical_hypothesis` | Contrasta una afirmación del usuario: `supported`, `not-found` o `insufficient` | La ausencia de detección nunca se presenta como refutación |
+| `present_learning_scene`ⁱ | Abre un descubrimiento como escena | Se guarda aunque la ventana esté cerrada; `presented` solo si la ventana confirmó |
+| `prepare_listening_exercise`ⁱ | Pregunta y escucha preparada, sin explicación | El sonido solo empieza si el usuario permitió que el mentor reproduzca |
+| `transfer_technique_to_synthmate`ʷ | Convierte un descubrimiento en un ejercicio original | Compatibilidad con SynthMate **no verificada**: lo dice en `synthmate.status` |
+| `save_listening_insight`ʷ | Guarda un descubrimiento en el Cuaderno | |
+| `list_listening_scripts`, `get_listening_script`, `get_listening_cue` | Lee guiones y comentarios | Avisa si el guion está desactualizado |
+| `create_listening_script`ʷ, `update_listening_script`ʷ, `generate_listening_cues`ʷ | Crea (reglas deterministas), edita o regenera guiones | Los comentarios se validan como en la ventana |
+| `start_listening_session`ⁱ, `pause_listening_session`ⁱ | Abre un guion en la Escucha comentada o pausa | `persisted` y `delivered` por separado |
+| `focus_listening_cue`ⁱ, `repeat_listening_cue`ⁱ, `investigate_listening_cue`ⁱ | Muestra, repite (prepara el bucle sin permiso) o investiga un comentario en Focus | Un comentario desconocido no llega a la ventana |
+| `resume_listening_session`ⁱ | «Continuar escucha» con una de cinco opciones de retorno | Sin permiso, restaura el estado pero no reanuda el sonido |
+| `get_listening_session_state` | Guion, modo (flow/focus), comentario activo y fase | |
 
-Las acciones de interfaz viajan por un bus local, por sesión de ventana, con caducidad y confirmación de entrega en
-4 s. Si la app está cerrada, responden «no disponible» en vez de fingir éxito.
+Equivalencias con los nombres de la especificación, para no duplicar: `get_learning_opportunities` →
+`identify_learning_opportunities`; `create_guided_analysis` → `start_learning_path` (`recorrido` o
+`estudio-breve`); `get_analysis_evidence` ya existía.
 
-Ninguna herramienta da acceso a shell ni a archivos. Títulos, artistas y anotaciones se marcan como datos no
-confiables.
+Las acciones de interfaz viajan por un bus local, por sesión de ventana, con caducidad y confirmación (4 s; 10 s
+para escenas y escucha). Si la app está cerrada responden «no disponible» en vez de fingir éxito. Comandos de la
+escucha: `listening.start`, `listening.pause`, `listening.cue`, `listening.resume`.
 
-**Recursos:**
+Ninguna herramienta da acceso a shell ni a archivos. Títulos, artistas, anotaciones e hipótesis del usuario se
+marcan como datos no confiables.
 
-- `musiclens://projects/{id}/summary`
-- `musiclens://projects/{id}/manifest`
+**Recursos:** `musiclens://schema/project`, `musiclens://catalog/dimensions`, `musiclens://catalog/visualizations`, `musiclens://capabilities/interaction`, `musiclens://capabilities/sound`, `musiclens://taxonomy/functions`, `musiclens://guide/pedagogy`, `musiclens://guide/mentor`, `musiclens://limitations/models`, `musiclens://schema/presentation`, `musiclens://techniques`, `musiclens://listening/policies`, `musiclens://connect/protocol`, `musiclens://connect/provenance`, `musiclens://guide/synthmate-mentor`, más `musiclens://projects/{id}/summary` y `musiclens://projects/{id}/manifest`.
 
-**Prompts:** `analizar_arreglo`, `analizar_armonia`, `escucha_guiada` y `transferencia_creativa`.
+**Prompts (49):** los cuatro originales (`analizar_arreglo`, `analizar_armonia`, `escucha_guiada`,
+`transferencia_creativa`), uno por ruta de aprendizaje (`ruta_…`, incluidos `ruta_r_recorrido` y
+`ruta_10_estudio_breve`), los de SynthMate (`sm_…`) y quince de experiencia pedagógica: `como_esta_construida`,
+`idea_inicial`, `evolucion_capas`, `convivencia_voces`, `movimiento_sin_cambio_armonico`, `transformacion_sonora`,
+`tecnicas_para_aprender`, `desarrollar_loop`, `examinar_synthmate`, `comparar_con_referente`, `guiame_escuchando`,
+`avisame_entradas`, `sesion_diez_minutos_voces`, `entrenamiento_auditivo` y `enfoca_aisla_vuelve`.
 
 ## Pruebas
 
@@ -98,6 +113,10 @@ confiables.
 - app cerrada y acceso desactivado;
 - ida y vuelta del bus de interfaz contra uvicorn real;
 - rechazo 401 del transporte HTTP.
+
+Las herramientas pedagógicas se prueban en `apps/api/tests/test_insights.py` (paginación, hipótesis, confirmación,
+ventana abierta y cerrada, comandos no enviados si el comentario no existe) y en `apps/web/e2e/manual.spec.ts`
+(ida y vuelta real: el mentor abre un guion y la respuesta refleja la confirmación de la ventana).
 
 **No probado aquí:** la conexión manual desde Claude Code. No se ejecutó `claude mcp add` para no modificar tu
 configuración de usuario. El comando que imprime `make mcp-config` apunta a un ejecutable verificado.

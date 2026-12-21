@@ -37,7 +37,7 @@ export type Split = 'single' | 'horizontal' | 'vertical'
 export interface WorkspaceSpec {
   id: string
   label: string
-  kind: 'mode' | 'tool' | 'live'
+  kind: 'mode' | 'tool' | 'live' | 'listen'
   split: Split
   panes: string[]
   left: string
@@ -215,6 +215,19 @@ export interface LearningStep {
   answer: string | null
   pathId: string | null
   presentation: Presentation
+  /** Tour stop, deeper paths, hidden explanations, recognition exercise and data adaptation. */
+  stop?: { number: number; label: string } | null
+  related?: string[]
+  reveal?: boolean
+  recognition?: Recognition | null
+  skipped?: string | null
+  adapted?: string[]
+}
+
+export interface Recognition {
+  question: string
+  options: { id: string; label: string; supported: boolean }[]
+  evidence: string
 }
 
 export interface LearningSessionRecord {
@@ -240,7 +253,10 @@ export interface LearningPath {
   concepts: string[]
   analyzers: string[]
   criteria: string
-  steps: { phase: Phase; title: string; prompt: string }[]
+  requires?: string | null
+  kind?: 'path' | 'tour' | 'short'
+  minutes?: number | null
+  steps: { phase: Phase; title: string; prompt: string; stop?: { number: number; label: string } | null }[]
 }
 
 export interface NotebookEntry {

@@ -56,7 +56,12 @@ Sin `make`: los objetivos del [Makefile](Makefile) son comandos de una línea qu
    - Pulsa una sección o arrastra en las pistas para seleccionar.
    - Usa **Espacio** para reproducir y **L** para repetir.
    - El panel inferior tiene piano roll, armonía, ritmo, textura, comparación y notas.
-   - El panel derecho tiene el contexto, el modo estudio y el mentor.
+   - El panel derecho (inspector) tiene Elemento, Escena, Experimento, Aprender, Cuaderno y Mentor.
+   - Si no sabes por dónde empezar: **Empezar el recorrido** (8 paradas) o **Sesión de 10 minutos**.
+   - Los auriculares de la barra abren la **escucha comentada**: la canción entera con comentarios en el momento
+     justo; **Investigar** abre la vista que lo explica y **Continuar escucha** te devuelve donde estabas.
+   - **Clic derecho** sobre una sección, pista, acorde o descubrimiento: ¿Qué es esto?, escuchar, aislar, comparar,
+     investigar, preguntar al mentor o guardar. **?** activa el modo ayuda. El **Manual** está en la barra lateral.
 
 Atajos:
 
@@ -70,6 +75,8 @@ Atajos:
 | ⇧ ← / ⇧ → | Mover un compás |
 | 1 / 2 / 3 | Vistas Audio, MIDI y Composición |
 | ⌘Z / ⇧⌘Z | Deshacer y rehacer correcciones |
+| ? / F1 | Modo ayuda / ayuda del elemento con foco |
+| Clic derecho / ⇧F10 | Menú musical del elemento (⇧ + clic derecho: menú del navegador) |
 
 ## Mentor
 
@@ -96,6 +103,8 @@ Atajos:
 make test         # ruff, eslint, typecheck, pytest y vitest (sin internet ni pesos)
 make e2e          # Playwright contra un servidor real con datos temporales (ver nota)
 make test-models  # modelos reales sobre los fixtures; escribe docs/model-evaluation.json
+make manual-shots # capturas reales para el manual integrado (apps/web/public/manual/shots)
+make connect-crosscheck  # cliente real de SynthMate (../SynthMate, Node 24) contra un MusicLens temporal
 ```
 
 Nota sobre `make e2e`: Playwright necesita un navegador. Instala Chromium una vez con
@@ -105,6 +114,8 @@ Nota sobre `make e2e`: Playwright necesita un navegador. Instala Chromium una ve
 
 | Documento | Contenido |
 |---|---|
+| Manual en la app (`/manual`) | Guía visual con buscador, glosario, atajos y capturas reales |
+| [MANUAL](docs/MANUAL.md) | El manual en texto |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Piezas, flujo de datos y decisiones |
 | [MODELS](docs/MODELS.md) | Versiones, licencias, pesos y pruebas en ARM |
 | [MCP](docs/MCP.md) | Servidor MCP y conexión con Claude Code |

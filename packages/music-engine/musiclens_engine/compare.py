@@ -91,7 +91,7 @@ def compare_regions(a: dict, b: dict) -> dict:
 
 MEASURES = {
     "loudnessDb": ("Nivel", "dB", 2.0),
-    "centroidHz": ("Brillo (centroide)", "Hz", 250),
+    "centroidHz": ("Centroide espectral (relacionado con el brillo)", "Hz", 250),
     "onsetsPerSecond": ("Densidad de ataques", "ataques/s", 0.7),
     "lowBandDb": ("Proporción de graves", "dB", 3.0),
     "highBandDb": ("Proporción de agudos", "dB", 3.0),

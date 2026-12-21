@@ -29,6 +29,7 @@ const visible = computed(() =>
   <div class="band" role="list" :aria-label="t('workspace.sections')">
     <button
       v-for="item in visible" :key="item.section.id" role="listitem" class="section" :class="[`shade-${item.shade}`, { selected: item.selected }]"
+      data-help="control.sections" :data-ctx-start="item.section.start" :data-ctx-end="item.section.end" :data-ctx-label="item.section.label"
       :style="{ transform: `translateX(${item.left}px)`, width: `${Math.max(item.width - 2, 2)}px` }"
       :title="`${item.section.label} · ${formatRange(item.section)}${item.section.interpretation ? ` · ${item.section.interpretation}` : ''}`"
       :aria-label="`${t('inspector.section')} ${item.section.label}, ${formatRange(item.section)}`"

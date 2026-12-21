@@ -19,7 +19,8 @@ SESSION_TTL = 45
 ACK_TIMEOUT = 4.0
 SCENE_TIMEOUT = 10.0
 LOG_SIZE = 200
-SLOW_COMMANDS = {"scene.apply", "scene.restore", "learning.present", "experiment.apply"}
+SLOW_COMMANDS = {"scene.apply", "scene.restore", "learning.present", "experiment.apply", "listening.start",
+                 "listening.cue", "listening.resume"}
 
 
 @dataclass

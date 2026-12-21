@@ -79,6 +79,27 @@ F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor pro
   llega, queda `pending`, `expired` o `disconnected`. `experiment.commit` se confirma siempre en SynthMate.
 - **Live Studio**: SSE `/api/v1/connect/live` → store `connect` → barra, capas y labs nativos.
 
+## Experiencia pedagógica
+
+- **Técnicas e insights** (`studio/techniques.py`, `studio/insights.py`): un registro versionado de 14 técnicas y
+  detectores deterministas que solo emiten un descubrimiento si se cumplen sus condiciones, con hechos medidos,
+  evidencias, procedencia, pregunta, escucha y experimento. Lo que no se puede comprobar queda en `skipped` (con el
+  motivo) o `notFound`; nunca se inventa. El veredicto del usuario (confirmar, rechazar, dudar) es una capa aparte.
+- **Story y Relationships** son analizadores más (`analyzers.py`), cacheados por ejecución, versión, parámetros y
+  huella de correcciones como el resto. La caché tolera dos cálculos simultáneos de la misma clave.
+- **Recorrido e itinerarios** (`studio/tour.py`, `studio/learning.py`): cada parada declara qué datos necesita; si
+  faltan, se salta o se adapta y lo dice.
+- **Escucha comentada**: el guion (`studio/listening_script.py`) se genera con reglas a partir de los insights y
+  las secciones, con una política de tiempo por tipo de fenómeno (anticipar, percibir, comprender). Se guarda con la
+  huella del análisis (`listening_store.py`) para marcarlo desactualizado. En la ventana, el **Attention Director**
+  (`src/studio/attention.ts`, puro) deriva el comentario activo de la posición de reproducción: un solo reloj, el
+  del reproductor. Focus guarda una instantánea (posición, fuente, solos, bucle) y «Continuar escucha» la restaura.
+- **Ayuda y manual**: el manual son datos (`src/manual/`) y textos i18n (`src/i18n/manual.ts`); la ayuda contextual
+  usa las mismas entradas. El menú contextual es un registro de acciones (`src/help/`) que reutiliza las stores; los
+  elementos declaran su contexto con atributos `data-help` y `data-ctx-*`, así cualquier vista nueva lo hereda.
+- **MCP**: `studio/tools_pedagogy.py` expone lo anterior y dirige la escucha con comandos `listening.*` por el mismo
+  bus con confirmación que el resto de la interfaz.
+
 ## Seguridad
 
 - `LocalOnlyMiddleware`: Host debe ser `127.0.0.1` o `localhost`, y Origin debe estar en la lista local, lo que

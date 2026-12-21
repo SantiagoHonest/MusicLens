@@ -1,6 +1,6 @@
 # Informe de pruebas
 
-Fecha: 20/12/2026.
+Fecha: 21/12/2026 (experiencia pedagógica; las cifras de modelos y rendimiento son del 20/12/2026).
 
 - **Equipo:** MacBook con Apple M5, 16 GB y macOS 27.2.
 - **Software:** Python 3.11.18, torch 2.16.0 (MPS), Node 24.13, Playwright 1.66 con Google Chrome instalado.
@@ -13,9 +13,11 @@ Fecha: 20/12/2026.
 |---|---|---|
 | Lint Python | `ruff check .` | Sin avisos |
 | Lint, tipos y build web | `eslint .`, `vue-tsc --noEmit`, `vite build` | Sin errores |
-| Python (motor, API, worker, MCP) | `pytest` | **96 pasan**, en 33 s |
-| Unitarias web | `vitest run` | **13 pasan** |
-| E2E y sincronía | `playwright test` | **4 pasan**, en 22 s |
+| Python (motor, API, worker, MCP) | `pytest` | **260 pasan**, en 50 s |
+| Unitarias web | `vitest run` | **64 pasan** (12 archivos) |
+| E2E y sincronía | `playwright test` | **12 pasan** y 1 se omite (solo captura), en 1 min |
+| Capturas del manual | `make manual-shots` | 16 capturas reales, 4 pruebas pasan |
+| Cliente real de SynthMate | `make connect-crosscheck` | Todas las comprobaciones pasan |
 | Modelos reales | `scripts/evaluate_models.py` | 7 fixtures, ver abajo |
 
 Casos de error cubiertos por pytest y E2E:
@@ -31,6 +33,17 @@ Casos de error cubiertos por pytest y E2E:
 - **Mentor:** Ollama ausente, modelo sin herramientas, tope de rondas, ronda con herramientas que no devuelve nada
   (se repite sin herramientas).
 - **MCP:** app cerrada, acceso desactivado, HTTP sin token.
+- **Experiencia pedagógica:**
+  - técnicas que un fixture no contiene no se emiten, y las que no se pueden comprobar quedan en `skipped`;
+  - hipótesis sin detección → `not-found`, nunca «falsa»;
+  - escrituras MCP sin `confirm`;
+  - guion desactualizado tras una corrección;
+  - comentarios inválidos o duplicados (422);
+  - «No hay ejemplos fiables» en lugar de inventar comentarios;
+  - un comentario inexistente no llega a la ventana;
+  - sin permiso del usuario nada suena (repetir, continuar escucha, abrir guion);
+  - menú del navegador en campos, enlaces, texto seleccionado y con ⇧;
+  - dos vistas calculando a la vez el mismo análisis (antes fallaba por la clave única de la caché).
 
 ## Sincronía de audio
 
@@ -148,6 +161,12 @@ Fallo encontrado y corregido:
   - el inspector salía vacío sin stems;
   - la columna de cabeceras era demasiado ancha en móvil.
 
+- Manual integrado: 16 capturas reales en `apps/web/public/manual/shots` (menú contextual, modo ayuda, recorrido,
+  escucha comentada en Flow y en Focus, descubrimientos, relato, relaciones, sonido…). Corregido tras revisarlas:
+  - en Focus, el área central quedaba vacía: ahora muestra la vista que explica el comentario junto a «Continuar
+    escucha»;
+  - la tarjeta del comentario investigado desaparecía en Focus.
+
 ## No probado o pendiente
 
 - Conexión manual desde Claude Code: el servidor MCP está probado con el cliente del SDK.
@@ -155,3 +174,8 @@ Fallo encontrado y corregido:
   no hay prueba automática.
 - Música comercial: no se descargó ni se usó ninguna. Pruébala con tus propios archivos.
 - Perfil profundo (Demucs 6 stems) en la app: el adaptador está probado aislado, pero no se midió en esta tanda.
+- Flujo pedagógico con la app SynthMate abierta (vincular desde su interfaz, guion sobre un proyecto nativo real,
+  Focus y variante): el contrato está probado con su cliente real, pero el fixture nativo dura 4 s y no tiene
+  material para técnicas. Pendiente de verificar a mano con un proyecto real.
+- Narración: depende de las voces del navegador; la atenuación y su restauración tienen prueba, la voz real no.
+- F1 en macOS puede estar ocupado por el brillo; **?** y el botón de ayuda cubren el mismo uso.

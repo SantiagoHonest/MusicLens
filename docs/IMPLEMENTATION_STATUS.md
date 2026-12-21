@@ -13,6 +13,7 @@ Leyenda:
 | Importar MP3, WAV, FLAC y M4A | Probado | `test_audio.py`: alineación de los cuatro formatos; E2E de importación |
 | Importar MIDI (proyecto sintetizado) | Probado | E2E MIDI; aviso «Audio sintetizado…» |
 | Grabación con micrófono (sin procesado, escuchar, guardar o descartar) | Implementado | `RecordDialog.vue`; sin prueba con micrófono real |
+| Captura de audio de una pestaña (WAV PCM, sin ruido exterior), con reproductor embebido de YouTube, Spotify, SoundCloud o Internet Archive y apertura en ventana aparte | Implementado | `RecordDialog.vue`, `audio/pcmRecorder.ts`, `utils/embed.ts`; unitarias de WAV y enlaces. Sin prueba manual con una pestaña real |
 | Biblioteca persistente con búsqueda, filtros, orden y edición | Probado | `test_library.py` y E2E; persiste tras reiniciar el servidor |
 | Límites de tamaño, duración y disco; archivo corrupto; nombre malicioso | Probado | `test_library.py` |
 | **Análisis** | | |
@@ -57,7 +58,7 @@ Leyenda:
 | Modo estudio en 6 pasos con explicación oculta | Implementado | Explicación basada solo en la comparación medida |
 | Acciones Escuchar, Aislar, Comparar y Crear ejercicio | Implementado | En Contexto y Estudio; el chat del mentor no las repite |
 | **MCP** | | |
-| 19 herramientas, recursos y prompts por stdio | Probado | `test_mcp.py` con el cliente del SDK |
+| 151 herramientas, 49 prompts y recursos versionados por stdio | Probado | `test_mcp.py` con el cliente del SDK |
 | Streamable HTTP solo en loopback con Bearer | Probado | 401 sin token |
 | Bus de interfaz con sessionId, caducidad y ack; app cerrada → no disponible | Probado | |
 | Conexión manual desde Claude Code | Implementado | `make mcp-config`; no ejecutado para no tocar tu configuración |
@@ -76,6 +77,18 @@ Leyenda:
 | Live Studio, 7 labs nativos, experimentos nativos | Probado | `e2e/live.spec.ts` sin errores de consola |
 | Interfaz de SynthMate contra MusicLens | No verificado | Requiere ambas apps en marcha |
 
+| **Experiencia pedagógica (v4)** | | |
+| Registro de 14 técnicas y Composition Insights con evidencias y feedback | Probado | `test_insights.py` con fixtures con verdad conocida |
+| Relato de la pieza y relaciones entre capas | Probado | `test_insights.py`, E2E |
+| Rigor: síncopas métricas, evolución del sonido en toda la región, editor de funciones | Probado | `test_analysis.py`, `test_studio.py`, `test_results.py` |
+| Recorrido de 8 paradas, sesión de 10 minutos, reconocimiento, saltar y adaptar | Probado | `test_insights.py`, E2E |
+| Invitación tras el primer análisis y Cuaderno por técnica con repaso | Implementado | Revisado en capturas |
+| Escucha comentada: guiones, Attention Director, estilos, Flow/Focus, «Continuar escucha», narración | Probado | `attention.test.ts`, `companion.test.ts`, `test_insights.py`, E2E |
+| Manual `/manual` con buscador, glosario, atajos, capturas reales y «Abrir herramienta» | Probado | `manual.test.ts`, E2E |
+| Menú contextual musical, modo ayuda (?), F1 y ⇧F10 | Probado | `help.test.ts`, E2E |
+| MCP pedagógico: 22 herramientas, comandos `listening.*`, 15 prompts, recursos | Probado | `test_insights.py`, `test_connect.py`, E2E con el bus real |
+| Flujo pedagógico con la app SynthMate abierta | No verificado | Contrato probado con su cliente real; falta un proyecto nativo real |
+
 ## Notas para reanudar
 
 - Los entornos se recrearon con `make setup` (53 s) usando el Python 3.11 gestionado por uv en `~/.local/share/uv`.
@@ -83,7 +96,6 @@ Leyenda:
 - Los pesos usados en las pruebas se descargaron a una carpeta temporal. En tu equipo, `make models` los descarga a
   `~/Library/Application Support/MusicLens/models`.
 - Mejoras posibles:
-  - un editor visual de funciones de pista (hoy solo por API);
   - medir el perfil profundo en la app;
   - virtualizar filas si una canción tiene más de 20 pistas;
   - probar el micrófono en un navegador real.

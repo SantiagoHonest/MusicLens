@@ -193,7 +193,7 @@ VISUALIZATIONS.update({
         ["scene-architecture", "layer-ecology"], ["matrix", "timeline"], {}, ["select_region", "audition_scene"]),
     "layer-ecology": _native(
         "Layer Ecology", "Ecología de capas",
-        "El nicho de cada capa: función configurada frente a la estimada, registro, presencia y choques.",
+        "El nicho de cada capa: función configurada frente a la estimada, registro, presencia y coincidencias.",
         ["layer-ecology"], ["niches", "collisions"], {}, ["solo", "mute", "audition_layer"]),
     "loop-evolution": _native(
         "Loop Evolution", "Evolución de loops",
@@ -215,6 +215,42 @@ VISUALIZATIONS.update({
         "Reference Bridge", "Puente con una referencia",
         "Tu pieza junto a una canción analizada: las mismas medidas, lado a lado, y las mayores diferencias.",
         ["reference-bridge"], ["families", "form"], {"referenceId": {"type": "string", "max": 36}}, ["open_lab"]),
+})
+
+VISUALIZATIONS.update({
+    "insights": {
+        "title": "Composition Insights",
+        "label": "Descubrimientos",
+        "description": "Decisiones compositivas que los datos muestran, con evidencia, hipótesis, escucha y experimento.",
+        "dimensions": ["insights"],
+        "analyzers": ["insights"],
+        "modes": ["cards", "perspectives"],
+        "params": {"techniqueId": {"type": "string", "max": 60}},
+        "actions": ["play_sequence", "open_visualization", "save_finding"],
+        "comparison": False, "playback": True, "export": False,
+    },
+    "composition-story": {
+        "title": "Composition Story",
+        "label": "Relato de la pieza",
+        "description": "Acontecimientos a escala macro, media y micro; qué permanece, aparece, desaparece o cambia.",
+        "dimensions": ["temporal", "development", "transitions"],
+        "analyzers": ["story"],
+        "modes": ["timeline", "sections"],
+        "params": {"scale": {"type": "enum", "options": ["all", "macro", "meso", "micro"], "default": "all"}},
+        "actions": ["select_region", "play_region", "open_lab"],
+        "comparison": True, "playback": True, "export": False,
+    },
+    "relationships": {
+        "title": "Composition Relationships",
+        "label": "Relaciones entre capas",
+        "description": "Cómo conviven dos o más capas: tiempo, registro, ataques y función, con ejemplos para escuchar.",
+        "dimensions": ["layers", "voices", "register", "rhythm"],
+        "analyzers": ["relationships"],
+        "modes": ["pairs", "timeline"],
+        "params": {"trackKeys": {"type": "trackKeys", "max": 6}},
+        "actions": ["solo", "mute", "play_layer_sequence"],
+        "comparison": True, "playback": True, "export": False,
+    },
 })
 
 PANELS = {
@@ -247,6 +283,14 @@ WORKSPACES: dict[str, dict] = {
     "energy": {"label": "Energy", "kind": "tool", "split": "horizontal", "panes": ["energy", "transition"],
                "left": "sections"},
     "notes": {"label": "Notes", "kind": "tool", "split": "single", "panes": ["piano-roll"], "left": "tracks"},
+    # Pedagogy: discoveries, the piece as a story, relationships between layers, and the commented listening.
+    "discover": {"label": "Discover", "kind": "tool", "split": "horizontal", "panes": ["insights", "x-ray"],
+                 "left": "findings"},
+    "story": {"label": "Story", "kind": "tool", "split": "horizontal", "panes": ["composition-story", "evolution"],
+              "left": "sections"},
+    "relationships": {"label": "Relationships", "kind": "tool", "split": "horizontal",
+                      "panes": ["relationships", "weave"], "left": "tracks"},
+    "listen": {"label": "Listening Companion", "kind": "listen", "split": "single", "panes": [], "left": "tracks"},
     # Live Studio: one workspace per mode, for projects connected from SynthMate.
     "live": {"label": "Live Studio · Monitor", "kind": "live", "split": "single", "panes": ["composition-blueprint"],
              "left": "tracks"},

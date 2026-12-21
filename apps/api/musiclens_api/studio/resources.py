@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from . import catalog, learning
+import re
+
+from . import catalog, learning, listening_script, techniques
 from .analyzers import ANALYZERS
 from .presentation import schema as presentation_schema
 
@@ -87,7 +89,8 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
                          "visualization.mode", "visualization.params", "comparison.show", "anatomy.expand",
                          "anatomy.collapse", "reveal", "scene.apply", "scene.restore", "learning.present",
                          "experiment.open", "experiment.preview", "experiment.apply", "experiment.compare",
-                         "experiment.reset"],
+                         "experiment.reset", "listening.start", "listening.pause", "listening.cue",
+                         "listening.resume"],
         }),
         "musiclens://capabilities/sound": ("Capacidades sonoras", {"version": RESOURCE_VERSION, **catalog.PLAYBACK,
                                                                    "experiments": catalog.EXPERIMENT_TYPES}),
@@ -107,6 +110,8 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
             ],
         }),
         "musiclens://schema/presentation": ("Esquema AnalysisPresentation", presentation_schema()),
+        "musiclens://techniques": ("Registro de técnicas y perspectivas", techniques.catalog()),
+        "musiclens://listening/policies": ("Guiones y políticas de escucha", LISTENING_POLICIES),
         **connect_resources(),
     }
 
@@ -120,11 +125,88 @@ PROMPT_TASK = (
 )
 
 
+def prompt_name(path: dict) -> str:
+    """ASCII prompt name: the letter may hold symbols (10′) that MCP clients mishandle."""
+    letter = re.sub(r"[^a-z0-9]", "", path["letter"].lower())
+    return f"ruta_{letter}_{path['id'].replace('-', '_')}"
+
+
 def learning_prompts() -> dict[str, tuple[str, str]]:
     return {
-        f"ruta_{path['letter'].lower()}_{path['id'].replace('-', '_')}": (
+        prompt_name(path): (
             f"Ruta {path['letter']}: {path['title']}",
             PROMPT_TASK.format(title=path["title"], objective=path["objective"], path_id=path["id"]),
         )
         for path in learning.list_paths()
     }
+
+
+LISTENING_POLICIES = {
+    "version": RESOURCE_VERSION,
+    "presets": listening_script.PRESETS,
+    "focuses": list(listening_script.FOCUSES),
+    "styles": list(listening_script.STYLES),
+    "densities": list(listening_script.DENSITIES),
+    "phases": {
+        "anticipate": "Aviso breve antes del fenómeno, solo si da tiempo a leerlo sin perder la música.",
+        "perceive": "El momento en que ocurre: el comentario señala qué escuchar, sin explicar.",
+        "understand": "Después: qué ha pasado y por qué; en entrenamiento, solo tras «Revelar».",
+    },
+    "rules": [
+        "El reloj es la reproducción: los comentarios se derivan de la posición, nunca la cambian.",
+        "Nada pausa, cambia la fuente ni aísla capas por sí solo; investigar abre Focus y guarda la escucha.",
+        "«Continuar escucha» restaura posición, fuente, solos y bucle; las correcciones hechas se conservan.",
+        "Un guion generado con otro análisis o antes de correcciones queda marcado como desactualizado.",
+        "Si no hay ejemplos fiables para un enfoque, el guion queda vacío y lo dice: no se inventan comentarios.",
+        "El sonido solo empieza por acción del usuario o si permitió que el mentor reproduzca.",
+    ],
+}
+
+_LISTEN = "Empieza con get_project_context y get_compositional_insights. "
+PEDAGOGY_PROMPTS: dict[str, tuple[str, str]] = {
+    "como_esta_construida": ("¿Cómo está construida esta canción?", _LISTEN + (
+        "Resume la forma con get_composition_story, elige dos descubrimientos con evidencias y abre el más claro con "
+        "present_learning_scene. Pregunta qué oye el usuario antes de explicar.")),
+    "idea_inicial": ("Descubre la idea inicial", _LISTEN + (
+        "Busca el motivo o patrón que aparece primero (find_compositional_technique «motivo») y muestra cómo vuelve "
+        "y se transforma. Distingue lo medido de tu interpretación.")),
+    "evolucion_capas": ("Cómo evolucionan las capas", _LISTEN + (
+        "Usa get_composition_story y la técnica de capas que se suman o se quitan. Prepara una escucha por sección "
+        "con prepare_listening_exercise.")),
+    "convivencia_voces": ("Cómo conviven las voces", _LISTEN + (
+        "Usa analyze_compositional_relationships y analyze_voice_relationships. Elige un par que se turne y otro que "
+        "coincida en registro; propone aislar cada uno y volver a la mezcla.")),
+    "movimiento_sin_cambio_armonico": ("Movimiento sin cambio armónico", _LISTEN + (
+        "Filtra la técnica de armonía estable con movimiento. Explica qué se mueve (ritmo, registro, timbre) mientras "
+        "los acordes se mantienen, con su región.")),
+    "transformacion_sonora": ("Transformación sonora", _LISTEN + (
+        "Busca el desarrollo tímbrico. Abre el laboratorio de sonido en la región y explica el centroide espectral "
+        "y el nivel como medidas, no como intención.")),
+    "tecnicas_para_aprender": ("Técnicas que puedo aprender aquí", _LISTEN + (
+        "Agrupa los descubrimientos por técnica, ordena por claridad de evidencia y propone una para practicar. "
+        "Ofrece transfer_technique_to_synthmate solo si el usuario lo pide.")),
+    "desarrollar_loop": ("Ayúdame a desarrollar un loop", _LISTEN + (
+        "Toma una técnica de desarrollo (variación de motivo, capas, recontextualización) y propone tres pasos "
+        "originales sin copiar notas de la canción.")),
+    "examinar_synthmate": ("Examina mi proyecto de SynthMate", (
+        "Usa list_native_projects y get_native_snapshot. Lo configurado es exacto; lo medido o inferido, no. "
+        "Combina con get_compositional_insights y no actúes sobre SynthMate sin permiso.")),
+    "comparar_con_referente": ("Compara con un referente", _LISTEN + (
+        "Compara por técnica (no por parecido) la canción con otra de la biblioteca: qué técnicas comparten y cómo "
+        "las usa cada una. No puntúes el parecido a un artista.")),
+    "guiame_escuchando": ("Guíame mientras escucho", (
+        "Crea un guion con create_listening_script (preset development) y ábrelo con start_listening_session. "
+        "Durante la escucha consulta get_listening_session_state; no interrumpas salvo que el usuario pregunte.")),
+    "avisame_entradas": ("Avísame antes de las entradas", (
+        "Crea un guion con preset layers y estilo acompanada: avisa antes de cada entrada de capa. Ábrelo con "
+        "start_listening_session; el sonido empieza solo si el usuario lo permite.")),
+    "sesion_diez_minutos_voces": ("Sesión de diez minutos sobre voces", (
+        "Usa start_learning_path con pathId estudio-breve, centrando los pasos en relaciones entre voces "
+        "(analyze_compositional_relationships). Termina con una idea para componer.")),
+    "entrenamiento_auditivo": ("Entrenamiento auditivo", (
+        "Crea un guion con preset ear (estilo entrenamiento). Haz la pregunta de cada comentario, espera la respuesta "
+        "y valida con evaluate_musical_hypothesis antes de revelar.")),
+    "enfoca_aisla_vuelve": ("Enfoca, aísla y vuelve a la mezcla", (
+        "Con un guion abierto, usa investigate_listening_cue en un comentario, prepara el aislamiento con "
+        "repeat_listening_cue o play_layer_sequence y vuelve con resume_listening_session.")),
+}

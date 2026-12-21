@@ -145,8 +145,13 @@ def apply_to_track(track: dict[str, Any], corrections: list[Correction]) -> dict
             result["label"] = data["label"]
         if data.get("roles") is not None:
             result["roles"] = [{"role": role, "score": None, "reasons": ["Asignado por ti"]} for role in data["roles"]]
-        if data.get("functions") is not None:
+        if data.get("resetFunctions"):
+            result["functions"] = track["functions"]
+            result["detectedFunctions"] = []
+            result["family"] = functions.track_family(result, result["functions"])
+        elif data.get("functions") is not None:
             result["functions"] = functions.user_functions(data["functions"])
+            result["detectedFunctions"] = track["functions"]
             result["family"] = functions.track_family(result, result["functions"])
         if data.get("color"):
             result["color"] = None if data["color"] == "auto" else data["color"]

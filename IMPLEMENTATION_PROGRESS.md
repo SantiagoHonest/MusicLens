@@ -132,3 +132,48 @@ Lista (secuencia §25):
 - `audition.notes` (notas sueltas sin región) no está implementado en la ventana: responde `failed` con el motivo.
 - La comparación A/B de un experimento MIDI alterna a mano (A/B); la secuencia automática A→B solo existe para
   experimentos por pasos.
+
+---
+
+# v4 · Experiencia pedagógica (MusicLens_Prompt_Maestro_Experiencia_Pedagogica_v2.md)
+
+Inicio: 2026-12-21. Línea base: ruff/eslint/vue-tsc OK, 219 pytest, 35 vitest.
+
+## Auditoría (fase A)
+
+- Ya existe y se reutiliza: registro de analizadores (`studio/analyzers.py`, caché por run+versión+params+correcciones),
+  hallazgos por analizador (solo `layers`, `harmony` y nativos emiten), `AnalysisPresentation` + validación, Scene
+  Orchestrator (`studio/orchestrator.ts`, pila de escenas), secuenciador de escucha (`stores/listening.ts`), rutas A–J y
+  N1–N10 (`studio/learning.py`), cuaderno (`Finding`), experimentos, bus de interfaz con ack, Connect.
+- Solo documentación (no código): Recorrido de 8 paradas, ayuda contextual, landing de manual (docs/MANUAL.md v0).
+- Duplicación detectada: Modo estudio (`StudyPanel.vue`) es un motor paralelo de 6 pasos fuera del Learning Engine.
+- Rigor: «Síncopas candidatas» = cualquier ataque fuera del pulso; Sound Lab corta a 45 s desde el inicio de la
+  región; funciones de pista solo editables por API; textos de enmascaramiento/paralelas como posibles defectos.
+- SynthMate (../SynthMate) disponible: el vínculo está en Ajustes → Laboratorio → MusicLens Connect y el indicador
+  «MusicLens» de la barra superior («Vincular con MusicLens»). SynthMate no importa `SynthMateExercise`.
+
+## Decisiones
+
+- Insights = analizador `insights` del registro (misma caché e invalidación). Técnicas versionadas en
+  `studio/techniques.py`; detectores en `studio/insights.py`. Sin confianza calibrada: certeza categórica + texto.
+  Correcciones del usuario sobre insights en tabla `insight_feedback` (id estable por técnica+rango+elementos).
+- Story y Relationships = analizadores `story` y `relationships` + dos labs nuevos y dos workspaces; reutilizan
+  los demás labs en el segundo panel.
+- Recorrido = ruta `recorrido` (8 paradas) del mismo Learning Engine, con adaptación por datos (sin pulso, sin stems,
+  sin motivos). Sesión de 10 minutos = ruta `estudio-breve`; el Modo estudio deja de ser un motor aparte.
+- ListeningScript persistido (tabla `listening_scripts`), generado de forma determinista desde insights + story.
+  Director de atención en TS puro (`studio/attention.ts`) derivado de `player.position`: sin temporizadores propios.
+  Flow/Focus en `stores/companion.ts`; el retorno usa `studio.snapshot()` + estado de mezcla del reproductor.
+- Manual integrado en `/manual` con datos en `src/manual/` y textos en `i18n/es.ts` (`manual.*`, `help.*`).
+  Menú contextual musical global (`v-context`), tecla `?` para modo ayuda.
+
+## Plan por fases
+
+- [x] B1 Técnicas + insights + feedback (migración 0004) + rutas + tests positivos/negativos con fixture nuevo
+- [x] B2 Story + Relationships (analizadores, labs, workspaces)
+- [x] B3 Rigor: síncopa con contexto métrico, Sound Lab por ventanas, editor visual de funciones, textos
+- [x] C  Recorrido completo + sesión breve + invitación + actividades de reconocimiento + cuaderno ampliado
+- [x] D  ListeningScript + Attention Director + Flow/Focus + retorno + narración opcional (guiones deterministas por fenómeno, tres estilos, foco con «Continuar escucha» de cinco modos, narración con atenuación; 4 pytest + 11 vitest)
+- [x] E  Manual /manual + menú contextual + modo ayuda + capturas Playwright (datos en `src/manual/`, textos en `i18n/manual.ts`, 24 gráficas con fenómeno/ejes/lectura/qué no concluir, buscador sin acentos, glosario bilingüe, «Abrir herramienta» vía `?tool=`; menú musical extensible en `src/help/` con menú nativo en campos, enlaces, texto seleccionado y ⇧; `?`, F1 y ⇧F10; 16 capturas reales con `make manual-shots`; Focus amplía la vista pertinente; corregida una carrera en la caché de analizadores; texto de vinculación SynthMate verificado contra su código)
+- [x] F  MCP (insights, story, relaciones, guiones, sesión de escucha, prompts) + pruebas SynthMate (22 herramientas en `studio/tools_pedagogy.py`; reutilizadas sin duplicar: get_analysis_evidence, identify_learning_opportunities ≈ get_learning_opportunities, start_learning_path ≈ create_guided_analysis; comandos `listening.*` del bus con ack real y sin sonido sin permiso; recursos `musiclens://techniques` y `musiclens://listening/policies`; 15 prompts nuevos; corregido `UiState`, que rechazaba el estado de la escucha. SynthMate: `make connect-crosscheck` con el cliente real pasa; flujo con la app SynthMate abierta (vincular desde su UI, Focus en un guion nativo, variante) **pendiente de verificar a mano**: el fixture nativo es de 4 s y no tiene material para técnicas)
+- [x] G  Docs (MANUAL, README, MCP, Connect, STATUS, TEST_REPORT) — también ARCHITECTURE (sección «Experiencia pedagógica»). Verificación final 21/12/2026: `make test` (ruff, eslint, vue-tsc, 260 pytest, 64 vitest), `make e2e` (12 + 1 omitida), `make manual-shots` y `make connect-crosscheck` pasan. Pendiente manual: flujo con la app SynthMate abierta y un proyecto nativo real.

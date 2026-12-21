@@ -62,6 +62,7 @@ PROMPTS: dict[str, tuple[str, str]] = {
 }
 
 PROMPTS.update(studio_resources.learning_prompts())
+PROMPTS.update(studio_resources.PEDAGOGY_PROMPTS)
 PROMPTS.update(connect_resources.PROMPTS)
 
 # --- Interface access -------------------------------------------------------------------

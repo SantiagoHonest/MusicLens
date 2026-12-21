@@ -11,7 +11,7 @@ PROVENANCE = {
     "native-rendered": "Audio renderizado por SynthMate con su propio sinte.",
     "audio-measured": "Medido por MusicLens en el audio (nivel, brillo, tempo detectado).",
     "audio-inferred": "Inferido por un modelo a partir del audio (stems, transcripción). Estimación.",
-    "symbolic-inferred": "Calculado por MusicLens a partir de las notas (función estimada, choques). Estimación.",
+    "symbolic-inferred": "Calculado por MusicLens a partir de las notas (función estimada, coincidencias de registro). Estimación.",
     "manual-correction": "Corregido por la persona en MusicLens. Prevalece sobre lo estimado.",
     "pedagogical-interpretation": "Interpretación del mentor para enseñar. Nunca un hecho.",
 }
@@ -49,8 +49,8 @@ PROMPTS: dict[str, tuple[str, str]] = {
     ),
     "sm_espacio": (
         "¿Se tapan mis capas?",
-        "Analiza layer-ecology y register. Señala los choques de registro con sus segundos y propone un experimento "
-        "nativo (sm_set_register o sm_reduce_density) con su hipótesis.",
+        "Analiza layer-ecology y register. Señala las coincidencias de registro con sus segundos (no son defectos: "
+        "escúchalas) y propone un experimento nativo (sm_set_register o sm_reduce_density) con su hipótesis.",
     ),
     "sm_escenas": (
         "Cómo está construida la forma",
