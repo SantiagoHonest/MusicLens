@@ -8,6 +8,7 @@ import { Notify } from 'quasar'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CueCard from './CueCard.vue'
+import LabHost from '@/components/studio/LabHost.vue'
 import CueLane from './CueLane.vue'
 import { useNarration } from '@/composables/useNarration'
 import type { ListeningCue } from '@/studio/attention'
@@ -15,6 +16,7 @@ import { useCompanionStore, type ReturnOption } from '@/stores/companion'
 import { useInsightsStore } from '@/stores/insights'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
+import { useStudioStore } from '@/stores/studio'
 
 const PRESETS = ['enjoy', 'layers', 'development', 'ear'] as const
 const RETURN_OPTIONS: ReturnOption[] = ['interrupt', 'current', 'after', 'repeat', 'start']
@@ -23,6 +25,7 @@ const companion = useCompanionStore()
 const insights = useInsightsStore()
 const player = usePlayerStore()
 const song = useSongStore()
+const studio = useStudioStore()
 const narration = useNarration()
 const { t } = useI18n()
 
@@ -30,13 +33,15 @@ const returnOption = ref<ReturnOption>('interrupt')
 
 const direction = computed(() => companion.direction)
 const spoilers = computed(() => companion.script?.style !== 'entrenamiento')
-const shown = computed(() => companion.browsed ?? direction.value.cue)
+/** A cue read outside the playback flow: browsed in the list, or the one being investigated in Focus. */
+const consulted = computed(() => companion.browsed ?? (companion.mode === 'focus' ? companion.focusCue : null))
+const shown = computed(() => consulted.value ?? direction.value.cue)
 /** A consulted cue is shown as if understood; its explanation still respects ear training. */
-const shownPhase = computed(() => (companion.browsed ? 'understand' : direction.value.phase ?? 'understand'))
-const shownQuiet = computed(() => !companion.browsed && direction.value.quiet)
+const shownPhase = computed(() => (consulted.value ? 'understand' : direction.value.phase ?? 'understand'))
+const shownQuiet = computed(() => !consulted.value && direction.value.quiet)
 const shownExplain = computed(() => {
-  if (!companion.browsed) return direction.value.explain
-  return spoilers.value || companion.revealed.has(companion.browsed.id)
+  if (!consulted.value) return direction.value.explain
+  return spoilers.value || companion.revealed.has(consulted.value.id)
 })
 const focusTitle = computed(() => {
   const cue = companion.focusCue
@@ -144,10 +149,12 @@ watch(() => companion.mode, (mode) => mode === 'focus' && narration.stop())
           </select>
         </div>
       </div>
+      <!-- Focus widens the view that explains the moment; Flow never changes labs by itself. -->
+      <div v-if="companion.mode === 'focus' && studio.panes.length" class="focus-lab"><LabHost /></div>
 
       <CueCard
         v-if="shown" :key="shown.id" :cue="shown" :phase="shownPhase" :quiet="shownQuiet" :explain="shownExplain"
-        :pinned="companion.pinned === shown.id" :consulted="Boolean(companion.browsed)" :can-isolate="canIsolate(shown)"
+        :pinned="companion.pinned === shown.id" :consulted="Boolean(consulted)" :can-isolate="canIsolate(shown)"
         @repeat="companion.repeat(shown)" @isolate="isolate(shown)" @compare="companion.compare(shown)" @investigate="companion.investigate(shown)"
         @pin="companion.togglePin(shown.id)" @hide="companion.hide(shown.id)" @reveal="companion.reveal(shown.id)" @save="save(shown)" @jump="companion.jumpTo(shown)"
       />
@@ -164,6 +171,7 @@ watch(() => companion.mode, (mode) => mode === 'focus' && narration.stop())
 
 <style scoped lang="scss">
 .companion { display: grid; align-content: start; gap: var(--space-3); height: 100%; padding: var(--space-3); overflow-y: auto; background: var(--ws); }
+.focus-lab { display: flex; min-height: 420px; }
 .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2); }
 .preset {
   display: grid; gap: 4px; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-l);

@@ -226,3 +226,21 @@ def test_listening_script_edit_state_staleness_and_regeneration(api, pedagogy):
     assert regenerated["stale"] is False and regenerated["title"] == "Mi escucha"
     api.post(f"projects/{pedagogy['id']}/corrections/undo")
     assert api.delete(url).status_code == 204 and api.get(url).status_code == 404
+
+
+def test_a_result_stored_meanwhile_by_another_request_is_kept(api, pedagogy):
+    """Two views computing the same analysis at once must not fail on the cache's unique key."""
+    from musiclens_api.database import session_scope
+    from musiclens_api.models import DerivedResult
+    from musiclens_api.services.library import Song
+    from musiclens_api.studio import analyzers
+
+    with session_scope() as first, session_scope() as second:
+        song_a, song_b = Song(first, pedagogy["id"]), Song(second, pedagogy["id"])
+        analyzer = analyzers.resolve("development")
+        key = analyzers.cache_key(song_b, analyzer, {})
+        stored = analyzers.run_cached(song_a, "development", {})
+        first.commit()
+        # The second request computed it too, before seeing the first one's row.
+        analyzers._store(song_b, key, analyzer, {**stored, "computedAt": "later"})
+        assert second.get(DerivedResult, key).payload["computedAt"] == stored["computedAt"]

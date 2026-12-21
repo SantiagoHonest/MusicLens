@@ -32,6 +32,7 @@ from musiclens_engine.studio import (
 from musiclens_engine.studio.harmony_lab import SCALES
 from musiclens_engine.types import Beat
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from ..models import DerivedResult, now
 from ..services import analysis, storage
@@ -688,10 +689,14 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
 
 
 def _store(song: Song, key: str, analyzer: Analyzer, envelope: dict) -> None:
-    song.session.merge(
-        DerivedResult(key=key, run_id=song.run_id, analyzer=analyzer.id, version=analyzer.version, payload=envelope)
-    )
-    song.session.flush()
+    try:
+        # Two views may compute the same result at once; the key is deterministic, so the first stored one stands.
+        with song.session.begin_nested():
+            song.session.add(
+                DerivedResult(key=key, run_id=song.run_id, analyzer=analyzer.id, version=analyzer.version, payload=envelope)
+            )
+    except IntegrityError:
+        return
     # Keep the cache bounded: drop the oldest results of this run.
     rows = list(
         song.session.scalars(

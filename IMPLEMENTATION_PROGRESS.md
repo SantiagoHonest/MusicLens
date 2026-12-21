@@ -174,6 +174,6 @@ Inicio: 2026-12-21. Línea base: ruff/eslint/vue-tsc OK, 219 pytest, 35 vitest.
 - [x] B3 Rigor: síncopa con contexto métrico, Sound Lab por ventanas, editor visual de funciones, textos
 - [x] C  Recorrido completo + sesión breve + invitación + actividades de reconocimiento + cuaderno ampliado
 - [x] D  ListeningScript + Attention Director + Flow/Focus + retorno + narración opcional (guiones deterministas por fenómeno, tres estilos, foco con «Continuar escucha» de cinco modos, narración con atenuación; 4 pytest + 11 vitest)
-- [ ] E  Manual /manual + menú contextual + modo ayuda + capturas Playwright
+- [x] E  Manual /manual + menú contextual + modo ayuda + capturas Playwright (datos en `src/manual/`, textos en `i18n/manual.ts`, 24 gráficas con fenómeno/ejes/lectura/qué no concluir, buscador sin acentos, glosario bilingüe, «Abrir herramienta» vía `?tool=`; menú musical extensible en `src/help/` con menú nativo en campos, enlaces, texto seleccionado y ⇧; `?`, F1 y ⇧F10; 16 capturas reales con `make manual-shots`; Focus amplía la vista pertinente; corregida una carrera en la caché de analizadores; texto de vinculación SynthMate verificado contra su código)
 - [ ] F  MCP (insights, story, relaciones, guiones, sesión de escucha, prompts) + pruebas SynthMate
 - [ ] G  Docs (MANUAL, README, MCP, Connect, STATUS, TEST_REPORT)
