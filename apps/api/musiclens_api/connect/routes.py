@@ -322,13 +322,43 @@ async def cancel_command(command_id: str) -> dict:
 @manage.get("/commands")
 def list_commands(limit: int = 50, db: Session = Depends(get_session)) -> list[dict]:
     rows = db.scalars(select(ConnectCommand).order_by(ConnectCommand.requested_at.desc()).limit(min(limit, 200)))
-    return [command_view(row) for row in rows]
+    return [ingest.command_view(row) for row in rows]
 
 
-def command_view(row: ConnectCommand) -> dict:
-    return {"commandId": row.id, "command": row.command, "params": row.params, "status": row.status,
-            "executed": row.status == "executed", "result": row.result, "reason": row.error,
-            "requestedBy": row.requested_by, "requestedAt": row.requested_at, "updatedAt": row.updated_at}
+class ExperimentPreviewRequest(BaseModel):
+    type: str = Field(max_length=40)
+    params: dict = Field(default_factory=dict)
+    goal: str = Field("", max_length=300)
+    sessionId: str | None = Field(None, max_length=36)
+
+
+@manage.post("/experiments/preview")
+async def preview_experiment(request: ExperimentPreviewRequest) -> dict:
+    """The person asks SynthMate to build and play a variant on a copy (requestedBy: user)."""
+    # Late import: musiclens_api.tools registers the Connect tools when it loads, so importing it at the top cycles.
+    from ..tools import ToolContext, ToolError
+    from .tools import ExperimentInput, experiment_spec
+
+    def build() -> dict:
+        with session_scope() as db:
+            context = ToolContext(db, _no_window, _no_window)
+            return experiment_spec(context, ExperimentInput(**request.model_dump()))
+
+    try:
+        spec = await run_in_threadpool(build)
+    except ToolError as error:
+        raise HTTPException(422, str(error)) from error
+    outcome = await hub.command("experiment.preview", {"experiment": spec}, "user", request.sessionId)
+    return {**outcome, "experiment": spec}
+
+
+def _no_window(*_args) -> dict:
+    raise HTTPException(409, "Esta acción no usa la ventana.")
+
+
+@manage.post("/experiments/{experiment_id}/cancel")
+async def cancel_experiment(experiment_id: str, session_id: str | None = None) -> dict:
+    return await hub.command("experiment.cancel", {"experimentId": experiment_id[:80]}, "user", session_id)
 
 
 @manage.get("/projects/{project_id}")

@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from ..models import (
     ConnectClient,
+    ConnectCommand,
     ConnectSession,
     Job,
     NativeAsset,
@@ -352,6 +353,12 @@ def revision_snapshot(db: Session, native_row: str, revision: int) -> dict | Non
     row = db.scalar(select(NativeRevision).where(NativeRevision.native_project_row == native_row,
                                                  NativeRevision.revision == revision))
     return row.snapshot if row else None
+
+
+def command_view(row: ConnectCommand) -> dict:
+    return {"commandId": row.id, "command": row.command, "params": row.params, "status": row.status,
+            "executed": row.status == "executed", "result": row.result, "reason": row.error,
+            "requestedBy": row.requested_by, "requestedAt": row.requested_at, "updatedAt": row.updated_at}
 
 
 def dumps(value: object) -> str:

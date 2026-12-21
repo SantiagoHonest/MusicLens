@@ -28,6 +28,8 @@ export interface VisualizationSpec {
   comparison: boolean
   playback: boolean
   export: boolean
+  /** 'native': only for projects made in SynthMate. */
+  requires?: 'native'
 }
 
 export type Split = 'single' | 'horizontal' | 'vertical'
@@ -35,7 +37,7 @@ export type Split = 'single' | 'horizontal' | 'vertical'
 export interface WorkspaceSpec {
   id: string
   label: string
-  kind: 'mode' | 'tool'
+  kind: 'mode' | 'tool' | 'live'
   split: Split
   panes: string[]
   left: string
@@ -47,6 +49,10 @@ export interface ExperimentTypeSpec {
   sources: Source[]
   targets: string
   params: ParamSchema
+  /** Native experiments (built and played by SynthMate on a copy). */
+  changeKind?: string
+  hypothesis?: string
+  variables?: string[]
 }
 
 export interface AnalyzerSpec {
@@ -78,7 +84,7 @@ export interface Catalog {
   taxonomy: { families: { id: Family; label: string }[]; functions: FunctionSpec[]; note: string }
 }
 
-export type Source = 'original' | 'stems' | 'midi'
+export type Source = 'original' | 'stems' | 'midi' | 'synthmate'
 export type EvidenceKind = 'measurement' | 'detection' | 'inference' | 'interpretation' | 'correction'
 export type Confidence = 'alta' | 'media' | 'baja'
 

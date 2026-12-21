@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ConnectSettings from '@/components/connect/ConnectSettings.vue'
 import { CircleCheck, CircleDashed, Copy } from '@lucide/vue'
 import { Dialog, Notify } from 'quasar'
 import { computed, onMounted, ref } from 'vue'
@@ -136,6 +137,8 @@ onMounted(async () => {
         <button class="btn small quiet icon" aria-label="Copiar" @click="copyCommand"><Copy :size="13" /></button>
       </div>
     </section>
+
+    <ConnectSettings />
 
     <section v-if="capabilities">
       <h2>{{ t('settings.environment') }}</h2>
