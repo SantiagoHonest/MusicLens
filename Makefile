@@ -1,4 +1,4 @@
-.PHONY: setup setup-models models dev start build doctor test test-models connect-crosscheck e2e lint types fixtures mcp-config backup
+.PHONY: app setup setup-models models dev start build doctor test test-models connect-crosscheck e2e lint types fixtures mcp-config backup
 
 VENV := .venv/bin
 
@@ -14,6 +14,9 @@ setup-models:
 
 models: ## Download weights after asking
 	$(VENV)/python scripts/download_models.py
+
+app: ## Create ~/Applications/MusicLens.app (Dock launcher, no terminal)
+	./scripts/install_app.sh
 
 dev:
 	$(VENV)/python scripts/run.py dev

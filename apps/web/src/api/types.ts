@@ -22,6 +22,7 @@ export type CompareItem = Schemas['CompareItemOut']
 export type Annotation = Schemas['AnnotationOut']
 export type Exercise = Schemas['ExerciseOut']
 export type Capabilities = Schemas['CapabilitiesOut']
+export type AppState = Schemas['AppStateOut']
 export type CorrectionState = Schemas['CorrectionState']
 export type Role = Schemas['RoleOut']['role']
 export type Profile = 'light' | 'standard' | 'deep'

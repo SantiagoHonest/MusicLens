@@ -42,6 +42,7 @@ Especificación completa: [MusicLens_Documento_Maestro.md](MusicLens_Documento_M
 
 ```bash
 make dev | start | doctor
+make app           # ~/Applications/MusicLens.app: Dock launcher (scripts/launcher.sh) with in-app update button
 make test          # ruff + eslint + vue-tsc + pytest + vitest
 make e2e           # Playwright con un servidor temporal (puerto 8799) y la sincronía de audio (Vite 5299)
 make test-models   # evaluación con modelos reales; requiere pesos

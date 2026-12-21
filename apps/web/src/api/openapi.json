@@ -3979,6 +3979,51 @@
     }
    }
   },
+  "/api/v1/app": {
+   "get": {
+    "tags": [
+     "system"
+    ],
+    "summary": "App State",
+    "operationId": "app_state_api_v1_app_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppStateOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/app/update": {
+   "post": {
+    "tags": [
+     "system"
+    ],
+    "summary": "Update App",
+    "description": "Ask the launcher to rebuild the interface if needed and restart the services.",
+    "operationId": "update_app_api_v1_app_update_post",
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Update App Api V1 App Update Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/token": {
    "get": {
     "tags": [
@@ -4338,6 +4383,93 @@
     }
    }
   },
+  "/api/v1/connect/origins": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Trust Origin",
+    "description": "The person approves a non-local origin (SynthMate published on the web) so it may pair.",
+    "operationId": "trust_origin_api_v1_connect_origins_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OriginRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Trust Origin Api V1 Connect Origins Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Distrust Origin",
+    "description": "Removing an origin stops its clients at once: the gateway refuses that Origin from now on.",
+    "operationId": "distrust_origin_api_v1_connect_origins_delete",
+    "parameters": [
+     {
+      "name": "origin",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Origin"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Distrust Origin Api V1 Connect Origins Delete"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/connect/pairing-code": {
    "post": {
     "tags": [
@@ -4574,6 +4706,110 @@
          "type": "object",
          "additionalProperties": true,
          "title": "Response Cancel Command Api V1 Connect Commands  Command Id  Cancel Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/experiments/preview": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Preview Experiment",
+    "description": "The person asks SynthMate to build and play a variant on a copy (requestedBy: user).",
+    "operationId": "preview_experiment_api_v1_connect_experiments_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExperimentPreviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Preview Experiment Api V1 Connect Experiments Preview Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/experiments/{experiment_id}/cancel": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Cancel Experiment",
+    "operationId": "cancel_experiment_api_v1_connect_experiments__experiment_id__cancel_post",
+    "parameters": [
+     {
+      "name": "experiment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Experiment Id"
+      }
+     },
+     {
+      "name": "session_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Cancel Experiment Api V1 Connect Experiments  Experiment Id  Cancel Post"
         }
        }
       }
@@ -4936,6 +5172,54 @@
      "body"
     ],
     "title": "AnnotationRequest"
+   },
+   "AppStateOut": {
+    "properties": {
+     "bootId": {
+      "type": "string",
+      "title": "Bootid"
+     },
+     "managed": {
+      "type": "boolean",
+      "title": "Managed"
+     },
+     "branch": {
+      "type": "string",
+      "title": "Branch"
+     },
+     "commit": {
+      "type": "string",
+      "title": "Commit"
+     },
+     "dirty": {
+      "type": "boolean",
+      "title": "Dirty"
+     },
+     "needsBuild": {
+      "type": "boolean",
+      "title": "Needsbuild"
+     },
+     "needsRestart": {
+      "type": "boolean",
+      "title": "Needsrestart"
+     },
+     "updateAvailable": {
+      "type": "boolean",
+      "title": "Updateavailable"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bootId",
+     "managed",
+     "branch",
+     "commit",
+     "dirty",
+     "needsBuild",
+     "needsRestart",
+     "updateAvailable"
+    ],
+    "title": "AppStateOut"
    },
    "BeatMapOut": {
     "properties": {
@@ -5746,6 +6030,43 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ExperimentPatch"
+   },
+   "ExperimentPreviewRequest": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Type"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "goal": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Goal",
+      "default": ""
+     },
+     "sessionId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessionid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "ExperimentPreviewRequest"
    },
    "ExperimentRequest": {
     "properties": {
@@ -7016,6 +7337,20 @@
      "differences"
     ],
     "title": "OccurrenceOut"
+   },
+   "OriginRequest": {
+    "properties": {
+     "origin": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Origin"
+     }
+    },
+    "type": "object",
+    "required": [
+     "origin"
+    ],
+    "title": "OriginRequest"
    },
    "PairingCodeRequest": {
     "properties": {

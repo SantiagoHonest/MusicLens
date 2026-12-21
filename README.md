@@ -28,6 +28,17 @@ make start      # abre http://127.0.0.1:8765
 `make models` es la única acción que usa internet. También puedes descargar cada modelo desde **Ajustes**.
 Sin pesos la app funciona igualmente: usa alternativas (librosa, Basic Pitch) y lo indica en cada resultado.
 
+### Abrirla sin terminal (Mac)
+
+```bash
+make app        # crea ~/Applications/MusicLens.app
+```
+
+Ábrela una vez con clic derecho → Abrir y arrástrala al Dock. Arranca los servicios, abre una ventana propia de
+Chrome y lo cierra todo al cerrar la ventana. Usa la rama que tengas abierta en este repositorio. Si cambió el código
+de la interfaz, la recompila al abrir. El botón ↻ de la barra lateral (con un punto cuando hay cambios nuevos) la
+recompila y reinicia sin cerrar la ventana. El registro está en `~/Library/Application Support/MusicLens/logs/launcher.log`.
+
 Para desarrollar: `make dev` (API, worker y Vite con recarga en http://127.0.0.1:5273).
 
 Sin `make`: los objetivos del [Makefile](Makefile) son comandos de una línea que puedes ejecutar tal cual.

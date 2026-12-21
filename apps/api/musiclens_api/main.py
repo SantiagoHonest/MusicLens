@@ -13,6 +13,7 @@ from .config import get_settings
 from .connect import routes as connect_routes
 from .connect.security import ConnectMiddleware
 from .database import migrate
+from .routes import app as app_routes
 from .routes import jobs, mentor, projects, results, studio, workbench
 from .security import TOKEN_HEADER, LocalOnlyMiddleware
 from .services.library import NotFound
@@ -38,7 +39,7 @@ def create_app() -> FastAPI:
         openapi_url=f"{PREFIX}/openapi.json",
     )
     api = APIRouter(prefix=PREFIX)
-    for module in (jobs, projects, results, workbench, mentor, studio):
+    for module in (jobs, projects, results, workbench, mentor, studio, app_routes):
         api.include_router(module.router)
 
     @api.get("/token", tags=["system"])
