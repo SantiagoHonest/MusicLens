@@ -6,7 +6,7 @@ import type { Track } from '@/api/types'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
-import { roleColor } from '@/utils/music'
+import { familyColor, trackColor } from '@/utils/music'
 
 const props = defineProps<{ track: Track; height: number }>()
 const player = usePlayerStore()
@@ -40,7 +40,7 @@ function chooseSource(event: Event): void {
 
 <template>
   <div
-    class="header" :class="{ selected, quiet: !audible }" :style="{ height: `${height}px`, '--role': roleColor(track.roles[0]?.role ?? null) }"
+    class="header" :class="{ selected, quiet: !audible }" :style="{ height: `${height}px`, '--role': trackColor(track) }"
     @click="workspace.detailTrackKey = track.key"
   >
     <div class="top">
@@ -53,7 +53,7 @@ function chooseSource(event: Event): void {
       </span>
     </div>
     <div class="roles" :title="roleTitle">
-      <span v-for="role in track.roles.slice(0, 2)" :key="role.role" class="chip"><span class="dot" :style="{ background: roleColor(role.role) }" />{{ t(`roles.${role.role}`) }}</span>
+      <span v-for="fn in track.functions.slice(0, 2)" :key="fn.function" class="chip" :title="fn.reasons.join(' · ')"><span class="dot" :style="{ background: familyColor(fn.family) }" />{{ t(`functions.${fn.function}`) }}</span>
       <span v-if="!track.roles.length" class="meta">{{ t('roles.none') }}</span>
     </div>
     <div v-if="height > 50" class="controls" @click.stop>

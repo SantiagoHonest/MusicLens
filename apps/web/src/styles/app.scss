@@ -16,7 +16,8 @@ body,
 body {
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.45 var(--font-ui);
+  font: var(--text-body)/1.45 var(--font-ui);
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: 'tnum' 1;
 }
@@ -39,8 +40,12 @@ a {
   outline-offset: 2px;
 }
 
-.num {
+.num,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .music {
@@ -57,8 +62,8 @@ a {
 }
 
 .label {
-  color: var(--text-2);
-  font-size: 11px;
+  color: var(--text-3);
+  font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -73,22 +78,23 @@ a {
   white-space: nowrap;
 }
 
-/* --- Buttons: three intents, all at least 32 px tall (44 px on touch screens) --- */
+/* --- Buttons: three intents; compact (28 px) on desktop, 44 px on touch screens --- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 28px;
+  padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-s);
-  background: var(--surface);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
   color: var(--text);
+  font-size: var(--text-small);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 120ms, border-color 120ms, color 120ms;
+  transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast), color var(--motion-fast);
 
   &:hover:not(:disabled) {
     border-color: var(--border-strong);
@@ -114,7 +120,7 @@ a {
     background: transparent;
 
     &:hover:not(:disabled) {
-      background: var(--panel);
+      background: var(--raised);
     }
   }
 
@@ -125,17 +131,17 @@ a {
   }
 
   &.icon {
-    width: 32px;
+    width: 28px;
     padding: 0;
   }
 
   &.small {
-    min-height: 26px;
-    padding: 0 8px;
-    font-size: 12px;
+    min-height: 24px;
+    padding: 0 7px;
+    font-size: 11.5px;
 
     &.icon {
-      width: 26px;
+      width: 24px;
       padding: 0;
     }
   }
@@ -171,11 +177,12 @@ a {
 
 .input {
   width: 100%;
-  min-height: 32px;
-  padding: 6px 10px;
+  min-height: 28px;
+  padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-s);
-  background: var(--surface);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+  font-size: var(--text-small);
 
   &:hover {
     border-color: var(--border-strong);
@@ -184,7 +191,7 @@ a {
   &:focus {
     border-color: var(--focus);
     outline: none;
-    box-shadow: 0 0 0 3px rgb(23 111 202 / 18%);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 
@@ -209,10 +216,11 @@ select.input {
   background: var(--panel);
 
   button {
-    min-height: 26px;
-    padding: 0 10px;
+    min-height: 22px;
+    padding: 0 8px;
     border: 0;
-    border-radius: 4px;
+    border-radius: 3px;
+    font-size: var(--text-small);
     background: transparent;
     color: var(--text-2);
     font-weight: 500;
@@ -220,9 +228,9 @@ select.input {
 
     &[aria-pressed='true'],
     &[aria-selected='true'] {
-      background: var(--surface);
+      background: var(--raised);
       color: var(--text);
-      box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
     }
 
     &:disabled {
@@ -262,17 +270,16 @@ select.input {
   width: min(560px, 94vw);
   max-height: 88vh;
   overflow: auto;
-  padding: 24px;
+  padding: 20px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-m);
-  background: var(--surface);
+  border-radius: var(--radius-l);
+  background: var(--panel-1);
   color: var(--text);
   box-shadow: var(--shadow);
 
   > h2 {
     margin-bottom: 16px;
-    font-family: var(--font-music);
-    font-size: 22px;
+    font-size: var(--text-tool);
     font-weight: 600;
   }
 
@@ -351,9 +358,10 @@ select.input {
 }
 
 .q-tooltip {
-  background: var(--text) !important;
-  color: var(--bg) !important;
-  font-size: 12px !important;
+  border: 1px solid var(--border-strong);
+  background: var(--raised) !important;
+  color: var(--text) !important;
+  font-size: var(--text-small) !important;
 }
 
 .q-notification {
@@ -367,4 +375,62 @@ select.input {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }
+}
+
+/* --- Studio primitives --------------------------------------------------------------- */
+.panel-title {
+  font-size: var(--text-panel);
+  font-weight: 600;
+}
+
+.tool-title {
+  font-size: var(--text-tool);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.family-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Evidence kind badge: a letter + colour, so meaning never depends on colour alone. */
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+
+  &.measurement { color: var(--kind-measurement); }
+  &.detection { color: var(--kind-detection); }
+  &.inference, &.hypothesis { color: var(--kind-inference); border-style: dashed; }
+  &.interpretation { color: var(--kind-interpretation); border-style: dotted; }
+  &.correction, &.user { color: var(--kind-correction); }
+  &.fact { color: var(--kind-measurement); }
+}
+
+.scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.empty-state {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: 120px;
+  padding: 24px;
+  color: var(--text-2);
+  text-align: center;
 }

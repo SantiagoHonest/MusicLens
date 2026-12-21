@@ -1,4 +1,6 @@
 import { Dialog, Notify, Quasar } from 'quasar'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/jetbrains-mono'
 import 'quasar/dist/quasar.css'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'

@@ -21,6 +21,21 @@ export function roleColor(role: Role | null): string {
   return `var(--role-${role ?? 'none'})`
 }
 
+export type Family = Track['family']
+
+export const FAMILIES: Family[] = [
+  'bass', 'harmony', 'pulse', 'melody', 'counterpoint', 'percussion', 'texture', 'voice', 'unclassified',
+]
+
+export function familyColor(family: Family | null | undefined): string {
+  return `var(--family-${family ?? 'unclassified'})`
+}
+
+/** The user's colour for this track, otherwise the colour of its family. */
+export function trackColor(track: Pick<Track, 'family' | 'color'>): string {
+  return track.color ?? familyColor(track.family)
+}
+
 /** Chord labels use flats and sharps as ASCII; show the musical signs. */
 export function prettyChord(label: string): string {
   return label === 'N' ? '—' : label.replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯')
