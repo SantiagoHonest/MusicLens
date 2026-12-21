@@ -8,6 +8,8 @@ const EXAMPLE = resolve(import.meta.dirname, '../../api/tests/fixtures/connect/e
 const GATEWAY = '/api/connect/v1'
 const ORIGIN = 'http://localhost:9000'
 const PERMISSIONS = ['read.structure', 'capture.events']
+// A raw i18n key on screen (connect.permissions.read.structure…) means a translation is missing.
+const RAW_KEY = /\b(connect|studio|settings|functions|status)\.[a-z][a-zA-Z_-]*\.[a-zA-Z_-]+/
 
 /** Pair as SynthMate would: MusicLens shows a code, the client redeems it from its own origin. */
 async function pair(request: APIRequestContext): Promise<string> {
@@ -56,6 +58,19 @@ test('a SynthMate project opens in Live Studio and every live mode renders', asy
     await expect(page.locator('.lab').first()).toBeVisible()
     await expect(page.getByText('Calculando…')).toHaveCount(0, { timeout: 30_000 })
     await expect(page.locator('.lab .notice.error')).toHaveCount(0)
+    expect(await page.locator('body').innerText()).not.toMatch(RAW_KEY)
   }
   expect(errors.filter((text) => !text.includes('favicon'))).toEqual([])
+})
+
+test('Connect settings are translated and a refused web origin can be allowed', async ({ page, request }) => {
+  await request.get(`${GATEWAY}/health`, { headers: { origin: 'https://synthmate.example.com' } })
+  await page.goto('/settings')
+  await expect(page.getByText('Leer la estructura del proyecto', { exact: true })).toBeVisible()
+  expect(await page.locator('body').innerText()).not.toMatch(RAW_KEY)
+  await expect(page.getByText('SynthMate intentó conectarse desde https://synthmate.example.com.')).toBeVisible()
+  await page.getByRole('button', { name: 'Permitir', exact: true }).click()
+  await expect(page.getByText('https://synthmate.example.com', { exact: true })).toBeVisible()
+  const health = await request.get(`${GATEWAY}/health`, { headers: { origin: 'https://synthmate.example.com' } })
+  expect(health.ok()).toBeTruthy()
 })

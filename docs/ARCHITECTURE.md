@@ -70,6 +70,9 @@ F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor pro
 
 - **Pairing**: MusicLens muestra un código de un uso (300 s, 5 intentos). El token se guarda como hash, ligado al
   Origin, y solo con los permisos pedidos ∩ concedidos al crear el código. Se revoca desde Ajustes (cierra los sockets).
+- **Orígenes**: SynthMate en localhost (cualquier puerto) se acepta siempre. SynthMate publicado en la web (https) solo
+  tras permitir su origen en Ajustes (`connect/origins.py`, guardado en preferencias); los intentos rechazados se
+  muestran allí para permitirlos con un clic. Solo orígenes https sin ruta ni comodines.
 - **Proyecto nativo**: un `Project` (`source_type = synthmate`) por `projectId`, con revisiones deduplicadas. El worker
   congela `native.json` (timeline en segundos desde el tempo map a PPQ 960) y el pipeline salta separación y transcripción.
 - **Comandos**: solo los del manifiesto. Un comando cuenta como ejecutado únicamente con `done` de SynthMate; si no

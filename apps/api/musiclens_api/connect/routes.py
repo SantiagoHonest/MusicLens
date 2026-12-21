@@ -24,7 +24,7 @@ from ..config import get_settings
 from ..database import get_session, session_scope
 from ..models import ConnectClient, ConnectCommand, ConnectSession, NativeProject, now
 from ..services import storage
-from . import contract, ingest
+from . import contract, ingest, origins
 from .auth import ConnectRefused, bearer, client_for_token, desk, pair
 from .hub import hub
 from .socket import serve
@@ -246,7 +246,28 @@ def overview(db: Session = Depends(get_session)) -> dict:
         "pairing": desk.view(),
         "links": hub.view(),
         "clients": [_client_view(c) for c in clients],
+        "trustedOrigins": origins.trusted(),
+        "refusedOrigins": origins.refused(),
     }
+
+
+class OriginRequest(BaseModel):
+    origin: str = Field(max_length=200)
+
+
+@manage.post("/origins")
+def trust_origin(request: OriginRequest) -> dict:
+    """The person approves a non-local origin (SynthMate published on the web) so it may pair."""
+    try:
+        return {"trustedOrigins": origins.trust(request.origin)}
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@manage.delete("/origins")
+def distrust_origin(origin: str) -> dict:
+    """Removing an origin stops its clients at once: the gateway refuses that Origin from now on."""
+    return {"trustedOrigins": origins.distrust(origin[:200])}
 
 
 def _client_view(client: ConnectClient) -> dict:

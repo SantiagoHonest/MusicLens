@@ -6,17 +6,14 @@ checked in the routes (`auth.require_client`). This middleware only decides whic
 
 from __future__ import annotations
 
-import re
-
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from ..config import get_settings
+from . import origins
 from .contract import API_BASE
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
-LOOPBACK_ORIGIN = re.compile(r"^http://(127\.0\.0\.1|localhost|\[::1\])(:\d{1,5})?$")
 ALLOWED_HEADERS = "authorization, content-type"
 
 
@@ -25,8 +22,8 @@ def is_connect_path(path: str) -> bool:
 
 
 def pairable_origin(origin: str) -> bool:
-    """Origins that may pair: loopback on any port (SynthMate in development) and the configured ones."""
-    return bool(LOOPBACK_ORIGIN.match(origin)) or origin in get_settings().connect_origins
+    """Origins that may pair: loopback, configured ones and those the person approved (see origins.py)."""
+    return origins.pairable(origin)
 
 
 def _host_ok(headers: Headers) -> bool:
@@ -47,7 +44,8 @@ class ConnectMiddleware:
         origin = headers.get("origin")
         problem = None if _host_ok(headers) else "Host no permitido."
         if not problem and origin and not pairable_origin(origin):
-            problem = "Origen no permitido para MusicLens Connect."
+            origins.note_refused(origin)
+            problem = "Origen no permitido para MusicLens Connect. Permítelo en Ajustes de MusicLens."
         if problem:
             await self._refuse(scope, receive, send, problem)
             return

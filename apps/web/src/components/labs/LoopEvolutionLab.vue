@@ -37,11 +37,11 @@ async function audition(loop: NativeLoop): Promise<void> {
     <table class="data-table">
       <thead>
         <tr>
-          <th>Loop</th>
-          <th>{{ t('connect.labs.length', { n: '' }) }}</th>
+          <th>{{ t('connect.labs.loop') }}</th>
+          <th>{{ t('connect.labs.lengthHeader') }}</th>
           <th>{{ t('connect.labs.played') }} <ProvenanceBadge provenance="native-performed" /></th>
-          <th v-if="pane.mode !== 'appearances'">{{ t('connect.labs.overdubs', { n: '' }) }}</th>
-          <th v-if="pane.mode !== 'appearances'">Δ</th>
+          <th v-if="pane.mode !== 'appearances'">{{ t('connect.labs.overdubsHeader') }}</th>
+          <th v-if="pane.mode !== 'appearances'">{{ t('connect.labs.changesHeader') }}</th>
           <th>{{ t('connect.labs.timesPlayed') }}</th>
           <th v-if="canAudition" />
         </tr>
@@ -56,7 +56,7 @@ async function audition(loop: NativeLoop): Promise<void> {
             {{ t('connect.labs.added', { n: loop.added }) }} · {{ t('connect.labs.removed', { n: loop.removed }) }}
           </td>
           <td class="num">{{ loop.appearances.value }}</td>
-          <td v-if="canAudition"><button class="ghost" @click="audition(loop)">▶</button></td>
+          <td v-if="canAudition"><button class="btn quiet small" :aria-label="t('connect.labs.audition', { name: loop.name })" @click="audition(loop)">▶</button></td>
         </tr>
       </tbody>
     </table>

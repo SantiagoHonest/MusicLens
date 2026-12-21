@@ -399,3 +399,34 @@ def test_mentor_playback_in_synthmate_needs_permission(anonymous):
         thread.join(10)
         assert outcome["status"] == "rejected" and outcome["executed"] is False and outcome["reason"] == "Recording"
         anonymous.patch("/api/v1/preferences", json={"connectMentorPlayback": False}, headers=local_token(anonymous))
+
+
+# --- Trusted origins (SynthMate published on the web) -------------------------------------------
+
+
+def test_web_origin_is_refused_until_the_person_allows_it(anonymous):
+    web = "https://synthmate.example.com"
+    refused = anonymous.get(f"{BASE}/health", headers={"origin": web})
+    assert refused.status_code == 403 and "Ajustes" in refused.json()["detail"]
+    overview = anonymous.get("/api/v1/connect").json()
+    assert overview["refusedOrigins"][0]["origin"] == web
+
+    assert anonymous.post("/api/v1/connect/origins", json={"origin": web}).status_code == 403  # needs the local token
+    allowed = anonymous.post("/api/v1/connect/origins", json={"origin": web + "/"}, headers=local_token(anonymous))
+    assert web in allowed.json()["trustedOrigins"]
+    preflight = anonymous.options(f"{BASE}/pair", headers={"origin": web, "access-control-request-method": "POST",
+                                                           "access-control-request-private-network": "true"})
+    assert preflight.headers["access-control-allow-origin"] == web
+    assert preflight.headers["access-control-allow-private-network"] == "true"
+    still_refused = anonymous.get("/api/v1/connect").json()["refusedOrigins"]
+    assert web not in [item["origin"] for item in still_refused]
+
+    anonymous.delete("/api/v1/connect/origins", params={"origin": web}, headers=local_token(anonymous))
+    assert anonymous.get(f"{BASE}/health", headers={"origin": web}).status_code == 403
+
+
+@pytest.mark.parametrize("origin", ["http://synthmate.example.com", "https://synthmate.example.com/app", "https://*.example.com",
+                                    "javascript:alert(1)", "https://localhost"])
+def test_only_bare_https_origins_can_be_trusted(anonymous, origin):
+    response = anonymous.post("/api/v1/connect/origins", json={"origin": origin}, headers=local_token(anonymous))
+    assert response.status_code == 422

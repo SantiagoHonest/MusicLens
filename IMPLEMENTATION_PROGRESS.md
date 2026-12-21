@@ -116,6 +116,11 @@ Lista (secuencia §25):
   sola revisión (ahora estado vacío con limitación, no error) y carrera de migraciones entre API y worker al arrancar con
   una base nueva (bloqueo de fichero). Verificado: ruff, 209 pytest, vue-tsc, eslint, 32 vitest, 7 e2e, cross-check 10/10.
 
+- 2026-12-21 · Revisión tras probar Ajustes: las claves de permiso con punto (`read.structure`) se leían como rutas de
+  vue-i18n y salían sin traducir; auditoría de todas las claves dinámicas contra el catálogo (parámetros, opciones,
+  estados y fuentes que faltaban). Orígenes de confianza para SynthMate publicado en https, con aviso de intentos
+  rechazados. Ajustes se refresca cada 5 s. E2E que falla si aparece una clave i18n sin traducir.
+
 ## Limitaciones conocidas
 
 - `state.patch` no se aplica: MusicLens pide un snapshot nuevo (resync), que es correcto pero más pesado.

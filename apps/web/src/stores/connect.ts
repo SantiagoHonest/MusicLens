@@ -17,6 +17,7 @@ export interface ConnectClient {
 export interface ConnectOverview {
   protocolVersion: string; contract: string; gateway: string; pairing: PairingCode | null
   links: LiveLink[]; clients: ConnectClient[]
+  trustedOrigins: string[]; refusedOrigins: { origin: string; secondsAgo: number }[]
 }
 export interface NativeTimelineTrack {
   key: string; layerId: string; name: string; type: string | null; function: string | null
@@ -73,6 +74,17 @@ export const useConnectStore = defineStore('connect', () => {
 
   async function revoke(clientId: string): Promise<void> {
     await api.post(`/connect/clients/${clientId}/revoke`)
+    await load()
+  }
+
+  /** Allow a non-local SynthMate origin (published web app) to pair; removing it stops its clients at once. */
+  async function trustOrigin(origin: string): Promise<void> {
+    await api.post('/connect/origins', { origin })
+    await load()
+  }
+
+  async function distrustOrigin(origin: string): Promise<void> {
+    await api.remove(`/connect/origins?origin=${encodeURIComponent(origin)}`)
     await load()
   }
 
@@ -142,7 +154,7 @@ export const useConnectStore = defineStore('connect', () => {
 
   return {
     overview, links, transports, notes, commands, native, feedOpen, error, pairing, clients,
-    linkFor, load, createCode, cancelCode, revoke, loadNative, send, previewExperiment, cancelExperiment,
+    linkFor, load, createCode, cancelCode, revoke, trustOrigin, distrustOrigin, loadNative, send, previewExperiment, cancelExperiment,
     openFeed, closeFeed, handle, transportOf,
   }
 })
