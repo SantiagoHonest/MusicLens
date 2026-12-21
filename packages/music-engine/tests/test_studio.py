@@ -79,6 +79,14 @@ def test_repeated_motif_becomes_an_ostinato_and_second_melody_a_countermelody():
     assert result["answer"][0]["function"] == "countermelody"
 
 
+def test_a_repeated_bass_stays_a_bass_with_ostinato_second():
+    tracks = [{"key": "bass", "label": "Bajo", "roles": [{"role": "base", "score": 0.9, "reasons": ["x"]}],
+               "activity": {"regions": [{"start": 0, "end": 60}]}}]
+    motifs = [{"trackKey": "bass", "occurrences": [{"start": i * 4, "end": i * 4 + 3} for i in range(12)]}]
+    result = estimate_functions(tracks, motifs, [], 60)
+    assert [e["function"] for e in result["bass"][:2]] == ["bass", "ostinato"]
+
+
 def test_layers_that_take_turns_are_complementary():
     windows = [(i * 2.0, i * 2.0 + 2) for i in range(8)]
     a = {"key": "a", "label": "A", "regions": [{"start": 0, "end": 8}], "notes": []}

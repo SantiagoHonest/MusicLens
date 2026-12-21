@@ -77,8 +77,11 @@ def estimate_functions(tracks: list[dict], motifs: list[dict], sections: list[di
         presence = active_share(regions, 0, duration) if duration else 0.0
         coverage, repeats = _motif_coverage(track, motifs, duration)
         if coverage >= OSTINATO_COVERAGE and repeats >= 4:
+            # A repeated figure is an ostinato; it only becomes the main function when the layer is a pulse (or has
+            # none). A bass or a pad that repeats is still a bass or a pad: ostinato is then its second function.
+            main_is_pulse = not entries or entries[0]["function"] == "pulse"
             entries.insert(
-                0,
+                0 if main_is_pulse else 1,
                 _entry(
                     "ostinato",
                     "media" if coverage < 0.6 else "alta",

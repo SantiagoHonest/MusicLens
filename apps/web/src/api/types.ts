@@ -44,7 +44,7 @@ export interface MentorMessage {
   content: string
   details: { model?: string; tools?: ToolUse[]; interrupted?: boolean }
 }
-export interface Preferences { mentorModel: string | null; mcpEnabled: boolean; defaultProfile: Profile }
+export interface Preferences { mentorModel: string | null; mcpEnabled: boolean; defaultProfile: Profile; mentorEnabled?: boolean }
 
 export interface NoteMetrics {
   precision: number

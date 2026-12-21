@@ -7,10 +7,12 @@ import { api } from '@/api/client'
 import type { Capabilities, MentorStatus, Profile } from '@/api/types'
 import { useTheme, type ThemeChoice } from '@/composables/useTheme'
 import { useLibraryStore } from '@/stores/library'
+import { useStudioStore } from '@/stores/studio'
 
 type Model = Capabilities['models'][number] & { weightsUrl?: string | null }
 
 const library = useLibraryStore()
+const studio = useStudioStore()
 const { choice } = useTheme()
 const { t } = useI18n()
 const mentor = ref<MentorStatus | null>(null)
@@ -104,8 +106,20 @@ onMounted(async () => {
 
     <section>
       <h2>{{ t('settings.mentor') }}</h2>
-      <p v-if="mentor && !mentor.running" class="meta">{{ t('settings.noOllama') }} {{ t('mentor.offSteps') }}</p>
-      <label v-else-if="mentor" class="field">
+      <label class="check">
+        <input type="checkbox" :checked="library.preferences.mentorEnabled !== false" @change="library.savePreferences({ mentorEnabled: ($event.target as HTMLInputElement).checked })" />
+        {{ t('settings.mentorEnabled') }}
+      </label>
+      <p class="meta">{{ t('settings.mentorEnabledHint') }}</p>
+      <label class="field">
+        <span>{{ t('studio.scene.permission') }}</span>
+        <select class="input narrow" :value="studio.mentorPlayback" @change="studio.setMentorPlayback(($event.target as HTMLSelectElement).value as 'ask' | 'allow')">
+          <option value="ask">{{ t('studio.scene.permissionAsk') }}</option>
+          <option value="allow">{{ t('studio.scene.permissionAllow') }}</option>
+        </select>
+      </label>
+      <p v-if="library.preferences.mentorEnabled !== false && mentor && !mentor.running" class="meta">{{ t('settings.noOllama') }} {{ t('mentor.offSteps') }}</p>
+      <label v-else-if="mentor && library.preferences.mentorEnabled !== false" class="field">
         <span>{{ t('settings.mentorModel') }}</span>
         <select class="input narrow" :value="library.preferences.mentorModel ?? ''" @change="library.savePreferences({ mentorModel: ($event.target as HTMLSelectElement).value })">
           <option v-for="model in mentor.models" :key="model.name" :value="model.name">{{ model.name }}{{ model.tools ? '' : ' · sin herramientas' }}</option>

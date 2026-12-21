@@ -2,7 +2,7 @@
  * What every lab needs: the region it studies, track names and colours, the highlights of the current scene,
  * and user-initiated actions (select, listen, open another lab). Labs stay small by sharing this.
  */
-import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import type { Range, Track } from '@/api/types'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
@@ -10,15 +10,15 @@ import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { familyColor, trackColor } from '@/utils/music'
 
-/** Width of an element, kept current with a ResizeObserver. */
+/** Width of an element, kept current with a ResizeObserver (also when the element appears later). */
 export function useWidth(element: Ref<HTMLElement | undefined>): Ref<number> {
   const width = ref(0)
-  let observer: ResizeObserver | null = null
-  onMounted(() => {
-    observer = new ResizeObserver(([entry]) => (width.value = Math.floor(entry?.contentRect.width ?? 0)))
-    if (element.value) observer.observe(element.value)
-  })
-  onBeforeUnmount(() => observer?.disconnect())
+  const observer = new ResizeObserver(([entry]) => (width.value = Math.floor(entry?.contentRect.width ?? 0)))
+  watch(element, (current, previous) => {
+    if (previous) observer.unobserve(previous)
+    if (current) observer.observe(current)
+  }, { immediate: true, flush: 'post' })
+  onBeforeUnmount(() => observer.disconnect())
   return width
 }
 

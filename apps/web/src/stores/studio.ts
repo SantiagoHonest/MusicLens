@@ -6,10 +6,11 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { api } from '@/api/client'
 import type {
-  Catalog, Highlight, PaneState, SceneAnnotation, Split, VisualizationSpec, WorkspaceSpec,
+  Catalog, Explanation, Highlight, PaneState, SceneAction, SceneAnnotation, Split, VisualizationSpec, WorkspaceSpec,
 } from '@/studio/types'
 
-export type InspectorTab = 'element' | 'relationships' | 'evidence' | 'explanations' | 'learning' | 'mentor'
+export type InspectorTab =
+  | 'element' | 'relationships' | 'evidence' | 'explanations' | 'learning' | 'experiment' | 'notebook' | 'study' | 'mentor'
 export type MentorPlayback = 'ask' | 'allow'
 
 /** Everything a scene may change, so it can be put back exactly. */
@@ -22,6 +23,16 @@ export interface StudioSnapshot {
   annotations: SceneAnnotation[]
   inspectorTab: InspectorTab
   focus: { start: number; end: number } | null
+}
+
+/** What the inspector shows of the active scene. */
+export interface SceneSummary {
+  id: string | null
+  title: string
+  objective: string
+  explanations?: Explanation[]
+  questions?: string[]
+  actions?: SceneAction[]
 }
 
 const PLAYBACK_KEY = 'musiclens.mentorPlayback'
@@ -41,7 +52,7 @@ export const useStudioStore = defineStore('studio', () => {
   const inspectorTab = ref<InspectorTab>('element')
   const focus = ref<{ start: number; end: number } | null>(null)
   const sceneStack = ref<{ title: string; snapshot: StudioSnapshot }[]>([])
-  const currentScene = ref<{ id: string | null; title: string; objective: string } | null>(null)
+  const currentScene = ref<SceneSummary | null>(null)
   const mentorPlayback = ref<MentorPlayback>((localStorage.getItem(PLAYBACK_KEY) as MentorPlayback) || 'ask')
   let persistTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -134,11 +145,12 @@ export const useStudioStore = defineStore('studio', () => {
     annotations.value = []
   }
 
+  /** A plain copy (reactive proxies cannot go through structuredClone; the state is JSON by design). */
   function snapshot(): StudioSnapshot {
-    return structuredClone({
+    return JSON.parse(JSON.stringify({
       workspaceId: workspaceId.value, split: split.value, panes: panes.value, highlights: highlights.value,
       dimOthers: dimOthers.value, annotations: annotations.value, inspectorTab: inspectorTab.value, focus: focus.value,
-    })
+    }))
   }
 
   function applySnapshot(state: StudioSnapshot): void {

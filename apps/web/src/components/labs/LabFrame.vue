@@ -111,14 +111,15 @@ function findingRange(finding: Finding): string {
 
 .head {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
 }
 
 .titles {
-  flex: 1;
+  flex: 1 1 180px;
   min-width: 0;
 }
 
@@ -130,9 +131,11 @@ function findingRange(finding: Finding): string {
 
 .tools {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
+  margin-left: auto;
 }
 
 .body {

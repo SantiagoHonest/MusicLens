@@ -27,40 +27,40 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho y verificado · ✕ inviable
 
 ### Fase 1–2. Auditoría, dominio y contratos
 - ☑ Auditoría (este archivo, sección «Punto de partida»)
-- ☐ Taxonomía de funciones (15) + familias de color + mapeo de roles antiguos
-- ☐ Entidades: MusicalVoice, Finding (fuente, método, región, evidencia, calidad, confianza cualitativa, tipo), Experiment, LearningSession/Step, Presentation, WorkspaceLayout
-- ☐ Migración Alembic 0002 (findings, presentations, experiments, learning_sessions, analysis_cache)
+- ☑ Taxonomía de funciones (15) + familias de color + mapeo de roles antiguos
+- ☑ Entidades: MusicalVoice, Finding (fuente, método, región, evidencia, calidad, confianza cualitativa, tipo), Experiment, LearningSession/Step, Presentation, WorkspaceLayout
+- ☑ Migración Alembic 0002 (findings, presentations, experiments, learning_sessions, analysis_cache)
 
 ### Fase 3–4. Shell, design system, transporte y selección
-- ☐ Tokens nuevos (paleta, tipografía, radios 4–8, animaciones 120–240 ms, movimiento reducido)
-- ☐ Shell: barra superior, transporte global, rail de herramientas, panel izquierdo, workspace central, inspector, timeline global inferior
-- ☐ Layouts declarativos (overview, arrangement, deep, compare, sound, experiment, learning) persistentes; división horizontal/vertical
-- ☐ Stores: project/song, analysis, selection, transport, mix, workspace, visualizations, experiments, learning, mcp
+- ☑ Tokens nuevos (paleta, tipografía, radios 4–8, animaciones 120–240 ms, movimiento reducido)
+- ☑ Shell: barra superior, transporte global, rail de herramientas, panel izquierdo, workspace central, inspector, timeline global inferior
+- ☑ Layouts declarativos (overview, arrangement, deep, compare, sound, experiment, learning) persistentes; división horizontal/vertical
+- ☑ Stores: project/song, analysis, selection, transport, mix, workspace, visualizations, experiments, learning, mcp
 
 ### Fase 5. Analizadores
-- ☐ Registro con contrato (id, dimensión, pregunta, entradas, dependencias, algoritmo, parámetros, salidas, limitaciones, visualizaciones, versión)
-- ☐ anatomy, layers, voices, harmony+, rhythm+, motifs+, sonority, register, energy, tension, transitions, negative-space, development
+- ☑ Registro con contrato (id, dimensión, pregunta, entradas, dependencias, algoritmo, parámetros, salidas, limitaciones, visualizaciones, versión)
+- ☑ anatomy, layers, voices, harmony+, rhythm+, motifs+, sonority, register, energy, tension, transitions, negative-space, development
 
 ### Fase 6–7. Visualizaciones y laboratorios
-- ☐ Registro de visualizaciones
-- ☐ X-Ray, Exploded View, Musical Weave, Harmonic Atlas, Voice Flow, Rhythm Microscope, Motif DNA, Sound Lab, Frequency Habitat, Evolution Lab, Transition Microscope, Energy Landscape, Negative Space
+- ☑ Registro de visualizaciones
+- ☑ X-Ray, Exploded View, Musical Weave, Harmonic Atlas, Voice Flow, Rhythm Microscope, Motif DNA, Sound Lab, Frequency Habitat, Evolution Lab, Transition Microscope, Energy Landscape, Negative Space
 
 ### Fase 8. Experimentos
-- ☐ Tipos, transformaciones puras, fuentes de reproducción, undo/redo/reset, snapshots
+- ☑ Tipos, transformaciones puras, fuentes de reproducción, undo/redo/reset, snapshots
 
 ### Fase 9. Pedagogía
-- ☐ Rutas A–J declarativas, sesiones, Learning Notebook
+- ☑ Rutas A–J declarativas, sesiones, Learning Notebook
 
 ### Fase 10–11. Escenas y MCP
-- ☐ AnalysisPresentation + validate/preview/save/restore/present
-- ☐ Scene Orchestrator (aplicar, pausar, restaurar, guardar, repetir, deshacer; secuencias cancelables)
-- ☐ Herramientas MCP 10.1–10.6, recursos 10.7, prompts
+- ☑ AnalysisPresentation + validate/preview/save/restore/present
+- ☑ Scene Orchestrator (aplicar, pausar, restaurar, guardar, repetir, deshacer; secuencias cancelables)
+- ☑ Herramientas MCP 10.1–10.6, recursos 10.7, prompts
 
 ### Fase 12–15. Persistencia, pruebas, revisión visual, documentación
-- ☐ Restauración de sesión y presentación tras reabrir
-- ☐ Fixtures musicales nuevos + tests por dimensión
-- ☐ Pruebas MCP (descubrimiento, comandos, ack, desconexión, cancelación)
-- ☐ Playwright con capturas
+- ☑ Restauración del workspace por proyecto (paneles, foco, escena actual, pestaña); las rutas sin terminar se reanudan
+- ◐ Tests por dimensión con verdad conocida (17 motor + 20 analizadores + 27 rutas); fixtures nuevos pendientes
+- ☑ Pruebas MCP (descubrimiento, comandos, ack, ventana muda, escena inválida, sin ventana)
+- ☑ Playwright: los 14 workspaces con análisis reales sin errores + escena por el bus aplicada y restaurada, con capturas
 - ☐ Documentación
 
 ## Spec v3 — SynthMate Native Intelligence (recibida 2026-12-21, tras la v2)
@@ -107,8 +107,18 @@ Lista (secuencia §25):
 
 ## Registro de avances
 
-(se completa por fase)
+- 2026-12-21 · Backend v2 (commit 9a82af0): taxonomía, 13 analizadores, catálogo, presentaciones, rutas, store, 108 tools MCP.
+- 2026-12-21 · Frontend v2: tokens oscuros (Inter / JetBrains Mono locales), raíl de workspaces, LabHost con paneles
+  declarativos, 13 laboratorios + piano roll sobre `/analyses`, inspector con pestañas (elemento, escena, experimento,
+  ruta, cuaderno, estudio, mentor), orquestador de escenas con pila de restauración, secuenciador de escucha cancelable,
+  motor de experimentos puro (transforms + plan, A/B, undo/redo/reset), filtro maestro y sustitución de notas en el
+  motor de audio, bridge v2 con acks reales, mentor local activable, permiso de reproducción del mentor.
+  Corregido en la revisión: `structuredClone` sobre proxies, espectrograma transpuesto, ostinato que tapaba la función
+  principal (ahora secundaria salvo en pulsos). Verificado: ruff, 162 pytest, vue-tsc, eslint, 27 vitest, 6 e2e.
 
 ## Limitaciones conocidas
 
-(se completa)
+- La escucha de voces dentro de una pista polifónica suena por pista entera (el motor no aísla voces internas).
+- `audition.notes` (notas sueltas sin región) no está implementado en la ventana: responde `failed` con el motivo.
+- La comparación A/B de un experimento MIDI alterna a mano (A/B); la secuencia automática A→B solo existe para
+  experimentos por pasos.
