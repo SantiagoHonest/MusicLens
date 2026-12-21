@@ -7,6 +7,7 @@ dependencies = [
   "musiclens-engine",
   "fastapi>=0.115",
   "uvicorn>=0.32",
+  "websockets>=13",  # the Connect gateway socket (uvicorn ships without a WebSocket library)
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
   "sqlalchemy>=2.0",
