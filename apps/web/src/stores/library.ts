@@ -93,7 +93,7 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   async function importFile(
-    file: File, details: { title: string; artist: string; profile: Profile; recorded?: boolean; analyse?: boolean },
+    file: File, details: { title: string; artist: string; profile: Profile; recorded?: boolean; analyse?: boolean; importSource?: string; researchSessionId?: string },
     onProgress: (share: number) => void,
   ): Promise<Project> {
     const form = new FormData()
@@ -103,6 +103,8 @@ export const useLibraryStore = defineStore('library', () => {
     form.append('profile', details.profile)
     form.append('recorded', String(Boolean(details.recorded)))
     form.append('analyse', String(details.analyse ?? true))
+    if (details.importSource) form.append('import_source', details.importSource)
+    if (details.researchSessionId) form.append('research_session_id', details.researchSessionId)
     const project = await upload<Project>('/projects/import', form, onProgress)
     await loadProjects()
     return project
@@ -111,6 +113,13 @@ export const useLibraryStore = defineStore('library', () => {
   async function updateProject(id: string, changes: Partial<Pick<Project, 'title' | 'artist' | 'tags'>>): Promise<void> {
     const updated = await api.patch<Project>(`/projects/${id}`, changes)
     projects.value = projects.value.map((p) => (p.id === id ? updated : p))
+  }
+
+  /** Replace one project after its descriptive data changed elsewhere (identity dialog). */
+  async function refreshProject(id: string): Promise<Project> {
+    const fresh = await api.get<Project>(`/projects/${id}`)
+    projects.value = projects.value.map((p) => (p.id === id ? fresh : p))
+    return fresh
   }
 
   async function deleteProject(id: string): Promise<void> {
@@ -135,7 +144,7 @@ export const useLibraryStore = defineStore('library', () => {
 
   return {
     projects, jobs, loaded, connected, capabilities, preferences, filters, artists, tags, recent, activeJobs,
-    jobFor, loadProjects, loadSystem, savePreferences, watchJobs, importFile, updateProject, deleteProject,
+    jobFor, loadProjects, loadSystem, savePreferences, watchJobs, importFile, updateProject, refreshProject, deleteProject,
     analyse, cancel, downloadModel,
   }
 })

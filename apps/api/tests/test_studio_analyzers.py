@@ -9,6 +9,10 @@ from musiclens_api.studio import analyzers
 STUDIO = [a.id for a in analyzers.ANALYZERS.values() if a.kind == "studio" and a.dimension != "native"]
 
 
+# Candidate checks need the candidate they are asked about.
+CANDIDATES = {"tempo-check": {"bpm": 110}, "key-check": {"key": "A menor"}}
+
+
 def run(song_id: str, analyzer: str, params: dict | None = None) -> dict:
     with session_scope() as session:
         return analyzers.run_cached(Song(session, song_id), analyzer, params or {})
@@ -16,7 +20,7 @@ def run(song_id: str, analyzer: str, params: dict | None = None) -> dict:
 
 @pytest.mark.parametrize("analyzer", STUDIO)
 def test_every_studio_analyzer_runs_with_a_complete_envelope(song, analyzer):
-    result = run(song["id"], analyzer)
+    result = run(song["id"], analyzer, CANDIDATES.get(analyzer))
     for key in ("analyzer", "version", "question", "data", "findings", "limitations", "runId"):
         assert key in result, key
     for finding in result["findings"]:

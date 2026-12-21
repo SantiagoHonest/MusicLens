@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, Download, FileCheck2, PanelRight, RotateCw } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useLibraryStore } from '@/stores/library'
@@ -8,13 +8,11 @@ import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { prettyChord } from '@/utils/music'
 
-defineEmits<{ export: []; reference: []; reanalyse: [] }>()
+defineEmits<{ export: []; reference: []; reanalyse: []; identity: [] }>()
 const song = useSongStore()
 const library = useLibraryStore()
 const workspace = useWorkspaceStore()
 const { t } = useI18n()
-const editing = ref<'title' | 'artist' | null>(null)
-const draft = ref('')
 
 const job = computed(() => library.jobFor(song.id))
 const running = computed(() => job.value && ['queued', 'running'].includes(job.value.status))
@@ -22,20 +20,6 @@ const status = computed(() => (running.value ? job.value!.status : song.project?
 const key = computed(() => song.harmony?.key)
 const tempo = computed(() => song.beatMap?.tempo)
 
-function edit(field: 'title' | 'artist'): void {
-  editing.value = field
-  draft.value = (field === 'title' ? song.project?.title : song.project?.artist) ?? ''
-}
-
-async function commit(): Promise<void> {
-  const field = editing.value
-  editing.value = null
-  if (!field || !song.project) return
-  const value = draft.value.trim()
-  if (field === 'title' && !value) return
-  await library.updateProject(song.id, { [field]: value || null })
-  song.project = { ...song.project, [field]: value || null }
-}
 </script>
 
 <template>
@@ -43,16 +27,11 @@ async function commit(): Promise<void> {
     <RouterLink to="/" class="btn quiet icon" :aria-label="t('workspace.back')" :title="t('workspace.back')"><ArrowLeft :size="18" /></RouterLink>
 
     <div class="identity">
-      <input
-        v-if="editing === 'title'" v-model="draft" class="input title-input" aria-label="Título" autofocus
-        @blur="commit" @keydown.enter="commit" @keydown.esc="editing = null"
-      />
-      <button v-else class="title music" :title="t('workspace.rename')" @click="edit('title')">{{ song.project?.title }}</button>
-      <input
-        v-if="editing === 'artist'" v-model="draft" class="input artist-input" aria-label="Artista" autofocus
-        @blur="commit" @keydown.enter="commit" @keydown.esc="editing = null"
-      />
-      <button v-else class="artist" :title="t('workspace.rename')" @click="edit('artist')">{{ song.project?.artist || t('library.noArtist') }}</button>
+      <button class="title music" :title="t('identity.edit')" data-testid="open-identity" @click="$emit('identity')">{{ song.project?.displayTitle }}</button>
+      <button class="artist" :title="t('identity.edit')" @click="$emit('identity')">
+        {{ song.project?.artist || t('library.noArtist') }}
+        <span v-if="song.project?.pendingProposals" class="chip" :title="t('identity.pending', { n: song.project.pendingProposals })">{{ song.project.pendingProposals }}</span>
+      </button>
     </div>
 
     <dl class="facts">

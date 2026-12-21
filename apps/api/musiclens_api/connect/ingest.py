@@ -202,9 +202,9 @@ def rebuild(db: Session, project: NativeProject) -> None:
     waiting = db.scalar(select(Job).where(Job.project_id == record.id, Job.kind == "analysis",
                                           Job.status == "queued").limit(1))
     if waiting is None:
-        from ..routes.projects import _queue_analysis
+        from ..services.queueing import queue_analysis
 
-        _queue_analysis(db, record, "standard", [])
+        queue_analysis(db, record, "standard", [])
 
 
 def _asset_inputs(db: Session, project: NativeProject, folder: Path) -> list[dict]:

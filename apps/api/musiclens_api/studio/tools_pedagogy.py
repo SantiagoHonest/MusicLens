@@ -16,7 +16,7 @@ from ..models import Exercise
 from ..services import exercises
 from ..services.library import Song
 from ..tools import UNTRUSTED, Empty, ProjectInput, Seconds, Tool, ToolContext, ToolError, paginate, respond
-from . import analyzers, insights, listening_script, listening_store, store, techniques
+from . import analyzers, hypotheses, insights, listening_script, listening_store, research, store, techniques
 
 UI = "ui"
 WRITE = "write"
@@ -34,7 +34,7 @@ def _song(ctx: ToolContext, project_id: str) -> Song:
 def _guard(call, *args, **kwargs):
     try:
         return call(*args, **kwargs)
-    except (analyzers.AnalyzerError, store.StoreError) as error:
+    except (analyzers.AnalyzerError, store.StoreError, research.ResearchError, hypotheses.HypothesisError) as error:
         raise ToolError(str(error)) from error
 
 
@@ -107,6 +107,10 @@ class ScriptCreate(ProjectInput):
     style: Literal["inmersiva", "acompanada", "entrenamiento"] | None = None
     density: Literal["esencial", "equilibrada", "detallada"] | None = None
     title: str | None = Field(None, max_length=200)
+    hypothesisIds: list[str] = Field([], max_length=6, description="Give priority to the regions these hypotheses "
+                                                                     "study (research lab)")
+    skipTechniques: list[str] = Field([], max_length=14, description="Technique ids the user already studied (the session's checkpoints are added)")
+    sessionId: str | None = Field(None, pattern=r"^[0-9a-f-]{36}$", description="Link the script to a research session")
 
 
 class ScriptRef(BaseModel):
@@ -229,6 +233,9 @@ def _present(ctx: ToolContext, payload: dict) -> dict:
     return {"presentationId": stored["id"], "persisted": True, **delivery}
 
 
+present_scene = _present  # public alias for the research tools
+
+
 def present_learning_scene(ctx: ToolContext, args: SceneInput) -> dict:
     item = _insight(ctx, args.projectId, args.insightId)
     return {"insightId": item["id"], **_present(ctx, insight_presentation(args.projectId, item, args.prepareListening))}
@@ -307,9 +314,24 @@ def get_listening_cue(ctx: ToolContext, args: CueRef) -> dict:
 
 def create_listening_script(ctx: ToolContext, args: ScriptCreate) -> dict:
     _song(ctx, args.projectId)
+    emphasis = _emphasis(ctx, args)
     script = _guard(listening_store.create, ctx.session, args.projectId, args.preset, args.focus, args.style,
-                    args.density, args.title)
-    return {"script": _script_summary(script), "generator": "rules"}
+                    args.density, args.title, "mentor", emphasis)
+    if args.sessionId:
+        _guard(research.link, ctx.session, args.sessionId, "scripts", script["id"])
+    return {"script": _script_summary(script), "generator": "rules", "personalised": bool(emphasis)}
+
+
+def _emphasis(ctx: ToolContext, args: ScriptCreate) -> dict | None:
+    """Regions of the hypotheses under study and techniques to skip, or None for a standard script."""
+    regions = []
+    for hypothesis_id in args.hypothesisIds:
+        found = _guard(hypotheses.get, ctx.session, hypothesis_id)
+        if found["start"] is not None:
+            regions.append([found["start"], found["end"]])
+    studied = _guard(research.studied_techniques, ctx.session, args.sessionId) if args.sessionId else []
+    skip = [t for t in {*args.skipTechniques, *studied} if t in techniques.TECHNIQUES]
+    return {"regions": regions, "skipTechniques": skip} if regions or skip else None
 
 
 def update_listening_script(ctx: ToolContext, args: ScriptUpdate) -> dict:

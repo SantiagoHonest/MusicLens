@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ExperimentPanel from '@/components/studio/ExperimentPanel.vue'
 import LearningPanel from '@/components/studio/LearningPanel.vue'
+import ResearchPanel from '@/components/research/ResearchPanel.vue'
 import NotebookPanel from '@/components/studio/NotebookPanel.vue'
 import ScenePanel from '@/components/studio/ScenePanel.vue'
 import { useLibraryStore } from '@/stores/library'
@@ -16,7 +17,7 @@ const library = useLibraryStore()
 const { t } = useI18n()
 
 const tabs = computed<InspectorTab[]>(() => [
-  'element', 'explanations', 'experiment', 'learning', 'notebook', ...(library.preferences.mentorEnabled === false ? [] : ['mentor' as const]),
+  'element', 'explanations', 'experiment', 'learning', 'research', 'notebook', ...(library.preferences.mentorEnabled === false ? [] : ['mentor' as const]),
 ])
 /** Scenes may ask for "relationships" or "evidence": they live in the element and notebook tabs. */
 const active = computed<InspectorTab>(() => {
@@ -35,6 +36,7 @@ const active = computed<InspectorTab>(() => {
       <ScenePanel v-else-if="active === 'explanations'" />
       <ExperimentPanel v-else-if="active === 'experiment'" />
       <LearningPanel v-else-if="active === 'learning'" />
+      <ResearchPanel v-else-if="active === 'research'" />
       <NotebookPanel v-else-if="active === 'notebook'" />
       <MentorPanel v-if="tabs.includes('mentor')" v-show="active === 'mentor'" />
     </div>

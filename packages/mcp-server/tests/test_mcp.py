@@ -117,8 +117,8 @@ async def test_access_can_be_disabled(song, api):
 async def test_prompts_and_resources(song):
     async with connect() as client:
         prompts = {p.name for p in (await client.list_prompts()).prompts}
-        # 4 general + 10 learning paths + 10 native paths + 8 SynthMate prompts
-        assert "escucha_guiada" in prompts and "sm_experimento" in prompts and "ruta_10_estudio_breve" in prompts and "guiame_escuchando" in prompts and len(prompts) == 49
+        # 4 general + 10 learning paths + 10 native paths + 8 SynthMate prompts + 4 research prompts
+        assert "escucha_guiada" in prompts and "sm_experimento" in prompts and "ruta_10_estudio_breve" in prompts and "guiame_escuchando" in prompts and len(prompts) == 53 and "investigar_obra" in prompts
         prompt = await client.get_prompt("escucha_guiada", {"projectId": song["id"]})
         assert song["id"] in prompt.messages[0].content.text
         resources = (await client.list_resources()).resources
@@ -128,7 +128,8 @@ async def test_prompts_and_resources(song):
         uris = {str(r.uri) for r in resources}
         for static in ("musiclens://guide/mentor", "musiclens://schema/presentation", "musiclens://catalog/dimensions",
                        "musiclens://taxonomy/functions", "musiclens://workspace/current",
-                       "musiclens://guide/synthmate-mentor", "musiclens://connect/protocol"):
+                       "musiclens://guide/synthmate-mentor", "musiclens://connect/protocol",
+                       "musiclens://guide/research-lab", "musiclens://capabilities/client-audio"):
             assert static in uris
         guide = await client.read_resource("musiclens://guide/mentor")
         assert "evidencias" in guide.contents[0].text
@@ -225,3 +226,25 @@ async def test_http_transport_needs_the_token(song):
     async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8766") as client:
         assert (await client.post("/mcp", json={})).status_code == 401
     assert get_settings().host == "127.0.0.1"
+
+
+async def test_research_tools_work_over_the_real_protocol(song):
+    async with connect() as client:
+        failed, created = await call(client, "create_research_session", title="Says", learningGoal="Desarrollo",
+                                     expected={"work_title": "Says"})
+        assert not failed and created["session"]["status"] == "awaiting-recording"
+        sid = created["session"]["id"]
+        failed, hypothesis = await call(client, "create_musical_hypothesis", claim="Crece por capas",
+                                        question="¿Cómo crece?", sessionId=sid)
+        assert not failed and hypothesis["hypothesis"]["status"] == "proposed"
+        # A readable error, not a stack trace, when the record cannot back the status up.
+        failed, error = await call(client, "update_musical_hypothesis", hypothesisId=hypothesis["hypothesis"]["id"],
+                                   status="supported")
+        assert failed and "evidencia" in error
+        failed, listed = await call(client, "list_research_sessions", status="awaiting-recording")
+        assert sid in [s["id"] for s in listed["sessions"]]
+        failed, result = await call(client, "request_musical_investigation", projectId=song["id"],
+                                    analyzer="tempo-check", params={"bpm": 120}, purpose="Contrastar un tempo")
+        assert not failed and result["investigation"]["origin"] == "context-assisted"
+        failed, delete = await call(client, "get_research_session", sessionId=sid)
+        assert not failed and delete["session"]["hypotheses"]

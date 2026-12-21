@@ -20,6 +20,7 @@ import ListeningCompanion from '@/components/companion/ListeningCompanion.vue'
 import ExportDialog from '@/components/workspace/ExportDialog.vue'
 import { findEntry } from '@/manual/content'
 import { openTool } from '@/manual/tools'
+import IdentityDialog from '@/components/identity/IdentityDialog.vue'
 import ReferenceDialog from '@/components/workspace/ReferenceDialog.vue'
 import TransportBar from '@/components/workspace/TransportBar.vue'
 import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
@@ -53,6 +54,7 @@ const { t } = useI18n()
 
 const exporting = ref(false)
 const referencing = ref(false)
+const editingIdentity = ref(false)
 const analysing = ref(false)
 const loadError = ref<string | null>(null)
 const loaded = ref(false)
@@ -188,7 +190,7 @@ watch(() => job.value?.status, (status, previous) => {
   <div v-else-if="!loaded" class="state"><p class="meta">{{ t('common.loading') }}</p></div>
 
   <div v-else class="workspace" :class="{ compact }" :style="{ '--header-width': compact ? '132px' : '220px' }">
-    <WorkspaceHeader @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" />
+    <WorkspaceHeader @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" @identity="editingIdentity = true" />
     <TransportBar />
     <AnalysisBanner @retry="retry" @analyse="analysing = true" />
     <TourInvite />
@@ -258,6 +260,7 @@ watch(() => job.value?.status, (status, previous) => {
 
     <ExportDialog v-model="exporting" />
     <ReferenceDialog v-model="referencing" />
+    <IdentityDialog :project="editingIdentity ? song.project : null" @close="editingIdentity = false" />
     <AnalyseDialog v-model="analysing" />
   </div>
 </template>

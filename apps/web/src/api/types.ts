@@ -5,6 +5,22 @@ type Schemas = components['schemas']
 
 export type Project = Schemas['ProjectOut']
 export type Job = Schemas['JobOut']
+export type Identity = Schemas['IdentityOut']
+export type ResearchSession = Schemas['SessionOut']
+export type Hypothesis = Schemas['HypothesisOut']
+export type Investigation = Schemas['InvestigationOut']
+
+/** One line of the session list: enough to choose one, not the whole session. */
+export interface SessionSummary {
+  id: string
+  projectId: string | null
+  title: string
+  status: ResearchSession['status']
+  learningGoal: string
+  expected: Record<string, unknown>
+  updatedAt: string
+}
+export type IdentityPatch = Schemas['IdentityPatch']
 export type Track = Schemas['TrackOut']
 export type Note = Schemas['NoteOut']
 export type Beat = Schemas['BeatOut']

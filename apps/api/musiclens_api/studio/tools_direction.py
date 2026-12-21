@@ -668,7 +668,7 @@ def restore_presentation(ctx: ToolContext, args: PresentationRef) -> dict:
 def get_workspace_state(ctx: ToolContext, _args: Empty) -> dict:
     state = ctx.get_ui_state(None)
     return {k: state.get(k) for k in ("available", "reason", "projectId", "workspace", "focus", "scene",
-                                      "experiment", "learning", "selection")}
+                                      "experiment", "learning", "selection", "research")}
 
 
 def get_playback_state(ctx: ToolContext, _args: Empty) -> dict:
@@ -731,7 +731,7 @@ DIRECTION_TOOLS = [
     Tool("cancel_sequence", "Cancel a running listening sequence.", CancelInput, cancel_sequence, UI),
     Tool("get_command_status", "Outcome of an interface command by id (applied, failed, expired…).", CommandInput,
          get_command_status, UI),
-    Tool("get_workspace_state", "Workspace, panes, region, scene, experiment and learning step on screen.", Empty,
+    Tool("get_workspace_state", "Workspace, panes, region, scene, experiment, learning step and research session on screen. For transport use get_playback_state; for the commented listening, get_listening_session_state.", Empty,
          get_workspace_state, UI),
     Tool("get_playback_state", "Position, source, solo, mute, loop and whether mentor playback is allowed.", Empty,
          get_playback_state, UI),

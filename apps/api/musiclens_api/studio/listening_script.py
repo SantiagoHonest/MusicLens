@@ -229,7 +229,25 @@ def fingerprint(song: Song) -> str:
     return f"{song.project.active_run_id}:{len(song.corrections)}"
 
 
-def generate(song: Song, focus: str, style: str, density: str) -> dict:
+EMPHASIS_BOOST = 0.25
+
+
+def apply_emphasis(candidates: list[dict], emphasis: dict) -> list[dict]:
+    """Personalise the pool before selection: drop techniques already studied, favour what a study is looking at.
+
+    Only the order of preference changes. A cue still needs its evidence, so nothing is added that the data lacks.
+    """
+    skip = set(emphasis.get("skipTechniques", []))
+    regions = emphasis.get("regions", [])
+    kept = [c for c in candidates if c.get("techniqueId") not in skip]
+    for cue in kept:
+        window = cue["perceive"]
+        if any(window["start"] < end and window["end"] > start for start, end in regions):
+            cue["priority"] = min(1.0, cue["priority"] + EMPHASIS_BOOST)
+    return kept
+
+
+def generate(song: Song, focus: str, style: str, density: str, emphasis: dict | None = None) -> dict:
     """Cues and limitations for a song. Nothing is invented: with no reliable example the script says so."""
     analyzers.require_analysis(song)
     duration = song.project.duration or 0
@@ -242,6 +260,8 @@ def generate(song: Song, focus: str, style: str, density: str) -> dict:
         if cue:
             candidates.append(cue)
     candidates = [Cue(**c).model_dump() for c in candidates if _matches_focus(c, focus)]
+    if emphasis:
+        candidates = apply_emphasis(candidates, emphasis)
     cues = select_cues(candidates, density)
     limitations = [
         "Los comentarios salen de descubrimientos con evidencia; no todas las piezas tienen de todo.",
@@ -249,6 +269,9 @@ def generate(song: Song, focus: str, style: str, density: str) -> dict:
     ]
     if not cues:
         limitations.insert(0, "No hay ejemplos fiables para este enfoque: prueba otro enfoque o la exploración libre.")
+    if emphasis:
+        limitations.append("Guion personalizado: da prioridad a los fragmentos que se investigan y omite técnicas ya "
+                           "estudiadas; no añade comentarios sin evidencia.")
     if style == "entrenamiento":
         limitations.append("En entrenamiento las explicaciones se revelan solo cuando las pides, tras escuchar.")
     return {"cues": cues, "limitations": limitations}

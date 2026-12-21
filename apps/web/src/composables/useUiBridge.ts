@@ -11,6 +11,7 @@ import { useCompanionStore } from '@/stores/companion'
 import { useExperimentsStore } from '@/stores/experiments'
 import { useLearningStore } from '@/stores/learning'
 import { useListeningStore } from '@/stores/listening'
+import { useResearchStore } from '@/stores/research'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
@@ -33,6 +34,7 @@ export function useUiBridge(): void {
   const learning = useLearningStore()
   const listening = useListeningStore()
   const companion = useCompanionStore()
+  const research = useResearchStore()
   const { t } = useI18n()
   let source: EventSource | null = null
   let heartbeat: ReturnType<typeof setInterval> | undefined
@@ -58,6 +60,10 @@ export function useUiBridge(): void {
       experiment: experiments.current ? { id: experiments.current.id, type: experiments.current.type, side: experiments.side } : null,
       learning: learning.session ? { sessionId: learning.session.id, pathId: learning.session.pathId, current: learning.session.current } : null,
       listeningSession: listeningState(),
+      research: research.current
+        ? { sessionId: research.current.id, title: research.current.title, status: research.current.status,
+            openHypotheses: research.hypotheses.filter((h) => !['supported', 'contradicted', 'user-reviewed'].includes(h.status)).length }
+        : null,
     }
   }
 
@@ -115,7 +121,8 @@ export function useUiBridge(): void {
   watch(
     () => [song.id, workspace.selection, workspace.selectedTrackKeys, player.soloed, player.playing, studio.workspaceId,
       studio.panes, studio.focus, studio.currentScene, experiments.side, learning.session?.current, listening.running,
-      companion.script?.id, companion.mode, companion.direction.cue?.id, companion.browsing],
+      companion.script?.id, companion.mode, companion.direction.cue?.id, companion.browsing, research.currentId,
+      research.hypotheses.length],
     publish,
   )
 }

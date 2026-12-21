@@ -11,8 +11,8 @@ from musiclens_engine.types import Beat
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import AnalysisRun, Artifact, Job, NativeProject, Note, Project, Track
-from . import overlay, storage
+from ..models import AnalysisRun, Artifact, Job, NativeProject, Note, Project, ProjectIdentity, Track
+from . import identity, overlay, storage
 
 ROLE_LABELS = {
     "base": "Base",
@@ -226,10 +226,14 @@ def project_view(session: Session, project: Project) -> dict:
     sections = (
         overlay.apply_to_sections(stored.payload, overlay.active_corrections(session, project.id)) if stored else []
     )
+    work = session.get(ProjectIdentity, project.id)
     return {
         "form": [{"label": s["label"], "start": s["start"], "end": s["end"]} for s in sections],
         "id": project.id,
         "title": project.title,
+        "displayTitle": identity.display_title(project, work),
+        "workTitle": work.work_title if work else None,
+        "pendingProposals": len(work.proposals) if work else 0,
         "artist": project.artist,
         "tags": project.tags,
         "sourceType": project.source_type,
@@ -268,8 +272,13 @@ def list_projects(
     statement = select(Project)
     if query:
         pattern = f"%{query.lower()}%"
+        by_work_title = select(ProjectIdentity.project_id).where(
+            func.lower(func.coalesce(ProjectIdentity.work_title, "")).like(pattern)
+        )
         statement = statement.where(
-            func.lower(Project.title).like(pattern) | func.lower(func.coalesce(Project.artist, "")).like(pattern)
+            func.lower(Project.title).like(pattern)
+            | func.lower(func.coalesce(Project.artist, "")).like(pattern)
+            | Project.id.in_(by_work_title)
         )
     if artist:
         statement = statement.where(Project.artist == artist)

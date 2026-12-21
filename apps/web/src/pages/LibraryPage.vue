@@ -5,16 +5,20 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Project } from '@/api/types'
 import ImportDialog from '@/components/library/ImportDialog.vue'
-import ProjectEditDialog from '@/components/library/ProjectEditDialog.vue'
+import IdentityDialog from '@/components/identity/IdentityDialog.vue'
+import WaitingSessions from '@/components/research/WaitingSessions.vue'
 import ProjectRow from '@/components/library/ProjectRow.vue'
 import RecordDialog from '@/components/library/RecordDialog.vue'
 import { confirmAction } from '@/composables/useConfirm'
 import { useLibraryStore } from '@/stores/library'
+import { useResearchStore } from '@/stores/research'
 
 const library = useLibraryStore()
+const research = useResearchStore()
 const { t } = useI18n()
 const importing = ref(false)
 const recording = ref(false)
+const waitingSessionId = ref('')
 const editing = ref<Project | null>(null)
 const droppedFile = ref<File | null>(null)
 const dragging = ref(false)
@@ -27,7 +31,16 @@ watch(() => ({ ...library.filters }), () => {
   searchTimer = setTimeout(() => void library.loadProjects(), 180)
 })
 
-onMounted(() => void library.loadProjects())
+onMounted(() => {
+  void library.loadProjects()
+  void research.loadWaiting()
+})
+
+function startWaiting(sessionId: string, mode: 'import' | 'record'): void {
+  waitingSessionId.value = sessionId
+  if (mode === 'import') importing.value = true
+  else recording.value = true
+}
 
 function clearFilters(): void {
   library.filters = { query: '', artist: '', status: '', tag: '', order: library.filters.order }
@@ -74,6 +87,8 @@ async function reanalyse(project: Project): Promise<void> {
         <button class="btn primary large" @click="importing = true"><Upload :size="16" />{{ t('library.import') }}</button>
       </div>
     </header>
+
+    <WaitingSessions @import="startWaiting($event, 'import')" @record="startWaiting($event, 'record')" />
 
     <div v-if="library.projects.length || filtered" class="filters" role="search">
       <label class="search">
@@ -143,9 +158,9 @@ async function reanalyse(project: Project): Promise<void> {
       </div>
     </div>
 
-    <ImportDialog v-model="importing" :initial-file="droppedFile" @closed="droppedFile = null" />
-    <RecordDialog v-model="recording" />
-    <ProjectEditDialog :project="editing" @close="editing = null" />
+    <ImportDialog v-model="importing" :initial-file="droppedFile" :initial-session-id="waitingSessionId" @closed="droppedFile = null; waitingSessionId = ''" />
+    <RecordDialog v-model="recording" :initial-session-id="waitingSessionId" />
+    <IdentityDialog :project="editing" @close="editing = null" />
   </div>
 </template>
 

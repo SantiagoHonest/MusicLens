@@ -21,7 +21,29 @@ Ollama (opcional) ◄── mentor (API) ── mismas herramientas     runners 
 | Worker | Cola persistente en SQLite, un proceso por trabajo, medición de RSS, cancelación real, recuperación tras caída. | Si el worker muere, al arrancar marca el trabajo como `interrupted` y conserva el último análisis bueno. |
 | Web | Biblioteca, workspace, motor de audio y paneles de detalle. | Canvas para lo denso; DOM accesible para lo navegable. |
 | Connect | Gateway `musiclens-connect` 1.0 para SynthMate (`/api/connect/v1`, REST + WebSocket): pairing, sesiones, snapshots, eventos, assets y comandos confirmados. | Contrato validado con los JSON Schema de SynthMate; los datos nativos son hechos con procedencia, no estimaciones. |
-| MCP | Las 19 herramientas, más recursos y prompts. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
+| MCP | Las 170 herramientas (lista real en `tools.py`), más recursos y prompts. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
+
+## Laboratorio de investigación
+
+Capa **de coordinación**, no de duplicación. Todo vive en la misma base de datos y se lee por la API y por MCP.
+
+- `ProjectIdentity` (`services/identity.py`): título de la obra, compositor, álbum, año, versión, autoría y referencias.
+  Aparte de los datos técnicos observados y del nombre interno del proyecto. Cada campo guarda su procedencia
+  (`confirmed`, aceptado de una propuesta…). El mentor solo **propone**; el usuario acepta. Editarla no invalida ningún
+  análisis: la identidad no entra en ninguna clave de caché.
+- `ResearchSession` (`studio/research.py`): objetivo, contexto externo (nunca evidencia), preguntas, plan, observaciones
+  del usuario, puntos de control y `links` por id a guiones, presentaciones, experimentos, hallazgos y sesiones de
+  aprendizaje. `project_id` es opcional: «esperando grabación» permite preparar antes de importar o grabar.
+- `Investigation` (`studio/investigations.py`): registro de cada ejecución de un analizador. El origen
+  (`independent`, `specific`, `context-assisted`) lo decide el servidor, y una lectura asistida conserva la independiente.
+  El reanálisis selectivo reutiliza el job de la cola y compara pasadas (`studio/run_compare.py`).
+- `Hypothesis` (`studio/hypotheses.py`): siete estados con reglas de evidencia en el servidor.
+- Analizadores `tempo-check` y `key-check` (`studio/candidate_checks.py`): contrastan un candidato sin sustituir la
+  lectura independiente.
+- Estado compartido: la ventana publica `research` en `UiState`; el mentor lo lee en `get_workspace_state`. El panel
+  «Investigar» consulta cada 5 s porque el bus lleva órdenes de interfaz, no cambios de datos.
+- Honestidad sobre el oído del mentor: `declare_audio_access` (por defecto `unknown`) y `heard: false` en toda
+  preparación de escucha.
 
 ## Flujo de un análisis
 

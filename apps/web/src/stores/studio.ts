@@ -10,7 +10,7 @@ import type {
 } from '@/studio/types'
 
 export type InspectorTab =
-  | 'element' | 'relationships' | 'evidence' | 'explanations' | 'learning' | 'experiment' | 'notebook' | 'mentor'
+  | 'element' | 'relationships' | 'evidence' | 'explanations' | 'learning' | 'experiment' | 'notebook' | 'research' | 'mentor'
 export type MentorPlayback = 'ask' | 'allow'
 
 /** Everything a scene may change, so it can be put back exactly. */

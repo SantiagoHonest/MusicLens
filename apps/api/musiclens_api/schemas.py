@@ -86,6 +86,9 @@ class ProjectOut(Out):
     latestJob: JobOut | None
     form: list[FormPartOut]
     native: NativeProjectOut | None = None
+    displayTitle: str
+    workTitle: str | None = None
+    pendingProposals: int = 0
 
 
 class RoleOut(Out):
@@ -416,6 +419,70 @@ class ProjectPatch(In):
     tags: list[Annotated[str, Field(min_length=1, max_length=40)]] | None = Field(None, max_length=20)
 
 
+Authorship = Literal["own", "external", "unknown"]
+
+
+class ReferenceIn(In):
+    label: str = Field("", max_length=100)
+    url: str = Field(max_length=500)
+
+
+class IdentityPatch(In):
+    """Descriptive data of the work, all optional. Only the fields sent change; null or empty clears one."""
+
+    workTitle: str | None = Field(None, max_length=300)
+    artist: str | None = Field(None, max_length=300)
+    composer: str | None = Field(None, max_length=300)
+    album: str | None = Field(None, max_length=300)
+    year: int | None = Field(None, ge=1000, le=2100)
+    version: str | None = Field(None, max_length=300)
+    authorship: Authorship | None = None
+    references: list[ReferenceIn] | None = Field(None, max_length=10)
+    notes: str | None = Field(None, max_length=4000)
+
+
+class IdentityProposalOut(Out):
+    id: str
+    field: str
+    value: Any
+    source: str
+    reason: str
+    createdAt: str
+
+
+class IdentityProvenanceOut(Out):
+    status: Literal["confirmed"]
+    source: str
+    updatedAt: str
+
+
+class ObservedOut(Out):
+    durationSeconds: float | None
+    sourceType: Literal["audio", "recording", "midi", "synthmate"]
+    importSource: str
+    captureIntegrity: dict[str, Any]
+    originalName: str
+    audioSha256: str
+
+
+class IdentityOut(Out):
+    projectName: str
+    displayTitle: str
+    workTitle: str | None
+    artist: str | None
+    composer: str | None
+    album: str | None
+    year: int | None
+    version: str | None
+    authorship: Authorship
+    references: list[dict[str, str]]
+    notes: str | None
+    tags: list[str]
+    provenance: dict[str, IdentityProvenanceOut]
+    proposals: list[IdentityProposalOut]
+    observed: ObservedOut
+
+
 class AnalysisRequest(In):
     profile: Profile = "standard"
     stages: list[Stage] = Field(default=[], description="Stages to recompute even if their result is cached")
@@ -607,6 +674,8 @@ class UiState(In):
     audio: dict[str, Any] | None = None
     # Listening Companion: script, mode (flow/focus), active cue and phase.
     listeningSession: dict[str, Any] | None = None
+    # Research laboratory: the session the user has open in the research tab.
+    research: dict[str, Any] | None = None
 
 
 class UiAck(In):

@@ -614,6 +614,17 @@ def _register_pedagogy() -> None:
 
 _register_pedagogy()
 
+
+def _register_candidate_checks() -> None:
+    """Checks that put a candidate to the audio import this module for `region`, hence the late import."""
+    from .candidate_checks import CANDIDATE_ANALYZERS
+
+    for analyzer in CANDIDATE_ANALYZERS:
+        ANALYZERS[analyzer.id] = analyzer
+
+
+_register_candidate_checks()
+
 # Dimensions named in the specification that are served by an analyzer with another id.
 DIMENSION_ALIASES = {"tension": "energy", "density": "layers", "sound": "sonority", "anatomy": "anatomy"}
 

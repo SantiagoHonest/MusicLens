@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from .config import get_settings
 from .models import Annotation, Exercise
-from .services import analysis, exercises, library
+from .services import analysis, exercises, identity, library
 from .services.library import NotFound, Song
 
 MAX_RANGE_SECONDS = 120
@@ -164,7 +164,7 @@ def paginate(items: list, offset: int, limit: int) -> dict:
 
 def list_projects(ctx: ToolContext, args: ListProjectsInput) -> dict:
     projects = [
-        {k: p[k] for k in ("id", "title", "artist", "duration", "analysisStatus", "sourceType")}
+        {k: p[k] for k in ("id", "title", "displayTitle", "artist", "duration", "analysisStatus", "sourceType")}
         for p in library.list_projects(ctx.session, args.query)
     ]
     return {"warnings": [UNTRUSTED], "units": {"duration": "s"}, **paginate(projects, args.offset, args.limit)}
@@ -179,6 +179,7 @@ def get_song_overview(ctx: ToolContext, args: ProjectInput) -> dict:
         song,
         {
             "title": song.project.title,
+            "identity": identity.compact(ctx.session, song.project),
             "artist": song.project.artist,
             "duration": song.project.duration,
             "tempo": {k: v for k, v in tempo.items() if k != "curve"} if tempo else None,
@@ -528,10 +529,13 @@ def _register_studio_tools() -> None:
     """Studio tools live in their own modules; they import helpers from this one, hence the late import."""
     from .connect.tools import CONNECT_TOOLS
     from .studio.tools_direction import DIRECTION_TOOLS
+    from .studio.tools_identity import IDENTITY_TOOLS
     from .studio.tools_pedagogy import PEDAGOGY_TOOLS
     from .studio.tools_query import QUERY_TOOLS
+    from .studio.tools_research import RESEARCH_TOOLS
 
-    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *PEDAGOGY_TOOLS, *CONNECT_TOOLS):
+    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *PEDAGOGY_TOOLS, *CONNECT_TOOLS, *IDENTITY_TOOLS,
+                 *RESEARCH_TOOLS):
         if tool.name in TOOLS:
             raise RuntimeError(f"Duplicated tool {tool.name}")
         TOOLS[tool.name] = tool

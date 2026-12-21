@@ -460,3 +460,115 @@ class ListeningScript(Base):
     state: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[str] = mapped_column(String(40), default=now)
     updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class ProjectIdentity(Base):
+    """What the user (or the mentor, as a proposal) says about the work. Never an input of any analyzer.
+
+    The observed technical facts (duration, hash, format) stay in `Project`. `provenance` records, per descriptive
+    field, whether it was confirmed by the user, and `proposals` holds suggestions that are not applied yet.
+    """
+
+    __tablename__ = "project_identity"
+
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    work_title: Mapped[str | None] = mapped_column(String(300))
+    composer: Mapped[str | None] = mapped_column(String(300))
+    album: Mapped[str | None] = mapped_column(String(300))
+    year: Mapped[int | None] = mapped_column(Integer)
+    version: Mapped[str | None] = mapped_column(String(300))
+    authorship: Mapped[str] = mapped_column(String(10), default="unknown")  # own | external | unknown
+    external_refs: Mapped[list] = mapped_column(JSON, default=list)  # [{label, url}]
+    notes: Mapped[str | None] = mapped_column(Text)
+    import_source: Mapped[str] = mapped_column(String(20), default="file")  # file | microphone | tab-capture | midi | synthmate
+    capture_integrity: Mapped[dict] = mapped_column(JSON, default=dict)  # {status: unknown|complete|gaps, note}
+    provenance: Mapped[dict] = mapped_column(JSON, default=dict)  # field -> {status, source, updatedAt}
+    proposals: Mapped[list] = mapped_column(JSON, default=list)  # pending suggestions
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+# --- Research laboratory: a coordination layer over existing entities ------------------------------------------------
+
+
+class ResearchSession(Base):
+    """A line of inquiry about a work. It may exist before any audio does (`awaiting-recording`).
+
+    It only coordinates: scripts, presentations, experiments and learning sessions are referenced by id in `links`.
+    `context` holds external information (never evidence about the audio) with its provenance and limits.
+    """
+
+    __tablename__ = "research_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str | None] = mapped_column(ForeignKey("projects.id", ondelete="SET NULL"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(20), default="active")  # awaiting-recording | active | finished
+    learning_goal: Mapped[str] = mapped_column(Text, default="")
+    expected: Mapped[dict] = mapped_column(JSON, default=dict)  # identity the mentor expects, applied as proposals
+    context: Mapped[list] = mapped_column(JSON, default=list)
+    questions: Mapped[list] = mapped_column(JSON, default=list)
+    perspectives: Mapped[list] = mapped_column(JSON, default=list)
+    plan: Mapped[list] = mapped_column(JSON, default=list)
+    conclusions: Mapped[list] = mapped_column(JSON, default=list)
+    observations: Mapped[list] = mapped_column(JSON, default=list)  # what the user said while listening
+    checkpoints: Mapped[list] = mapped_column(JSON, default=list)  # what was learned so far, to resume later
+    links: Mapped[dict] = mapped_column(JSON, default=dict)  # kind -> [ids]
+    author: Mapped[str] = mapped_column(String(20), default="mentor")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Investigation(Base):
+    """One question put to the recording: which analyzer, which parameters, why, and where the result is cached.
+
+    `origin` keeps apart what was asked without expectations (independent, specific) from what used external
+    context as a prior (context-assisted). The result itself stays in the analyzer cache, not here.
+    """
+
+    __tablename__ = "investigations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    session_id: Mapped[str | None] = mapped_column(ForeignKey("research_sessions.id", ondelete="SET NULL"), index=True)
+    hypothesis_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    analyzer: Mapped[str] = mapped_column(String(40))
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    origin: Mapped[str] = mapped_column(String(20))  # independent | specific | context-assisted | validated-correction
+    purpose: Mapped[str] = mapped_column(Text, default="")
+    context_refs: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default="done")  # queued | running | done | failed | cancelled
+    job_id: Mapped[str | None] = mapped_column(String(36))
+    run_id: Mapped[str | None] = mapped_column(String(36))
+    version: Mapped[str | None] = mapped_column(String(20))
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)
+    supersedes: Mapped[str | None] = mapped_column(String(36))
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Hypothesis(Base):
+    """A provisional musical claim that evolves during a session. Never a numeric confidence."""
+
+    __tablename__ = "hypotheses"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    session_id: Mapped[str | None] = mapped_column(ForeignKey("research_sessions.id", ondelete="SET NULL"), index=True)
+    project_id: Mapped[str | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    question: Mapped[str] = mapped_column(Text)
+    claim: Mapped[str] = mapped_column(Text)
+    start: Mapped[float | None] = mapped_column(Float)
+    end: Mapped[float | None] = mapped_column(Float)
+    entities: Mapped[dict] = mapped_column(JSON, default=dict)  # tracks, motifs, sections involved
+    context_refs: Mapped[list] = mapped_column(JSON, default=list)
+    supporting: Mapped[list] = mapped_column(JSON, default=list)  # [{kind, id, note}]
+    contradicting: Mapped[list] = mapped_column(JSON, default=list)
+    pending: Mapped[list] = mapped_column(JSON, default=list)
+    alternatives: Mapped[list] = mapped_column(JSON, default=list)
+    limitations: Mapped[list] = mapped_column(JSON, default=list)
+    validations: Mapped[list] = mapped_column(JSON, default=list)  # auditory checks prepared for the user
+    observations: Mapped[list] = mapped_column(JSON, default=list)  # what the user said
+    status: Mapped[str] = mapped_column(String(20), default="proposed")
+    history: Mapped[list] = mapped_column(JSON, default=list)  # [{status, reason, by, at}]
+    author: Mapped[str] = mapped_column(String(20), default="mentor")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)

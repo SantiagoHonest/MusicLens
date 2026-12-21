@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..services import analysis
+from ..services import analysis, identity
 from ..services.library import Song
 from ..tools import (
     UNTRUSTED,
@@ -105,7 +105,7 @@ def _analyze(ctx: ToolContext, project_id: str, analyzer: str, params: dict) -> 
         raise ToolError(str(error)) from error
 
 
-def _trim(result: dict, depth: str) -> dict:
+def trim_result(result: dict, depth: str) -> dict:
     """Large readings are summarised unless the client asks for detail: tokens are not free."""
     if depth == "detailed":
         return result
@@ -118,6 +118,9 @@ def _trim(result: dict, depth: str) -> dict:
         data["layers"] = [{k: v for k, v in layer.items() if k not in ("activity", "onsetsPerSecond", "register",
                                                                         "pattern")} for layer in data["layers"]]
     return {**result, "data": data, "trimmed": True}
+
+
+_trim = trim_result
 
 
 def wrap(ctx: ToolContext, project_id: str, result: dict) -> dict:
@@ -134,6 +137,7 @@ def get_project_context(ctx: ToolContext, args: ProjectInput) -> dict:
     return respond(song, {
         "title": song.project.title,
         "artist": song.project.artist,
+        "identity": identity.compact(ctx.session, song.project),
         "duration": song.project.duration,
         "sourceType": song.project.source_type,
         "analysis": {name: stage.get("status") for name, stage in stages.items()},
@@ -419,7 +423,7 @@ def list_learning_paths(_ctx: ToolContext, _args: Empty) -> dict:
 
 
 QUERY_TOOLS = [
-    Tool("get_project_context", "Song, analysis status, findings, learning sessions and saved scenes. Start here.",
+    Tool("get_project_context", "Song identity (work title, artist, composer… with what is unconfirmed), analysis status, findings, learning sessions and saved scenes. Start here.",
          ProjectInput, get_project_context),
     Tool("get_available_analyses", "Which analyses exist for this song and their status.", ProjectInput,
          get_available_analyses),

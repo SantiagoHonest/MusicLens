@@ -423,6 +423,159 @@
     }
    }
   },
+  "/api/v1/projects/{project_id}/identity": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Get Identity",
+    "operationId": "get_identity_api_v1_projects__project_id__identity_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentityOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Edit Identity",
+    "description": "Descriptive metadata only. Analyses are untouched: nothing here is part of any cache key.",
+    "operationId": "edit_identity_api_v1_projects__project_id__identity_patch",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IdentityPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentityOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/identity/proposals/{proposal_id}/{decision}": {
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "Resolve Identity Proposal",
+    "operationId": "resolve_identity_proposal_api_v1_projects__project_id__identity_proposals__proposal_id___decision__post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Proposal Id"
+      }
+     },
+     {
+      "name": "decision",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Decision"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentityOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/projects/{project_id}/analysis": {
    "post": {
     "tags": [
@@ -4528,6 +4681,675 @@
     }
    }
   },
+  "/api/v1/research/sessions": {
+   "get": {
+    "tags": [
+     "research"
+    ],
+    "summary": "List Sessions",
+    "operationId": "list_sessions_api_v1_research_sessions_get",
+    "parameters": [
+     {
+      "name": "projectId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Projectid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Sessions Api V1 Research Sessions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Create Session",
+    "operationId": "create_session_api_v1_research_sessions_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/sessions/{session_id}": {
+   "get": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Get Session Detail",
+    "operationId": "get_session_detail_api_v1_research_sessions__session_id__get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Edit Session",
+    "operationId": "edit_session_api_v1_research_sessions__session_id__patch",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Delete Session",
+    "operationId": "delete_session_api_v1_research_sessions__session_id__delete",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/sessions/{session_id}/attach": {
+   "post": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Attach Session",
+    "operationId": "attach_session_api_v1_research_sessions__session_id__attach_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttachRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/sessions/{session_id}/observations": {
+   "post": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Observe Session",
+    "operationId": "observe_session_api_v1_research_sessions__session_id__observations_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/sessions/{session_id}/checkpoints/{checkpoint_id}": {
+   "delete": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Delete Checkpoint",
+    "operationId": "delete_checkpoint_api_v1_research_sessions__session_id__checkpoints__checkpoint_id__delete",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "checkpoint_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Checkpoint Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/hypotheses": {
+   "get": {
+    "tags": [
+     "research"
+    ],
+    "summary": "List Hypotheses",
+    "operationId": "list_hypotheses_api_v1_research_hypotheses_get",
+    "parameters": [
+     {
+      "name": "projectId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Projectid"
+      }
+     },
+     {
+      "name": "sessionId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sessionid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/HypothesisOut"
+         },
+         "title": "Response List Hypotheses Api V1 Research Hypotheses Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/hypotheses/{hypothesis_id}/observations": {
+   "post": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Observe Hypothesis",
+    "operationId": "observe_hypothesis_api_v1_research_hypotheses__hypothesis_id__observations_post",
+    "parameters": [
+     {
+      "name": "hypothesis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Hypothesis Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HypothesisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/hypotheses/{hypothesis_id}/review": {
+   "post": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Review Hypothesis",
+    "description": "The user closes the loop: it needs at least one observation of theirs.",
+    "operationId": "review_hypothesis_api_v1_research_hypotheses__hypothesis_id__review_post",
+    "parameters": [
+     {
+      "name": "hypothesis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Hypothesis Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HypothesisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/hypotheses/{hypothesis_id}": {
+   "delete": {
+    "tags": [
+     "research"
+    ],
+    "summary": "Delete Hypothesis",
+    "operationId": "delete_hypothesis_api_v1_research_hypotheses__hypothesis_id__delete",
+    "parameters": [
+     {
+      "name": "hypothesis_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Hypothesis Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/research/investigations": {
+   "get": {
+    "tags": [
+     "research"
+    ],
+    "summary": "List Investigations",
+    "operationId": "list_investigations_api_v1_research_investigations_get",
+    "parameters": [
+     {
+      "name": "projectId",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Projectid"
+      }
+     },
+     {
+      "name": "sessionId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sessionid"
+      }
+     },
+     {
+      "name": "hypothesisId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Hypothesisid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/InvestigationOut"
+         },
+         "title": "Response List Investigations Api V1 Research Investigations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/app": {
    "get": {
     "tags": [
@@ -5770,6 +6592,21 @@
     ],
     "title": "AppStateOut"
    },
+   "AttachRequest": {
+    "properties": {
+     "projectId": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$",
+      "title": "Projectid"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "projectId"
+    ],
+    "title": "AttachRequest"
+   },
    "BeatMapOut": {
     "properties": {
      "beats": {
@@ -5909,6 +6746,24 @@
       "type": "boolean",
       "title": "Analyse",
       "default": true
+     },
+     "import_source": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Import Source",
+      "default": ""
+     },
+     "capture_integrity": {
+      "type": "string",
+      "maxLength": 20,
+      "title": "Capture Integrity",
+      "default": ""
+     },
+     "research_session_id": {
+      "type": "string",
+      "maxLength": 36,
+      "title": "Research Session Id",
+      "default": ""
      }
     },
     "type": "object",
@@ -7166,6 +8021,567 @@
     ],
     "title": "HarmonyOut"
    },
+   "HypothesisOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "sessionId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessionid"
+     },
+     "projectId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Projectid"
+     },
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "claim": {
+      "type": "string",
+      "title": "Claim"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "supporting": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Supporting"
+     },
+     "contradicting": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Contradicting"
+     },
+     "pending": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Pending"
+     },
+     "alternatives": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Alternatives"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Limitations"
+     },
+     "observations": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Observations"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "statusLabel": {
+      "type": "string",
+      "title": "Statuslabel"
+     },
+     "history": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "id",
+     "sessionId",
+     "projectId",
+     "question",
+     "claim",
+     "start",
+     "end",
+     "supporting",
+     "contradicting",
+     "pending",
+     "alternatives",
+     "limitations",
+     "observations",
+     "status",
+     "statusLabel",
+     "history"
+    ],
+    "title": "HypothesisOut"
+   },
+   "IdentityOut": {
+    "properties": {
+     "projectName": {
+      "type": "string",
+      "title": "Projectname"
+     },
+     "displayTitle": {
+      "type": "string",
+      "title": "Displaytitle"
+     },
+     "workTitle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Worktitle"
+     },
+     "artist": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Artist"
+     },
+     "composer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Composer"
+     },
+     "album": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Album"
+     },
+     "year": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Year"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     },
+     "authorship": {
+      "type": "string",
+      "enum": [
+       "own",
+       "external",
+       "unknown"
+      ],
+      "title": "Authorship"
+     },
+     "references": {
+      "items": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      "type": "array",
+      "title": "References"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tags"
+     },
+     "provenance": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/IdentityProvenanceOut"
+      },
+      "type": "object",
+      "title": "Provenance"
+     },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/IdentityProposalOut"
+      },
+      "type": "array",
+      "title": "Proposals"
+     },
+     "observed": {
+      "$ref": "#/components/schemas/ObservedOut"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "projectName",
+     "displayTitle",
+     "workTitle",
+     "artist",
+     "composer",
+     "album",
+     "year",
+     "version",
+     "authorship",
+     "references",
+     "notes",
+     "tags",
+     "provenance",
+     "proposals",
+     "observed"
+    ],
+    "title": "IdentityOut"
+   },
+   "IdentityPatch": {
+    "properties": {
+     "workTitle": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Worktitle"
+     },
+     "artist": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Artist"
+     },
+     "composer": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Composer"
+     },
+     "album": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Album"
+     },
+     "year": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 2100.0,
+        "minimum": 1000.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Year"
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     },
+     "authorship": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "own",
+         "external",
+         "unknown"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Authorship"
+     },
+     "references": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ReferenceIn"
+        },
+        "type": "array",
+        "maxItems": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "References"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "IdentityPatch",
+    "description": "Descriptive data of the work, all optional. Only the fields sent change; null or empty clears one."
+   },
+   "IdentityProposalOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "value": {
+      "title": "Value"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "id",
+     "field",
+     "value",
+     "source",
+     "reason",
+     "createdAt"
+    ],
+    "title": "IdentityProposalOut"
+   },
+   "IdentityProvenanceOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "confirmed",
+      "title": "Status"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "updatedAt": {
+      "type": "string",
+      "title": "Updatedat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "status",
+     "source",
+     "updatedAt"
+    ],
+    "title": "IdentityProvenanceOut"
+   },
+   "InvestigationOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "projectId": {
+      "type": "string",
+      "title": "Projectid"
+     },
+     "sessionId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessionid"
+     },
+     "hypothesisId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hypothesisid"
+     },
+     "analyzer": {
+      "type": "string",
+      "title": "Analyzer"
+     },
+     "origin": {
+      "type": "string",
+      "title": "Origin"
+     },
+     "originLabel": {
+      "type": "string",
+      "title": "Originlabel"
+     },
+     "purpose": {
+      "type": "string",
+      "title": "Purpose"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "summary": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Summary"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "id",
+     "projectId",
+     "sessionId",
+     "hypothesisId",
+     "analyzer",
+     "origin",
+     "originLabel",
+     "purpose",
+     "status",
+     "summary",
+     "createdAt"
+    ],
+    "title": "InvestigationOut"
+   },
    "JobOut": {
     "properties": {
      "id": {
@@ -7899,6 +9315,75 @@
     ],
     "title": "NoteOut"
    },
+   "ObservationRequest": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "ObservationRequest"
+   },
+   "ObservedOut": {
+    "properties": {
+     "durationSeconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Durationseconds"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "audio",
+       "recording",
+       "midi",
+       "synthmate"
+      ],
+      "title": "Sourcetype"
+     },
+     "importSource": {
+      "type": "string",
+      "title": "Importsource"
+     },
+     "captureIntegrity": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Captureintegrity"
+     },
+     "originalName": {
+      "type": "string",
+      "title": "Originalname"
+     },
+     "audioSha256": {
+      "type": "string",
+      "title": "Audiosha256"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "durationSeconds",
+     "sourceType",
+     "importSource",
+     "captureIntegrity",
+     "originalName",
+     "audioSha256"
+    ],
+    "title": "ObservedOut"
+   },
    "OccurrenceOut": {
     "properties": {
      "start": {
@@ -8177,6 +9662,26 @@
         "type": "null"
        }
       ]
+     },
+     "displayTitle": {
+      "type": "string",
+      "title": "Displaytitle"
+     },
+     "workTitle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Worktitle"
+     },
+     "pendingProposals": {
+      "type": "integer",
+      "title": "Pendingproposals",
+      "default": 0
      }
     },
     "additionalProperties": true,
@@ -8196,7 +9701,8 @@
      "profile",
      "stages",
      "latestJob",
-     "form"
+     "form",
+     "displayTitle"
     ],
     "title": "ProjectOut"
    },
@@ -8274,6 +9780,27 @@
      "reason"
     ],
     "title": "PulseOut"
+   },
+   "ReferenceIn": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Label",
+      "default": ""
+     },
+     "url": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Url"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "ReferenceIn"
    },
    "RegionFactsOut": {
     "properties": {
@@ -8367,6 +9894,19 @@
      "end"
     ],
     "title": "RegionOut"
+   },
+   "ReviewRequest": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ReviewRequest"
    },
    "RhythmLayerOut": {
     "properties": {
@@ -8814,6 +10354,271 @@
      "values"
     ],
     "title": "SeriesOut"
+   },
+   "SessionCreate": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "learningGoal": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Learninggoal",
+      "default": ""
+     },
+     "projectId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[0-9a-f-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Projectid"
+     },
+     "expected": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expected"
+     },
+     "questions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Questions",
+      "default": []
+     },
+     "perspectives": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Perspectives",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "SessionCreate"
+   },
+   "SessionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "projectId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Projectid"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "awaiting-recording",
+       "active",
+       "finished"
+      ],
+      "title": "Status"
+     },
+     "learningGoal": {
+      "type": "string",
+      "title": "Learninggoal"
+     },
+     "expected": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Expected"
+     },
+     "context": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Context"
+     },
+     "questions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Questions"
+     },
+     "perspectives": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Perspectives"
+     },
+     "plan": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Plan"
+     },
+     "conclusions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Conclusions"
+     },
+     "observations": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Observations"
+     },
+     "checkpoints": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Checkpoints",
+      "default": []
+     },
+     "hypotheses": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Hypotheses",
+      "default": []
+     },
+     "investigations": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Investigations",
+      "default": []
+     },
+     "updatedAt": {
+      "type": "string",
+      "title": "Updatedat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "id",
+     "projectId",
+     "title",
+     "status",
+     "learningGoal",
+     "expected",
+     "context",
+     "questions",
+     "perspectives",
+     "plan",
+     "conclusions",
+     "observations",
+     "updatedAt"
+    ],
+    "title": "SessionOut"
+   },
+   "SessionPatch": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "learningGoal": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learninggoal"
+     },
+     "addQuestions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Addquestions",
+      "default": []
+     },
+     "addConclusions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "title": "Addconclusions",
+      "default": []
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "active",
+         "finished"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SessionPatch"
    },
    "SessionRequest": {
     "properties": {
@@ -9287,6 +11092,18 @@
        }
       ],
       "title": "Listeningsession"
+     },
+     "research": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Research"
      }
     },
     "additionalProperties": false,
