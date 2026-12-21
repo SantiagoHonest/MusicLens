@@ -143,9 +143,9 @@ onMounted(async () => {
     <section v-if="capabilities">
       <h2>{{ t('settings.environment') }}</h2>
       <dl class="env">
-        <div><dt>Mac</dt><dd>{{ capabilities.platform }}</dd></div>
-        <div><dt>{{ t('settings.memory', { gb: '' }).trim() }}</dt><dd class="num">{{ t('settings.memory', { gb: capabilities.memoryGb.toFixed(0) }) }}</dd></div>
-        <div><dt>Disco</dt><dd class="num">{{ t('settings.disk', { gb: (capabilities.freeDiskMb / 1024).toFixed(0) }) }}</dd></div>
+        <div><dt>{{ t('settings.platform') }}</dt><dd>{{ capabilities.platform }}</dd></div>
+        <div><dt>{{ t('settings.memory') }}</dt><dd class="num">{{ t('settings.memoryValue', { gb: capabilities.memoryGb.toFixed(0) }) }}</dd></div>
+        <div><dt>{{ t('settings.disk') }}</dt><dd class="num">{{ t('settings.diskValue', { gb: (capabilities.freeDiskMb / 1024).toFixed(0) }) }}</dd></div>
         <div><dt>FFmpeg</dt><dd>{{ capabilities.ffmpeg ? t('common.yes') : t('common.no') }}</dd></div>
         <div><dt>{{ t('settings.worker') }}</dt><dd>{{ capabilities.workerRunning ? t('settings.workerOn') : t('settings.workerOff') }}</dd></div>
         <div class="wide"><dt>{{ t('settings.dataDir') }}</dt><dd><code>{{ capabilities.dataDir }}</code></dd></div>

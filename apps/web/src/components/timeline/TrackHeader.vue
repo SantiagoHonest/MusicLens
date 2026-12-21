@@ -98,6 +98,12 @@ function chooseSource(event: Event): void {
   }
 }
 
+.top,
+.roles,
+.controls {
+  flex: none;
+}
+
 .top {
   display: flex;
   align-items: center;

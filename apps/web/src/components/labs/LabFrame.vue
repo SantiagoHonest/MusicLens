@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Finding, PaneState } from '@/studio/types'
+import { isUnmetRequirement } from '@/studio/useAnalysis'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { formatRange } from '@/utils/time'
@@ -49,7 +50,7 @@ function findingRange(finding: Finding): string {
     <header class="head">
       <div class="titles">
         <h2 class="panel-title">{{ spec?.label ?? pane.visualization }}</h2>
-        <p class="meta question">{{ spec?.description }}</p>
+        <p class="meta question" :title="spec?.description">{{ spec?.description }}</p>
       </div>
       <div class="tools">
         <slot name="tools" />
@@ -63,7 +64,10 @@ function findingRange(finding: Finding): string {
     </header>
 
     <div class="body scroll">
-      <div v-if="error" class="empty-state">
+      <div v-if="error && isUnmetRequirement(error)" class="empty-state">
+        <p class="meta" role="status">{{ error }}</p>
+      </div>
+      <div v-else-if="error" class="empty-state">
         <p class="notice error" role="alert">{{ error }}</p>
         <button class="btn small" @click="emit('retry')">{{ t('common.retry') }}</button>
       </div>
@@ -124,13 +128,21 @@ function findingRange(finding: Finding): string {
 }
 
 .question {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tools .segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .tools {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;

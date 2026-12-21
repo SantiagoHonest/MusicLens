@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import HelpLayer from '@/components/help/HelpLayer.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
+import MobileNav from '@/components/layout/MobileNav.vue'
 import { useLibraryStore } from '@/stores/library'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -34,11 +35,12 @@ function useWindowWidth() {
 </script>
 
 <template>
-  <div class="shell">
+  <div class="shell" :class="{ stacked: hideSidebar }">
     <AppSidebar v-if="!hideSidebar" :collapsed="collapsed" />
     <main class="main">
       <RouterView />
     </main>
+    <MobileNav v-if="hideSidebar" />
     <HelpLayer />
   </div>
 </template>
@@ -47,6 +49,15 @@ function useWindowWidth() {
 .shell {
   display: flex;
   height: 100%;
+}
+
+.shell.stacked {
+  flex-direction: column;
+}
+
+.shell.stacked .main {
+  height: auto;
+  min-height: 0;
 }
 
 .main {

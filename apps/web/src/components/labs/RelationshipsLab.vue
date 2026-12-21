@@ -104,7 +104,7 @@ function listenExample(pair: RelationshipPair, example: RelationshipPair['exampl
 </template>
 
 <style scoped lang="scss">
-.relationships { display: grid; gap: var(--space-3); }
+.relationships { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .pick { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; border: 0; }
 .pick legend { width: 100%; margin-bottom: var(--space-1); }
 .option { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }

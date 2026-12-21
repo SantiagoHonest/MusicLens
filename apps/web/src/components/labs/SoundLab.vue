@@ -220,7 +220,7 @@ function windowTitle(window: EvolutionWindow): string {
 <style scoped lang="scss">
 .sound { display: grid; gap: var(--space-2); justify-items: start; }
 canvas { display: block; border-radius: var(--radius-s); background: var(--ws); }
-.cols { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: var(--space-4); width: 100%; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-4); width: 100%; }
 .measures { display: grid; grid-template-columns: auto auto; gap: 2px var(--space-3); margin: 0; dd { margin: 0; } }
 .hypotheses { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .evolution { display: grid; gap: 4px; width: 100%; }

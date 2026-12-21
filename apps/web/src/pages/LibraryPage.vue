@@ -178,6 +178,7 @@ async function reanalyse(project: Project): Promise<void> {
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
@@ -234,7 +235,7 @@ header {
 
 .head {
   display: grid;
-  grid-template-columns: minmax(220px, 2.2fr) minmax(120px, 1.6fr) 72px 130px 130px 40px;
+  grid-template-columns: minmax(170px, 2.2fr) minmax(90px, 1.6fr) 64px 120px 120px 40px;
   gap: 16px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border);

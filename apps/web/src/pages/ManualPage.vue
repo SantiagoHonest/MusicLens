@@ -178,6 +178,7 @@ watch(() => route.hash, scrollToHash)
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   max-width: 1040px;
@@ -258,7 +259,7 @@ watch(() => route.hash, scrollToHash)
 
 @media (max-width: 900px) {
   .manual {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .toc {

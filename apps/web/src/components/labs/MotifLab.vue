@@ -7,6 +7,7 @@ import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { timeScale, useLab, useWidth } from '@/studio/useLab'
 import { pitchName } from '@/utils/music'
+import { shorten } from '@/utils/text'
 
 interface Occurrence { index: number; start: number; end: number; transformations: { id: string; label: string }[]; notes: { start: number; end: number; pitch: number }[] }
 interface MotifResult {
@@ -28,7 +29,8 @@ const width = useWidth(host)
 const params = computed(() => ({ motifId: props.pane.params?.motifId }))
 const motifs = useAnalysis<MotifData>('motif-transformations', params)
 const list = computed(() => motifs.data.value?.motifs ?? [])
-const x = computed(() => timeScale({ start: 0, end: Math.max(lab.song.duration, 1) }, Math.max(width.value - 150, 10)))
+const GUTTER = 150
+const x = computed(() => timeScale({ start: 0, end: Math.max(lab.song.duration, 1) }, Math.max(width.value - GUTTER, 10)))
 const ROW = 30
 
 function transformationClass(occurrence: Occurrence): string {
@@ -53,7 +55,8 @@ function listen(occurrence: Occurrence, motif: MotifResult): void {
     <div ref="host" class="dna">
       <svg v-if="width && pane.mode !== 'stack'" :width="width" :height="list.length * ROW + 10" role="img" :aria-label="t('studio.motifs.aria')">
         <g v-for="(motif, row) in list" :key="motif.id" :transform="`translate(0 ${row * ROW})`" :opacity="lab.faded(motif.trackKey) ? 0.25 : 1">
-          <text x="0" y="17" class="name hit" @click="pickMotif(motif)">{{ lab.label(motif.trackKey).slice(0, 14) }} · {{ motif.reference.pitches.map(pitchName).slice(0, 4).join(' ') }}</text>
+          <text x="0" y="12" class="name hit" @click="pickMotif(motif)"><title>{{ lab.label(motif.trackKey) }}</title>{{ shorten(lab.label(motif.trackKey), 22) }}</text>
+          <text x="0" y="25" class="notes mono">{{ motif.reference.pitches.map(pitchName).slice(0, 4).join(' ') }}</text>
           <g transform="translate(150 0)">
             <line x1="0" :x2="x(lab.song.duration)" y1="13" y2="13" class="axis" />
             <g v-for="occurrence in motif.occurrences" :key="occurrence.index" class="hit" @click="listen(occurrence, motif)">
@@ -87,6 +90,7 @@ function listen(occurrence: Occurrence, motif: MotifResult): void {
 
 <style scoped lang="scss">
 .name { fill: var(--text); font-size: 11px; }
+.notes { fill: var(--text-2); font-size: 10px; }
 .axis { stroke: var(--grid-strong); }
 .occ { fill-opacity: 0.9; &:not(.literal) { fill-opacity: 0.35; stroke: currentcolor; stroke-dasharray: 3 2; } }
 .hit { cursor: pointer; }

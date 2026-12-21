@@ -3,9 +3,19 @@
  * project, analyzer, parameters and correction state, so switching panes does not recompute; the server caches too.
  */
 import { computed, ref, watch, type Ref } from 'vue'
-import { api } from '@/api/client'
+import { api, ApiError } from '@/api/client'
 import { useSongStore } from '@/stores/song'
 import type { AnalysisEnvelope } from './types'
+
+/**
+ * Messages of analyses the song cannot support yet (for example "needs two layers"). They are expected states, not
+ * failures, so labs show them as a plain note without a retry button.
+ */
+const unmetRequirements = new Set<string>()
+
+export function isUnmetRequirement(message: string | null | undefined): boolean {
+  return !!message && unmetRequirements.has(message)
+}
 
 const memory = new Map<string, Promise<AnalysisEnvelope>>()
 const MEMORY_LIMIT = 60
@@ -13,7 +23,10 @@ const MEMORY_LIMIT = 60
 function remember(key: string, request: Promise<AnalysisEnvelope>): Promise<AnalysisEnvelope> {
   if (memory.size >= MEMORY_LIMIT) memory.delete(memory.keys().next().value as string)
   memory.set(key, request)
-  request.catch(() => memory.delete(key)) // a failed request must be retried, not served again
+  request.catch((failure) => {
+    memory.delete(key) // a failed request must be retried, not served again
+    if (failure instanceof ApiError && failure.status === 422) unmetRequirements.add(failure.message)
+  })
   return request
 }
 

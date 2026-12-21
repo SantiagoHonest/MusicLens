@@ -180,5 +180,5 @@ function reload(): void {
 canvas { display: block; cursor: crosshair; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--space-2); }
 .legend .chip { background: none; cursor: pointer; &[aria-pressed='true'] { border-color: var(--accent); color: var(--text); } }
-.toggle { display: flex; align-items: center; gap: 4px; }
+.toggle { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 </style>

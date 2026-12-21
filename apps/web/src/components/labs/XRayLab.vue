@@ -7,6 +7,7 @@ import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { timeScale, useLab, useWidth } from '@/studio/useLab'
 import { prettyChord } from '@/utils/music'
+import { shorten } from '@/utils/text'
 
 interface LayersData {
   windows: [number, number][]
@@ -130,7 +131,7 @@ function reload(): void {
           <text v-if="lanes.includes('sections')" x="0" :y="laneTop('sections') + 13">{{ t('studio.xray.sections') }}</text>
           <text v-if="lanes.includes('harmony')" x="0" :y="laneTop('harmony') + 13">{{ t('studio.xray.harmony') }}</text>
           <template v-if="lanes.includes('activity') && layers.data.value">
-            <text v-for="(layer, row) in layers.data.value.layers" :key="layer.key" x="0" :y="laneTop('activity') + row * (LANE - 4) + 10">{{ lab.label(layer.key).slice(0, 16) }}</text>
+            <text v-for="(layer, row) in layers.data.value.layers" :key="layer.key" x="0" :y="laneTop('activity') + row * (LANE - 4) + 10"><title>{{ lab.label(layer.key) }}</title>{{ shorten(lab.label(layer.key), 16) }}</text>
           </template>
           <text v-if="lanes.includes('density')" x="0" :y="laneTop('density') + 13">{{ t('studio.xray.density') }}</text>
           <text v-if="lanes.includes('energy')" x="0" :y="laneTop('energy') + 13">{{ t('studio.xray.energy') }}</text>

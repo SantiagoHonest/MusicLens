@@ -6,6 +6,7 @@ import LabFrame from './LabFrame.vue'
 import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { timeScale, useLab, useWidth } from '@/studio/useLab'
+import { shorten } from '@/utils/text'
 
 interface Span { start: number; end: number }
 interface NegativeData {
@@ -56,14 +57,14 @@ function spanWidth(span: Span): number {
       </svg>
       <svg v-if="width" :width="width" :height="(gapRows.length + restRows.length) * (ROW + 4) + 4" role="img" :aria-label="t('studio.negative.gapsAria')">
         <g v-for="([key, gaps], row) in gapRows" :key="key" :transform="`translate(0 ${row * (ROW + 4)})`" :opacity="lab.faded(key) ? 0.25 : 1">
-          <text x="0" y="12" class="name hit" @click="lab.selectTracks([key])">{{ lab.label(key).slice(0, 18) }}</text>
+          <text x="0" y="12" class="name hit" @click="lab.selectTracks([key])">{{ shorten(lab.label(key), 18) }}</text>
           <g transform="translate(130 0)">
             <rect x="0" y="2" :width="x(lab.region.value.end)" :height="ROW - 4" rx="2" :fill="lab.color(key)" fill-opacity="0.55" />
             <rect v-for="gap in gaps" :key="gap.start" :x="x(gap.start)" y="0" :width="spanWidth(gap)" :height="ROW" class="gap hit" @click="lab.listen(gap)" />
           </g>
         </g>
         <g v-for="([key, rests], row) in restRows" :key="`r${key}`" :transform="`translate(0 ${(gapRows.length + row) * (ROW + 4)})`">
-          <text x="0" y="12" class="name">{{ t('studio.negative.rests', { name: lab.label(key).slice(0, 10) }) }}</text>
+          <text x="0" y="12" class="name">{{ t('studio.negative.rests', { name: shorten(lab.label(key), 10) }) }}</text>
           <g transform="translate(130 0)">
             <rect v-for="rest in rests" :key="rest.start" :x="x(rest.start)" y="3" :width="spanWidth(rest)" :height="ROW - 6" class="rest" />
           </g>

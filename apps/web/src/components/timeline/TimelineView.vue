@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import type { Chord, Section, SongEvent, Track } from '@/api/types'
 import { keepNativeMenu } from '@/help/context'
 import { useHelpStore } from '@/stores/help'
+import { useLibraryStore } from '@/stores/library'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -26,12 +27,14 @@ const song = useSongStore()
 const player = usePlayerStore()
 const workspace = useWorkspaceStore()
 const help = useHelpStore()
+const library = useLibraryStore()
 const { t } = useI18n()
 
 // Narrow screens keep more room for the lanes.
 const HEADER_WIDTH = window.innerWidth < 700 ? 132 : 220
-const ROW = 56
-const TALL_ROW = 100
+// A row must fit the header: name + mute/solo, function chips, then source and volume.
+const ROW = 72
+const TALL_ROW = 112
 const laneMeasure = ref<HTMLElement>()
 const editingTrackKey = ref<string | null>(null)
 const rowsElement = ref<HTMLElement>()
@@ -59,6 +62,12 @@ const rows = computed<Row[]>(() => {
     { type: 'group' as const, key: `group-${group.role}`, label: t(`roles.${group.role ?? 'none'}`) },
     ...group.tracks.map((track) => ({ type: 'track' as const, key: track.key, track, height: rowHeight(track) })),
   ])
+})
+
+const analysing = computed(() => ['queued', 'running'].includes(library.jobFor(song.id)?.status ?? ''))
+const emptyMessage = computed(() => {
+  if (workspace.view === 'midi') return t('detail.noNotes')
+  return analysing.value ? t('workspace.layersPending') : t('workspace.stemsMissing')
 })
 
 const editingTrack = computed(() => song.tracks.find((track) => track.key === editingTrackKey.value) ?? null)
@@ -217,7 +226,7 @@ watch(() => player.position, (position) => {
           </div>
         </template>
         <FunctionEditor :track="editingTrack" @close="editingTrackKey = null" />
-        <p v-if="!rows.length" class="empty meta">{{ workspace.view === 'midi' ? t('detail.noNotes') : t('workspace.stemsMissing') }}</p>
+        <p v-if="!rows.length" class="empty meta">{{ emptyMessage }}</p>
       </div>
     </div>
 

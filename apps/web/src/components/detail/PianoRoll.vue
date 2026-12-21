@@ -5,7 +5,7 @@
  * Every edit is a correction: it can be undone and survives a new analysis.
  */
 import { Notify } from 'quasar'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Note } from '@/api/types'
 import DataTable from '@/components/common/DataTable.vue'
@@ -15,6 +15,9 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { cssColor } from '@/utils/canvas'
 import { familyColor, isBlackKey, pitchName, trackColor } from '@/utils/music'
 import { formatRange, formatTime, snapToBeat } from '@/utils/time'
+
+/** `aligned`: sit under the timeline lanes. Inside a lab there is no timeline, so the roll uses the whole width. */
+const props = withDefaults(defineProps<{ aligned?: boolean }>(), { aligned: true })
 
 const KEYS_WIDTH = 44
 const ROW = 9
@@ -230,7 +233,23 @@ async function centreRegister(): Promise<void> {
   scroller.value.scrollTop = yOf(median) - scroller.value.clientHeight / 2
 }
 
+// Without a timeline above, the roll measures itself so the notes fill the lab.
+let observer: ResizeObserver | null = null
+
+function measureOwnWidth(): void {
+  if (scroller.value) workspace.laneWidth = Math.max(200, scroller.value.clientWidth - KEYS_WIDTH)
+}
+
 onMounted(centreRegister)
+onBeforeUnmount(() => observer?.disconnect())
+// The scroller only exists once the track has notes, so follow the element rather than the mount.
+watch(scroller, (element) => {
+  observer?.disconnect()
+  if (props.aligned || !element) return
+  observer = new ResizeObserver(measureOwnWidth)
+  observer.observe(element)
+  measureOwnWidth()
+})
 watch(() => track.value?.key, centreRegister)
 </script>
 
@@ -254,7 +273,7 @@ watch(() => track.value?.key, centreRegister)
     </div>
     <p v-if="!track || !notes.length" class="meta empty">{{ track ? t('detail.noNotes') : t('detail.chooseTrack') }}</p>
     <template v-else>
-      <div ref="scroller" class="scroll">
+      <div ref="scroller" class="scroll" :class="{ aligned }">
         <canvas
           ref="canvas" tabindex="0" :class="{ editing }" data-help="chart.piano-roll" :data-ctx-track="track.key" :style="{ width: `${width}px`, height: `${height}px` }" role="img" :aria-label="description"
           @pointerdown="onPointerDown" @pointermove="onHover" @pointerleave="hoveredId = null" @dblclick="onDoubleClick" @keydown="onKey"
@@ -302,8 +321,11 @@ watch(() => track.value?.key, centreRegister)
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  margin-left: calc(var(--header-width, 220px) - 44px);
   border-top: 1px solid var(--border);
+
+  &.aligned {
+    margin-left: calc(var(--header-width, 220px) - 44px);
+  }
 }
 
 canvas {

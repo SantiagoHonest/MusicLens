@@ -13,7 +13,7 @@ interface HarmonyData {
   pitchClasses: Record<string, number>
   scales: { label: string; tonic: string; coverage: number; score: number; outside: string[] }[]
   commonTones: { from: string; to: string; time: number; common: string[]; share: number }[]
-  pedals: { pitch: string; start: number; end: number }[]
+  pedals: { pitchClass: string; start: number; end: number }[]
   rhythm: { meanSeconds: number; meanBeats: number; changes: number; longest: number }
   ambiguous: { id: string; label: string; alternative: string }[]
   chords: { id: string; start: number; end: number; label: string; score: number | null }[]
@@ -83,9 +83,9 @@ function pickChord(chord: HarmonyData['chords'][number]): void {
             <title>{{ t('studio.harmony.common', { notes: harmony.data.value.commonTones[i - 1]!.common.join(' ') }) }}</title>
           </path>
         </g>
-        <g v-for="pedal in harmony.data.value.pedals" :key="`${pedal.pitch}-${pedal.start}`">
+        <g v-for="pedal in harmony.data.value.pedals" :key="`${pedal.pitchClass}-${pedal.start}`">
           <rect :x="x(pedal.start)" y="70" :width="x(pedal.end) - x(pedal.start)" height="8" class="pedal" />
-          <text :x="x(pedal.start)" y="92" class="meta-text">{{ t('studio.harmony.pedal', { note: pedal.pitch }) }}</text>
+          <text :x="x(pedal.start)" y="92" class="meta-text">{{ t('studio.harmony.pedal', { note: pedal.pitchClass }) }}</text>
         </g>
       </svg>
 
