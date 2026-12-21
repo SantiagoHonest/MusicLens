@@ -1,0 +1,83 @@
+# MusicLens Studio — progreso de implementación
+
+Evolución hacia «Interactive Music Reverse Engineering Studio» (especificación v2 pegada por el usuario el
+2026-12-21; secciones 0–22). Este archivo permite retomar el trabajo sin perder decisiones.
+
+Forma de trabajo acordada: ejecutar las fases de corrido y pasar a la siguiente solo después de verificar
+(`make test` + pruebas propias). Commits locales por fase en la rama `studio-v2` (autorizados por el usuario); nunca push.
+
+## Decisiones
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D1 | Se mantiene el bus SSE + POST de ack y se amplía (versión, estado, cancelación, timeout, registro de comandos, reconexión) en lugar de WebSocket. | Ya probado; mismas garantías (ack, caducidad, app cerrada) sin otra pila. |
+| D2 | Las 15 funciones musicales pertenecen a 9 familias de color (bajo, armonía, pulso, melodía, contrapunto, percusión, textura, voz, sin clasificar). Los 8 roles antiguos se mapean. Color reasignable por el usuario. | Coherencia de color en toda la app sin 15 colores difíciles de distinguir. |
+| D3 | Tema oscuro por defecto (paleta de la spec); el claro queda como secundario con los mismos tokens semánticos. | Spec 3.1. |
+| D4 | El mentor local (Ollama) se conserva, configurable: preferencia `mentorEnabled` para activarlo o desactivarlo; desactivado, el panel desaparece y la API lo rechaza. | Petición del usuario. |
+| D5 | Sin D3: escalas y dibujo propios en canvas y SVG. | Evitar dependencias innecesarias (spec 15). |
+| D6 | Analizadores derivados (voces, registro, sonoridad, energía/tensión, transiciones, espacio negativo, capas, anatomía, desarrollo) se ejecutan a demanda sobre los datos ya guardados, con caché por run, versión, parámetros y versión del overlay de correcciones. El pipeline pesado no cambia. | Las correcciones invalidan solo los derivados; los modelos no se repiten. |
+| D7 | Catálogo único (visualizaciones, layouts, tipos de experimento, rutas pedagógicas, taxonomía) en Python; la API lo expone y el frontend lo consume. Las presentaciones se validan contra ese catálogo en el servidor y otra vez en el cliente. | Una sola fuente de verdad; la IA no puede pedir componentes que no existen ni ejecutar código. |
+| D8 | Reproducción ordenada por el mentor: nunca suena sin permiso. Si el usuario no ha activado «Permitir que el mentor reproduzca» en esta sesión, el comando prepara la escucha y muestra un botón; el ack lo dice (`played: false`). | Spec 10.4 y 14; política de autoplay. |
+| D9 | Shell persistente: la biblioteca, los ejercicios y los ajustes se abren dentro del shell; las herramientas del rail son layouts del workspace central. | Spec 4: comportarse como un DAW. |
+| D10 | Tipografía: Inter y JetBrains Mono como paquetes locales (@fontsource) si se pueden instalar; si no, pila del sistema. | Sin CDN ni telemetría. |
+
+## Lista de requisitos (spec v2) y estado
+
+Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho y verificado · ✕ inviable (ver nota)
+
+### Fase 1–2. Auditoría, dominio y contratos
+- ☑ Auditoría (este archivo, sección «Punto de partida»)
+- ☐ Taxonomía de funciones (15) + familias de color + mapeo de roles antiguos
+- ☐ Entidades: MusicalVoice, Finding (fuente, método, región, evidencia, calidad, confianza cualitativa, tipo), Experiment, LearningSession/Step, Presentation, WorkspaceLayout
+- ☐ Migración Alembic 0002 (findings, presentations, experiments, learning_sessions, analysis_cache)
+
+### Fase 3–4. Shell, design system, transporte y selección
+- ☐ Tokens nuevos (paleta, tipografía, radios 4–8, animaciones 120–240 ms, movimiento reducido)
+- ☐ Shell: barra superior, transporte global, rail de herramientas, panel izquierdo, workspace central, inspector, timeline global inferior
+- ☐ Layouts declarativos (overview, arrangement, deep, compare, sound, experiment, learning) persistentes; división horizontal/vertical
+- ☐ Stores: project/song, analysis, selection, transport, mix, workspace, visualizations, experiments, learning, mcp
+
+### Fase 5. Analizadores
+- ☐ Registro con contrato (id, dimensión, pregunta, entradas, dependencias, algoritmo, parámetros, salidas, limitaciones, visualizaciones, versión)
+- ☐ anatomy, layers, voices, harmony+, rhythm+, motifs+, sonority, register, energy, tension, transitions, negative-space, development
+
+### Fase 6–7. Visualizaciones y laboratorios
+- ☐ Registro de visualizaciones
+- ☐ X-Ray, Exploded View, Musical Weave, Harmonic Atlas, Voice Flow, Rhythm Microscope, Motif DNA, Sound Lab, Frequency Habitat, Evolution Lab, Transition Microscope, Energy Landscape, Negative Space
+
+### Fase 8. Experimentos
+- ☐ Tipos, transformaciones puras, fuentes de reproducción, undo/redo/reset, snapshots
+
+### Fase 9. Pedagogía
+- ☐ Rutas A–J declarativas, sesiones, Learning Notebook
+
+### Fase 10–11. Escenas y MCP
+- ☐ AnalysisPresentation + validate/preview/save/restore/present
+- ☐ Scene Orchestrator (aplicar, pausar, restaurar, guardar, repetir, deshacer; secuencias cancelables)
+- ☐ Herramientas MCP 10.1–10.6, recursos 10.7, prompts
+
+### Fase 12–15. Persistencia, pruebas, revisión visual, documentación
+- ☐ Restauración de sesión y presentación tras reabrir
+- ☐ Fixtures musicales nuevos + tests por dimensión
+- ☐ Pruebas MCP (descubrimiento, comandos, ack, desconexión, cancelación)
+- ☐ Playwright con capturas
+- ☐ Documentación
+
+## Punto de partida (auditoría, 2026-12-21)
+
+- Unas 21.600 líneas. `make test` en verde: 96 pytest (4 necesitan ejecutarse fuera del sandbox por puertos), 13 vitest.
+- Pipeline: decode → features → beats (Beat This!/librosa) → separation (Demucs) → transcription (Basic Pitch/YourMT3+) →
+  harmony → structure → motifs → summary. Artefactos JSON por run; notas y pistas en filas.
+- Features de la mezcla guardadas en `cache/<sha>/features.npz` (rms_db, onset, centroid, flux, chroma, band_low/mid/high).
+  Los stems son WAV en caché; no hay features por stem.
+- Frontend: 4 páginas (biblioteca, workspace, ejercicios, ajustes), stores `song`, `player`, `workspace`, `library`.
+  Motor de audio con segmentos sobre un reloj; síntesis MIDI por osciladores.
+- MCP: 19 herramientas en `tools.py` compartidas con el mentor; bus de interfaz `services/ui_bus.py` (SSE + ack 4 s).
+
+## Registro de avances
+
+(se completa por fase)
+
+## Limitaciones conocidas
+
+(se completa)

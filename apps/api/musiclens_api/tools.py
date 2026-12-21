@@ -137,6 +137,7 @@ class ToolContext:
     # Delivers an interface command and returns its confirmation.
     send_ui: Callable[[str, str, dict], dict]
     get_ui_state: Callable[[str | None], dict]
+    get_command: Callable[[str], dict | None] | None = None
 
 
 def respond(song: Song, data: dict, warnings: list[str] | None = None, evidence: list[str] | None = None) -> dict:
@@ -369,24 +370,24 @@ def check_range(song: Song, *times: float) -> None:
 
 def highlight_region(ctx: ToolContext, args: RangeInput) -> dict:
     check_range(Song(ctx.session, args.projectId), args.end)
-    return ctx.send_ui(args.projectId, "highlight", {"start": args.start, "end": args.end})
+    return ctx.send_ui(args.projectId, "highlight.set", {"items": [{"start": args.start, "end": args.end}]})
 
 
 def loop_region(ctx: ToolContext, args: RangeInput) -> dict:
     check_range(Song(ctx.session, args.projectId), args.end)
-    return ctx.send_ui(args.projectId, "loop", {"start": args.start, "end": args.end})
+    return ctx.send_ui(args.projectId, "transport.loop", {"start": args.start, "end": args.end})
 
 
 def solo_tracks(ctx: ToolContext, args: SoloInput) -> dict:
     song = Song(ctx.session, args.projectId)
     for key in args.trackKeys:
         song.track(key)
-    return ctx.send_ui(args.projectId, "solo", {"trackKeys": args.trackKeys})
+    return ctx.send_ui(args.projectId, "mix.solo", {"trackKeys": args.trackKeys})
 
 
 def seek(ctx: ToolContext, args: SeekInput) -> dict:
     check_range(Song(ctx.session, args.projectId), args.time)
-    return ctx.send_ui(args.projectId, "seek", {"time": args.time})
+    return ctx.send_ui(args.projectId, "transport.seek", {"time": args.time})
 
 
 # --- Writing ------------------------------------------------------------------------------
@@ -521,6 +522,20 @@ TOOLS: dict[str, Tool] = {
 }
 
 
+def _register_studio_tools() -> None:
+    """Studio tools live in their own modules; they import helpers from this one, hence the late import."""
+    from .studio.tools_direction import DIRECTION_TOOLS
+    from .studio.tools_query import QUERY_TOOLS
+
+    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS):
+        if tool.name in TOOLS:
+            raise RuntimeError(f"Duplicated tool {tool.name}")
+        TOOLS[tool.name] = tool
+
+
+_register_studio_tools()
+
+
 def call_tool(ctx: ToolContext, name: str, arguments: dict) -> dict:
     """Validate and run. Expected problems become ToolError with a readable message."""
     tool = TOOLS.get(name)
@@ -532,6 +547,9 @@ def call_tool(ctx: ToolContext, name: str, arguments: dict) -> dict:
         problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'argumentos'}: {e['msg']}" for e in error.errors()[:5])
         raise ToolError(f"Argumentos no válidos. {problems}") from error
     except NotFound as error:
+        raise ToolError(str(error)) from error
+    except ValueError as error:
+        # Readable validation problems raised inside handlers (ranges, catalog parameters).
         raise ToolError(str(error)) from error
 
 

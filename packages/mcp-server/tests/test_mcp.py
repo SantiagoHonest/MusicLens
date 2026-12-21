@@ -38,7 +38,12 @@ async def test_every_tool_is_listed_with_a_schema(song):
     async with connect() as client:
         tools = (await client.list_tools()).tools
     assert {t.name for t in tools} == set(TOOLS)
-    assert len(tools) == 19
+    names = {t.name for t in tools}
+    # Every family of the specification is discoverable.
+    for required in ("get_project_context", "analyze_dimension", "open_workspace", "play_region",
+                     "create_experiment", "start_learning_path", "present_analysis", "validate_presentation",
+                     "restore_presentation", "audition_frequency_band", "get_command_status"):
+        assert required in names
     assert all(t.input_schema["type"] == "object" for t in tools)
 
 
@@ -111,12 +116,20 @@ async def test_access_can_be_disabled(song, api):
 
 async def test_prompts_and_resources(song):
     async with connect() as client:
-        assert len((await client.list_prompts()).prompts) == 4
+        prompts = {p.name for p in (await client.list_prompts()).prompts}
+        assert "escucha_guiada" in prompts and len(prompts) == 14
         prompt = await client.get_prompt("escucha_guiada", {"projectId": song["id"]})
         assert song["id"] in prompt.messages[0].content.text
-        uri = next(r.uri for r in (await client.list_resources()).resources if song["id"] in str(r.uri))
+        resources = (await client.list_resources()).resources
+        uri = next(r.uri for r in resources if song["id"] in str(r.uri))
         content = await client.read_resource(uri)
         assert json.loads(content.contents[0].text)["projectId"] == song["id"]
+        uris = {str(r.uri) for r in resources}
+        for static in ("musiclens://guide/mentor", "musiclens://schema/presentation", "musiclens://catalog/dimensions",
+                       "musiclens://taxonomy/functions", "musiclens://workspace/current"):
+            assert static in uris
+        guide = await client.read_resource("musiclens://guide/mentor")
+        assert "evidencias" in guide.contents[0].text
 
 
 @pytest.fixture
@@ -162,7 +175,47 @@ async def test_actions_reach_the_open_window_and_are_confirmed(song, running_app
             failed, _ = await call(client, "seek", projectId=song["id"], time=9999)
             assert failed
         listener.cancel()
-    assert [(c["action"], c["arguments"]) for c in received] == [("loop", {"start": 2.0, "end": 6.0})]
+    assert [(c["action"], c["arguments"]) for c in received] == [("transport.loop", {"start": 2.0, "end": 6.0})]
+    assert received[0]["version"] == 2 and received[0]["expiresAt"] > 0
+
+
+async def test_a_scene_is_persisted_and_reported_only_when_the_window_confirms(song, running_app):
+    headers = {"x-musiclens-token": access_token()}
+    scene = {"projectId": song["id"], "title": "Capas", "workspace": "layers", "region": {"start": 0, "end": 8},
+             "loop": True, "sequence": [{"label": "Mezcla", "source": "original"}]}
+    async with httpx.AsyncClient(trust_env=False, timeout=30, headers=headers) as window:
+        await window.put(f"{running_app}/ui/scene-window", json={"projectId": song["id"]})
+        answer = {"ok": True}
+
+        async def listen():
+            async with window.stream("GET", f"{running_app}/ui/scene-window/commands") as stream:
+                async for line in stream.aiter_lines():
+                    if line.startswith("data: ") and answer is not None:
+                        command = json.loads(line[6:])
+                        await window.post(f"{running_app}/ui/commands/{command['id']}/ack",
+                                          json={**answer, "applied": {"workspace": "layers"}})
+
+        listener = asyncio.create_task(listen())
+        await asyncio.sleep(0.5)
+        async with connect() as client:
+            _, shown = await call(client, "present_analysis", presentation=scene)
+            assert shown["presented"] is True and shown["persisted"] is True
+            assert shown["applied"] == {"workspace": "layers"}
+            _, status = await call(client, "get_command_status", commandId=shown["commandId"])
+            assert status["status"] == "applied"
+            # A window that does not answer: the scene is stored but not reported as presented.
+            answer = None
+            _, silent = await call(client, "present_analysis", presentation=scene)
+            assert silent["persisted"] is True and silent["presented"] is False and silent["status"] == "expired"
+            invalid, _ = await call(client, "present_analysis", presentation={**scene, "workspace": "javascript"})
+            assert invalid
+        listener.cancel()
+
+
+async def test_interface_tools_without_a_window_say_so(song, running_app):
+    async with connect() as client:
+        _, result = await call(client, "open_workspace", projectId=song["id"], workspace="harmony")
+    assert result["presented"] is False and result["available"] is False
 
 
 async def test_http_transport_needs_the_token(song):

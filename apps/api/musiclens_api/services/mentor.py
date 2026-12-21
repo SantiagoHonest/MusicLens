@@ -21,7 +21,14 @@ MAX_TOOL_ROUNDS = 4
 MAX_HISTORY = 12
 MAX_TOOL_RESULT_CHARS = 6000
 DEFAULT_CONTEXT = 12288
-EXCLUDED_TOOLS = {"list_projects", "get_selection"}
+# Small local models choose tools poorly from a long list: the local mentor gets a curated subset.
+# External MCP clients see every tool.
+LOCAL_TOOLS = {
+    "get_song_overview", "get_tracks", "get_section", "get_notes", "get_chord_progression", "compare_sections",
+    "detect_motifs", "get_arrangement_events", "get_spectral_changes", "get_rhythm_analysis", "get_evidence",
+    "highlight_region", "solo_tracks", "loop_region", "seek", "create_practice_exercise", "save_annotation",
+    "analyze_dimension", "analyze_voice_relationships", "focus_region", "open_workspace", "play_layer_sequence",
+}
 
 SYSTEM_PROMPT = """Eres un mentor de composición. Consulta primero el contexto y herramientas pertinentes. \
 Explica qué se observa, cómo funciona musicalmente, qué incertidumbre existe y cómo escucharlo. \
@@ -122,7 +129,7 @@ def tool_definitions() -> list[dict]:
     return [
         {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.schema}}
         for t in TOOLS.values()
-        if t.name not in EXCLUDED_TOOLS
+        if t.name in LOCAL_TOOLS
     ]
 
 

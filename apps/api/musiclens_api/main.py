@@ -11,7 +11,7 @@ from musiclens_engine.audio import AudioError
 
 from .config import get_settings
 from .database import migrate
-from .routes import jobs, mentor, projects, results, workbench
+from .routes import jobs, mentor, projects, results, studio, workbench
 from .security import TOKEN_HEADER, LocalOnlyMiddleware
 from .services.library import NotFound
 from .services.storage import StorageError, access_token
@@ -30,13 +30,13 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="MusicLens",
-        version="1.0.0",
+        version="2.0.0",
         lifespan=lifespan,
         docs_url=f"{PREFIX}/docs",
         openapi_url=f"{PREFIX}/openapi.json",
     )
     api = APIRouter(prefix=PREFIX)
-    for module in (jobs, projects, results, workbench, mentor):
+    for module in (jobs, projects, results, workbench, mentor, studio):
         api.include_router(module.router)
 
     @api.get("/token", tags=["system"])

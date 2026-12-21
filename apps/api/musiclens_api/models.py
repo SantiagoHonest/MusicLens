@@ -182,3 +182,97 @@ class Preference(Base):
 
     key: Mapped[str] = mapped_column(String(60), primary_key=True)
     value: Mapped[dict | list | str | int | float | bool | None] = mapped_column(JSON)
+
+
+# --- Studio -------------------------------------------------------------------------------
+
+
+class DerivedResult(Base):
+    """Cached output of an on-demand analyzer. The key covers run, analyzer version, parameters and corrections."""
+
+    __tablename__ = "derived_results"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("analysis_runs.id", ondelete="CASCADE"), index=True)
+    analyzer: Mapped[str] = mapped_column(String(40))
+    version: Mapped[str] = mapped_column(String(20))
+    payload: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Finding(Base):
+    """A saved discovery: an analysis result, a mentor explanation or a note of the Learning Notebook."""
+
+    __tablename__ = "findings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    # measurement | detection | inference | interpretation | correction
+    kind: Mapped[str] = mapped_column(String(20))
+    dimension: Mapped[str | None] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    concept: Mapped[str | None] = mapped_column(String(200))
+    application: Mapped[str | None] = mapped_column(Text)  # how to use it in an original composition
+    start: Mapped[float | None] = mapped_column(Float)
+    end: Mapped[float | None] = mapped_column(Float)
+    elements: Mapped[list] = mapped_column(JSON, default=list)
+    evidence: Mapped[dict] = mapped_column(JSON, default=dict)
+    confidence: Mapped[str | None] = mapped_column(String(10))
+    limitations: Mapped[list] = mapped_column(JSON, default=list)
+    visualization: Mapped[str | None] = mapped_column(String(40))
+    presentation_id: Mapped[str | None] = mapped_column(String(36))
+    experiment_id: Mapped[str | None] = mapped_column(String(36))
+    learning_session_id: Mapped[str | None] = mapped_column(String(36))
+    author: Mapped[str] = mapped_column(String(20), default="user")  # user | mentor | learning
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Presentation(Base):
+    """A validated AnalysisPresentation: a scene the interface can apply again later."""
+
+    __tablename__ = "presentations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    payload: Mapped[dict] = mapped_column(JSON)
+    author: Mapped[str] = mapped_column(String(20), default="mentor")
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)  # False: only the last one sent, kept for recovery
+    presented_at: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Experiment(Base):
+    """A non-destructive experiment configuration (snapshot). Originals are never modified."""
+
+    __tablename__ = "experiments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    type: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    config: Mapped[dict] = mapped_column(JSON)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)
+    author: Mapped[str] = mapped_column(String(20), default="user")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class LearningSession(Base):
+    """A guided study: a predefined path or steps created by the mentor."""
+
+    __tablename__ = "learning_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    path_id: Mapped[str | None] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    objective: Mapped[str] = mapped_column(Text, default="")
+    steps: Mapped[list] = mapped_column(JSON, default=list)
+    current: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | finished
+    summary: Mapped[str | None] = mapped_column(Text)
+    author: Mapped[str] = mapped_column(String(20), default="user")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)

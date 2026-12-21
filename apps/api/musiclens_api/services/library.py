@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import numpy as np
-from musiclens_engine import rhythm
+from musiclens_engine import functions, rhythm
 from musiclens_engine.types import Beat
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -96,8 +96,20 @@ class Song:
                 if self.run_id
                 else []
             )
-            self._tracks = [overlay.apply_to_track(track_view(row), self.corrections) for row in rows]
+            tracks = [track_view(row) for row in rows]
+            self._tracks = [overlay.apply_to_track(track, self.corrections) for track in self._with_functions(tracks)]
         return self._tracks
+
+    def _with_functions(self, tracks: list[dict]) -> list[dict]:
+        """Estimated functions and colour family. User corrections replace them later, in the overlay."""
+        estimated = functions.estimate_functions(
+            tracks, self.motifs(), self.artifact("sections", []), self.project.duration or 0
+        )
+        for track in tracks:
+            track["functions"] = estimated.get(track["key"], [])
+            track["family"] = functions.track_family(track, track["functions"])
+            track["color"] = None
+        return tracks
 
     def track(self, key: str) -> dict:
         found = next((track for track in self.tracks() if track["key"] == key), None)

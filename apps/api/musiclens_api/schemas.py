@@ -13,6 +13,13 @@ TrackKey = Annotated[str, Field(max_length=80)]
 Profile = Literal["light", "standard", "deep"]
 Stage = Literal["features", "beats", "separation", "transcription", "harmony", "structure", "motifs"]
 Role = Literal["base", "colchon", "pulso", "melodia", "destellos", "tension", "teclas", "ritmo"]
+FunctionId = Literal[
+    "foundation", "bass", "pad", "pulse", "ostinato", "lead", "countermelody", "counterpoint", "sparkle", "texture",
+    "percussion", "tension", "transition", "accent", "structural_silence",
+]
+Family = Literal["bass", "harmony", "pulse", "melody", "counterpoint", "percussion", "texture", "voice", "unclassified"]
+Confidence = Literal["alta", "media", "baja"]
+HexColor = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
 
 class Out(BaseModel):
@@ -78,6 +85,15 @@ class RoleOut(Out):
     reasons: list[str]
 
 
+class FunctionOut(Out):
+    function: FunctionId
+    label: str
+    family: Family
+    confidence: Confidence
+    basis: Literal["rules", "user"]
+    reasons: list[str]
+
+
 class RegionOut(Out):
     start: float
     end: float
@@ -101,6 +117,9 @@ class TrackOut(Out):
     isDrum: bool
     warnings: list[str]
     roles: list[RoleOut]
+    functions: list[FunctionOut] = []
+    family: Family = "unclassified"
+    color: HexColor | None = None
     activity: ActivityOut
     noteSources: dict[str, int]
     activeSource: str | None
@@ -467,6 +486,8 @@ class TrackUpdate(In):
     trackKey: TrackKey
     label: str | None = Field(None, min_length=1, max_length=100)
     roles: list[Role] | None = Field(None, max_length=8)
+    functions: list[FunctionId] | None = Field(None, max_length=4)
+    color: HexColor | Literal["auto"] | None = Field(None, description="Colour override; «auto» restores the family")
     activeSource: str | None = Field(None, max_length=40)
 
 
@@ -542,6 +563,9 @@ class Selection(In):
     start: Seconds | None = None
     end: Seconds | None = None
     trackKeys: list[TrackKey] = Field(default=[], max_length=40)
+    voiceIds: list[str] = Field(default=[], max_length=40)
+    motifId: str | None = Field(None, max_length=120)
+    chordId: str | None = Field(None, max_length=40)
 
 
 class MessageRequest(In):
@@ -562,11 +586,21 @@ class UiState(In):
     selection: Selection | None = None
     position: float = 0
     view: str | None = Field(None, max_length=40)
+    # Studio state published by the window: workspace, panes, playback, scene, experiment and learning step.
+    workspace: dict[str, Any] | None = None
+    playback: dict[str, Any] | None = None
+    focus: dict[str, Any] | None = None
+    scene: dict[str, Any] | None = None
+    experiment: dict[str, Any] | None = None
+    learning: dict[str, Any] | None = None
+    audio: dict[str, Any] | None = None
 
 
 class UiAck(In):
     ok: bool
     reason: str | None = Field(None, max_length=300)
+    status: Literal["applied", "failed", "expired", "cancelled", "prepared"] | None = None
+    applied: dict[str, Any] | None = None
 
 
 class ToolRequest(In):
@@ -578,6 +612,7 @@ class DownloadRequest(In):
 
 
 class PreferencesPatch(In):
+    mentorEnabled: bool | None = None
     mentorModel: str | None = Field(None, max_length=100)
     mcpEnabled: bool | None = None
     defaultProfile: Profile | None = None

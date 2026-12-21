@@ -20,7 +20,7 @@ from ..services.library import Song
 from ..services.ui_bus import bus
 from ..tools import ToolContext, ToolError, call_tool
 from .jobs import STREAM_HEADERS
-from .workbench import require
+from .workbench import read_preferences, require
 
 router = APIRouter()
 
@@ -43,7 +43,8 @@ async def execute_tool(name: str, arguments: dict, force: dict | None = None) ->
 
     def run() -> dict:
         with session_scope() as session:
-            return call_tool(ToolContext(session, send_ui, get_state), name, {**arguments, **(force or {})})
+            context = ToolContext(session, send_ui, get_state, bus.status)
+            return call_tool(context, name, {**arguments, **(force or {})})
 
     return await run_in_threadpool(run)
 
@@ -94,7 +95,14 @@ async def acknowledge_command(command_id: str, outcome: UiAck) -> None:
 
 @router.get("/mentor/status", tags=["mentor"])
 async def mentor_status() -> dict:
-    return await mentor.status()
+    if not await run_in_threadpool(_mentor_enabled):
+        return {"enabled": False, "running": False, "models": [], "url": None}
+    return {"enabled": True, **await mentor.status()}
+
+
+def _mentor_enabled() -> bool:
+    with session_scope() as session:
+        return bool(read_preferences(session)["mentorEnabled"])
 
 
 def session_view(item: MentorSession) -> dict:
@@ -141,6 +149,8 @@ def list_messages(session_id: str, session: Session = Depends(get_session)) -> l
 @router.post("/sessions/{session_id}/messages", tags=["mentor"])
 async def send_message(session_id: str, request: MessageRequest) -> StreamingResponse:
     """Stream the answer as SSE. Closing the connection stops the model and keeps the partial text."""
+    if not await run_in_threadpool(_mentor_enabled):
+        raise HTTPException(403, "El mentor local está desactivado en los ajustes.")
     available = await mentor.status()
     model = next((m for m in available["models"] if m["name"] == request.model), None)
     if not available["running"]:

@@ -35,7 +35,7 @@ from ..services import exercises, exports, library, storage
 from ..services.library import Song
 
 router = APIRouter()
-DEFAULT_PREFERENCES = {"mentorModel": None, "mcpEnabled": True, "defaultProfile": "standard"}
+DEFAULT_PREFERENCES = {"mentorEnabled": True, "mentorModel": None, "mcpEnabled": True, "defaultProfile": "standard"}
 
 
 # --- Annotations ------------------------------------------------------------------------
