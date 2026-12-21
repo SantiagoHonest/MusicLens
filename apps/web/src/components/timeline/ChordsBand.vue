@@ -26,6 +26,7 @@ const visible = computed(() =>
   <div class="band" role="list" :aria-label="t('workspace.chords')">
     <button
       v-for="item in visible" :key="item.chord.id" role="listitem" class="chord"
+      data-help="control.chords" :data-ctx-start="item.chord.start" :data-ctx-end="item.chord.end" :data-ctx-label="item.label"
       :class="{ none: item.chord.label === 'N', selected: workspace.selectedChordId === item.chord.id, corrected: item.chord.corrected }"
       :style="{ transform: `translateX(${item.left}px)`, width: `${Math.max(item.width - 1, 1)}px` }"
       :title="`${item.label} · ${formatRange(item.chord)}${item.chord.score != null ? ` · ${t('harmony.score', { score: item.chord.score.toFixed(2) })}` : ''}`"

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Metronome, Pause, Play, Repeat, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
+import { Metronome, Pause, Play, Repeat, SkipBack, SkipForward, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RATES } from '@/audio/engine'
+import { neighbour } from '@/studio/attention'
+import { useCompanionStore } from '@/stores/companion'
 import { usePlayerStore, type Listening } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -11,9 +13,16 @@ import { barPosition, formatTime } from '@/utils/time'
 const player = usePlayerStore()
 const song = useSongStore()
 const workspace = useWorkspaceStore()
+const companion = useCompanionStore()
 const { t } = useI18n()
 
 const bar = computed(() => (song.hasBars ? barPosition(song.beats, player.position) : null))
+const previousCue = computed(() => neighbour(companion.cues, player.position, -1))
+const nextCue = computed(() => neighbour(companion.cues, player.position, 1))
+/** In ear training the titles would give the answer away: only the generic label is shown. */
+function cueTitle(cue: { title: string } | null, fallback: string): string {
+  return cue && companion.script?.style !== 'entrenamiento' ? cue.title : t(fallback)
+}
 const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(() => [
   { value: 'original', label: t('transport.listenOriginal'), enabled: Boolean(song.original) },
   { value: 'stems', label: t('transport.listenStems'), enabled: player.canUseStems },
@@ -23,11 +32,19 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
 
 <template>
   <div class="transport" role="toolbar" :aria-label="t('transport.play')">
-    <div class="group">
+    <div class="group" data-help="control.transport">
       <button class="btn primary icon play" :aria-label="player.playing ? t('transport.pause') : t('transport.play')" :title="`${player.playing ? t('transport.pause') : t('transport.play')} (Espacio)`" @click="player.toggle()">
         <Pause v-if="player.playing" :size="16" fill="currentColor" /><Play v-else :size="16" fill="currentColor" />
       </button>
       <button class="btn quiet icon" :aria-label="t('transport.stop')" :title="t('transport.stop')" @click="player.stop()"><Square :size="14" /></button>
+      <template v-if="companion.script">
+        <button class="btn quiet icon" data-help="control.cues" :disabled="!previousCue" :aria-label="t('companion.previousCue')" :title="cueTitle(previousCue, 'companion.previousCue')" @click="previousCue && companion.jumpTo(previousCue)">
+          <SkipBack :size="14" />
+        </button>
+        <button class="btn quiet icon" data-help="control.cues" :disabled="!nextCue" :aria-label="t('companion.nextCue')" :title="cueTitle(nextCue, 'companion.nextCue')" @click="nextCue && companion.jumpTo(nextCue)">
+          <SkipForward :size="14" />
+        </button>
+      </template>
     </div>
 
     <output class="clock" :aria-label="t('transport.position')">
@@ -35,7 +52,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       <span class="num meta">{{ bar ? `${bar.bar}.${bar.beat}` : `/ ${formatTime(song.duration)}` }}</span>
     </output>
 
-    <div class="group">
+    <div class="group" data-help="control.loop">
       <button
         class="btn quiet small" :aria-pressed="player.loopEnabled" :disabled="!player.loop"
         :title="player.loop ? `${formatTime(player.loop.start, 1)}–${formatTime(player.loop.end, 1)} (L)` : t('transport.loopSet')"
@@ -46,7 +63,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       </button>
     </div>
 
-    <div class="segmented" role="radiogroup" :aria-label="t('transport.listening')" :title="t('transport.listenHint')">
+    <div class="segmented" data-help="control.source" role="radiogroup" :aria-label="t('transport.listening')" :title="t('transport.listenHint')">
       <button
         v-for="mode in modes" :key="mode.value" role="radio" :aria-checked="player.listening === mode.value"
         :aria-pressed="player.listening === mode.value" :disabled="!mode.enabled" @click="player.listening = mode.value"
@@ -55,7 +72,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       </button>
     </div>
 
-    <label class="speed" :title="t('transport.speedHint')">
+    <label class="speed" data-help="control.rate" :title="t('transport.speedHint')">
       <span class="meta">{{ t('transport.speed') }}</span>
       <select class="input small" :value="player.rate" :disabled="player.preparingRate" @change="player.setRate(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="rate in RATES" :key="rate" :value="rate">{{ rate }}×</option>
@@ -77,7 +94,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       <Metronome :size="15" />
     </button>
 
-    <div class="group zoom">
+    <div class="group zoom" data-help="control.zoom">
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomOut')" :title="`${t('workspace.zoomOut')} (−)`" @click="workspace.zoom(1 / 1.5, undefined, song.duration)"><ZoomOut :size="15" /></button>
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomFit')" :title="t('workspace.zoomFit')" @click="workspace.fit(song.duration)"><Maximize2 :size="14" /></button>
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomIn')" :title="`${t('workspace.zoomIn')} (+)`" @click="workspace.zoom(1.5, undefined, song.duration)"><ZoomIn :size="15" /></button>

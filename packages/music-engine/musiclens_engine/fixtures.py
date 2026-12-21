@@ -165,6 +165,119 @@ def impulses() -> dict:
     }
 
 
+def pedagogy() -> dict:
+    """A study piece with known compositional techniques, used to test Composition Insights.
+
+    A (bars 0–7): Dm–Bb–F–C; a two-bar melody motif and a two-bar counter-melody take turns (bars 0–1, 4–5 and 2–3,
+    6–7);
+    bass far below the melody. B (bars 8–15): Dm only, an arpeggio enters in quarters and moves to sixteenths at
+    bar 12, where drums enter (motion and density with stable harmony). Bar 16: silence. A' (bars 17–24): the motif
+    returns literally over other chords (recontextualised) and transposed with a varied rhythm.
+    """
+    beats, beat = _bars(96, 25)
+    bar = 4 * beat
+    prog_a = [("Dm", 38, [57, 62, 65]), ("Bb", 34, [58, 62, 65]), ("F", 41, [57, 60, 65]), ("C", 36, [55, 60, 64])]
+    prog_a2 = [("Bb", 34, [58, 62, 65]), ("Dm", 38, [57, 62, 65]), ("C", 36, [55, 60, 64]), ("F", 41, [57, 60, 65])]
+    layers = {"bass": [], "pad": [], "melodia": [], "contramelodia": [], "arpegio": [], "drums": []}
+    chords = []
+
+    def harmony(start: float, label: str, root: int, voicing: list[int]) -> None:
+        chords.append({"start": start, "end": start + bar, "label": label})
+        layers["pad"].extend(_chord_notes(voicing, start, start + 3.9 * beat, 62))
+        layers["bass"].extend([Note(start, start + 1.8 * beat, root, 90), Note(start + 2 * beat, start + 3.8 * beat, root, 86)])
+
+    for index in range(8):  # A
+        start = index * bar
+        harmony(start, *prog_a[index % 4])
+        if index % 4 == 0:
+            layers["melodia"] += _motif(start, beat, transpose=5)
+        elif index % 4 == 2:
+            layers["contramelodia"] += _counter(start, beat)
+    for index in range(8, 16):  # B: one chord, growing activity
+        start = index * bar
+        harmony(start, *prog_a[0])
+        step = 1.0 if index < 12 else 0.25
+        tones = [62, 65, 69, 74]
+        layers["arpegio"] += [
+            Note(start + k * step * beat, start + (k + 0.8) * step * beat, tones[k % 4], 78) for k in range(int(4 / step))
+        ]
+        if index >= 12:
+            layers["drums"] += _drum_bar(start, beat)
+    for index in range(17, 25):  # A' after one silent bar
+        start = index * bar
+        harmony(start, *prog_a2[(index - 17) % 4])
+        if index == 17:
+            layers["melodia"] += _motif(start, beat, transpose=5)
+        elif index == 21:
+            layers["melodia"] += _varied_motif(start, beat)
+        elif (index - 17) % 4 == 2:
+            layers["contramelodia"] += _counter(start, beat)
+    sections = [{"start": 0.0, "end": 8 * bar, "label": "A"}, {"start": 8 * bar, "end": 16 * bar, "label": "B"},
+                {"start": 17 * bar, "end": 25 * bar, "label": "A'"}]
+    timbres = {"bass": ("bass", layers["bass"]), "pad": ("pad", layers["pad"]), "melodia": ("lead", layers["melodia"]),
+               "contramelodia": ("piano", layers["contramelodia"]), "arpegio": ("pluck", layers["arpegio"]),
+               "drums": ("drums", layers["drums"])}
+    piece = _piece("pedagogy", "Estudio pedagógico", beats, chords, timbres, sections=sections, key="D minor")
+    piece["expected"] = [
+        {"technique": "stable-harmony-motion", "start": 8 * bar, "end": 16 * bar},
+        {"technique": "density-change", "start": 11 * bar, "end": 13 * bar},
+        {"technique": "silence-contrast", "start": 16 * bar, "end": 17 * bar},
+        {"technique": "motif-variation", "start": 0.0, "end": 25 * bar},
+        {"technique": "pattern-recontextualization", "start": 17 * bar, "end": 25 * bar},
+        {"technique": "register-contrast", "start": 0.0, "end": 8 * bar},
+        {"technique": "prominence-alternation", "start": 0.0, "end": 8 * bar},
+    ]
+    piece["absent"] = ["timbral-development"]
+    return piece
+
+
+def _counter(start: float, beat: float) -> list[Note]:
+    """A two-bar answer in the middle register, while the melody rests."""
+    pattern = [(0.5, 0.5, 64), (1, 0.5, 65), (1.5, 1, 67), (3, 1, 65), (4.5, 0.5, 64), (5, 0.5, 62), (5.5, 1.5, 60)]
+    return [Note(start + at * beat, start + (at + length * 0.9) * beat, pitch, 76) for at, length, pitch in pattern]
+
+
+def _varied_motif(start: float, beat: float) -> list[Note]:
+    """The motif's intervals a fourth higher, with a dotted rhythm."""
+    pattern = [(0, 1.5, 79), (1.5, 0.5, 82), (2, 0.5, 84), (2.5, 1.5, 82), (4.5, 1, 79), (5.5, 1.5, 77)]
+    return [Note(start + at * beat, start + (at + length * 0.92) * beat, pitch, 84) for at, length, pitch in pattern]
+
+
+def timbre_sweep() -> dict:
+    """The same arpeggio on A minor for 16 bars while a low-pass filter opens (bars 4–12). Audio only."""
+    beats, beat = _bars(100, 16)
+    tones = [57, 60, 64, 69, 72, 69, 64, 60]
+    notes, chords = [], []
+    for index in range(16):
+        start = index * 4 * beat
+        chords.append({"start": start, "end": start + 4 * beat, "label": "Am"})
+        notes += [Note(start + k * 0.5 * beat, start + (k + 0.45) * 0.5 * beat, tones[k], 80) for k in range(8)]
+        notes += _chord_notes([45, 52], start, start + 3.9 * beat, 70)
+    piece = _piece("timbre_sweep", "Barrido de filtro", beats, chords, {"synth": ("pluck", notes)}, key="A minor")
+    piece["sweep"] = {"start": 4 * 4 * beat, "end": 12 * 4 * beat, "from": 350.0, "to": 9000.0}
+    piece["expected"] = [{"technique": "timbral-development", "start": 4 * 4 * beat, "end": 12 * 4 * beat}]
+    piece["absent"] = ["stable-harmony-motion", "silence-contrast"]
+    return piece
+
+
+def _sweep(signal: np.ndarray, spec: dict) -> np.ndarray:
+    """Time-varying low-pass: the cut-off moves exponentially between `from` and `to` inside [start, end]."""
+    from scipy.signal import butter, sosfilt
+
+    block = 2048
+    output = np.zeros_like(signal)
+    for begin in range(0, len(signal), block):
+        time = begin / SAMPLE_RATE
+        share = np.clip((time - spec["start"]) / (spec["end"] - spec["start"]), 0, 1)
+        cutoff = spec["from"] * (spec["to"] / spec["from"]) ** share
+        sos = butter(2, min(cutoff, SAMPLE_RATE / 2 - 100), btype="low", fs=SAMPLE_RATE, output="sos")
+        # Filter with some context before the block to avoid clicks at block edges.
+        lead = min(begin, block)
+        chunk = sosfilt(sos, signal[begin - lead : begin + block])
+        output[begin : begin + block] = chunk[lead:]
+    return output
+
+
 def _piece(name, title, beats, chords, layers, sections=None, key=None, duration=None) -> dict:
     return {
         "name": name,
@@ -187,6 +300,8 @@ FIXTURES = {
     "no_pulse": no_pulse,
     "impulses": impulses,
     "long_form": lambda: aba(repeats=4, name="long_form"),
+    "pedagogy": pedagogy,
+    "timbre_sweep": timbre_sweep,
 }
 
 
@@ -198,6 +313,8 @@ def write_fixture(name: str, folder: Path) -> Path:
     layers = {
         layer: render_notes(notes, timbre, piece["duration"]) for layer, (timbre, notes) in piece["tracks"].items()
     }
+    if piece.get("sweep"):
+        layers = {layer: _sweep(signal, piece["sweep"]) for layer, signal in layers.items()}
     if layers:
         audio, gain = mix(list(layers.values()))
         for layer, signal in layers.items():

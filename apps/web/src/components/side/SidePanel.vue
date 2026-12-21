@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Contextual inspector: element, scene, experiment, learning, notebook, study and (when enabled) the mentor. */
+/** Contextual inspector: element, scene, experiment, learning (tour, 10-minute session, paths), notebook and the mentor. */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ExperimentPanel from '@/components/studio/ExperimentPanel.vue'
@@ -10,14 +10,13 @@ import { useLibraryStore } from '@/stores/library'
 import { useStudioStore, type InspectorTab } from '@/stores/studio'
 import InspectorPanel from './InspectorPanel.vue'
 import MentorPanel from './MentorPanel.vue'
-import StudyPanel from './StudyPanel.vue'
 
 const studio = useStudioStore()
 const library = useLibraryStore()
 const { t } = useI18n()
 
 const tabs = computed<InspectorTab[]>(() => [
-  'element', 'explanations', 'experiment', 'learning', 'notebook', 'study', ...(library.preferences.mentorEnabled === false ? [] : ['mentor' as const]),
+  'element', 'explanations', 'experiment', 'learning', 'notebook', ...(library.preferences.mentorEnabled === false ? [] : ['mentor' as const]),
 ])
 /** Scenes may ask for "relationships" or "evidence": they live in the element and notebook tabs. */
 const active = computed<InspectorTab>(() => {
@@ -29,7 +28,7 @@ const active = computed<InspectorTab>(() => {
 <template>
   <aside class="side" :aria-label="t('inspector.title')">
     <div class="tabs" role="tablist">
-      <button v-for="tab in tabs" :key="tab" role="tab" class="tab" :aria-selected="active === tab" @click="studio.inspectorTab = tab">{{ t(`studio.inspector.${tab}`) }}</button>
+      <button v-for="tab in tabs" :key="tab" role="tab" class="tab" data-help="control.inspector" :aria-selected="active === tab" @click="studio.inspectorTab = tab">{{ t(`studio.inspector.${tab}`) }}</button>
     </div>
     <div class="body scroll" role="tabpanel">
       <InspectorPanel v-if="active === 'element'" />
@@ -37,7 +36,6 @@ const active = computed<InspectorTab>(() => {
       <ExperimentPanel v-else-if="active === 'experiment'" />
       <LearningPanel v-else-if="active === 'learning'" />
       <NotebookPanel v-else-if="active === 'notebook'" />
-      <StudyPanel v-else-if="active === 'study'" />
       <MentorPanel v-if="tabs.includes('mentor')" v-show="active === 'mentor'" />
     </div>
   </aside>

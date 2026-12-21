@@ -10,7 +10,7 @@ Explanations come only from analyzer findings and measurements, with their evide
 from __future__ import annotations
 
 from ..services.library import Song
-from . import analyzers
+from . import analyzers, tour
 from .presentation import AnalysisPresentation
 
 PHASES = {
@@ -29,10 +29,14 @@ PHASES = {
 
 def step(phase: str, prompt: str, workspace: str, *, focus: str = "song", sequence: str | None = None,
          experiment: dict | None = None, analyzer: str | None = None, completion: str = "viewed",
-         panes: list[dict] | None = None) -> dict:
+         panes: list[dict] | None = None, requires: list[str] | None = None, recognition: str | None = None,
+         reveal: bool = False, stop: tuple[int, str] | None = None, related: list[str] | None = None) -> dict:
+    """A declarative step. `requires`: data the step needs (see tour.REQUIREMENTS); `recognition`: an exercise
+    strategy; `reveal`: explanations stay hidden until the person asks; `stop`/`related`: tour stop and deeper paths."""
     return {"phase": phase, "title": PHASES[phase], "prompt": prompt, "workspace": workspace, "focus": focus,
             "sequence": sequence, "experiment": experiment, "analyzer": analyzer, "completion": completion,
-            "panes": panes}
+            "panes": panes, "requires": requires or [], "recognition": recognition, "reveal": reveal,
+            "stop": {"number": stop[0], "label": stop[1]} if stop else None, "related": related or []}
 
 
 PATHS: dict[str, dict] = {
@@ -271,7 +275,7 @@ PATHS.update({
         ["registro", "enmascaramiento", "espacio"], ["layer-ecology", "register"],
         "Has escuchado un par de capas que comparten registro y decidido qué hacer.",
         [step("question", "¿Se oye todo lo que tocas?", "live-learning"),
-         step("observation", "Choques de registro y tiempo entre capas.", "live-learning", analyzer="layer-ecology"),
+         step("observation", "Dónde coinciden las capas en registro y en el tiempo.", "live-learning", analyzer="layer-ecology"),
          step("experiment", "Prueba a reducir la densidad de la capa más presente, en SynthMate.", "live-learning",
               focus="densest", experiment={"type": "sm_reduce_density", "target": "most_prominent"},
               completion="experimented"),
@@ -327,11 +331,16 @@ PATHS.update({
 })
 
 
+PATHS.update(tour.tour_paths(step))
+
+
 def list_paths() -> list[dict]:
     return [
         {"id": key, "letter": p["letter"], "title": p["title"], "objective": p["objective"], "concepts": p["concepts"],
          "analyzers": p["analyzers"], "criteria": p["criteria"], "requires": p.get("requires"),
-         "steps": [{"phase": s["phase"], "title": s["title"], "prompt": s["prompt"]} for s in p["steps"]]}
+         "kind": p.get("kind", "path"), "minutes": p.get("minutes"),
+         "steps": [{"phase": s["phase"], "title": s["title"], "prompt": s["prompt"], "stop": s.get("stop")}
+                   for s in p["steps"]]}
         for key, p in PATHS.items()
     ]
 
@@ -348,6 +357,8 @@ def focus_region(song: Song, strategy: str) -> tuple[float, float] | None:
     sections = song.sections()
     if strategy == "song" or not duration:
         return None
+    if strategy == "top_insight":
+        return tour.top_insight_region(song)
     if strategy == "first_section" and sections:
         return sections[0]["start"], min(sections[0]["end"], sections[0]["start"] + 30)
     if strategy == "section_pair":
@@ -491,6 +502,16 @@ def _explanations(song: Song, analyzer: str | None, region) -> tuple[list[dict],
     if analyzer == "development":
         for change in (data.get("steps") or [{}])[0].get("changes", [])[:4]:
             explanations.append({"text": change["text"], "kind": "fact", "evidenceIds": []})
+    if analyzer == "insights":
+        ranked = sorted(data.get("insights", []), key=lambda item: -item["priority"])
+        for item in [i for i in ranked if region is None or (i["start"] < region[1] and i["end"] > region[0])][:3]:
+            explanations.append({"text": f"{item['concept']}: {item['summary']}", "kind": "fact",
+                                 "evidenceIds": item["evidenceIds"][:10]})
+            explanations.append({"text": item["hypotheses"][0], "kind": "hypothesis", "evidenceIds": []})
+    if analyzer == "relationships":
+        for pair in data.get("pairs", [])[:2]:
+            if pair["sentences"]:
+                explanations.append({"text": " ".join(pair["sentences"]), "kind": "fact", "evidenceIds": []})
     if analyzer == "sonority":
         for item in data.get("hypotheses", [])[:3]:
             explanations.append({"text": item["text"], "kind": "hypothesis", "evidenceIds": []})
@@ -503,8 +524,12 @@ def build_step(song: Song, path_id: str | None, step_spec: dict, index: int, tot
     """Resolve one declarative step against the song into a validated presentation (as a dict)."""
     from .catalog import WORKSPACES
 
-    region = focus_region(song, step_spec.get("focus", "song"))
-    explanations, evidence = _explanations(song, step_spec.get("analyzer"), region)
+    checked = tour.check_requirements(song, step_spec.get("requires", []))
+    region = focus_region(song, step_spec.get("focus", "song")) if not checked["skipped"] else None
+    explanations, evidence = ([], []) if checked["skipped"] else _explanations(song, step_spec.get("analyzer"), region)
+    sequence = [] if checked["skipped"] else listening_sequence(song, step_spec.get("sequence"), region)
+    if "isolation" in step_spec.get("requires", []) and checked["adapted"]:
+        sequence = [item for item in sequence if not item.get("solo")] or sequence[-1:]
     workspace = step_spec.get("workspace") if step_spec.get("workspace") in WORKSPACES else "overview"
     presentation = AnalysisPresentation(
         projectId=song.project.id,
@@ -515,8 +540,8 @@ def build_step(song: Song, path_id: str | None, step_spec: dict, index: int, tot
         panes=step_spec.get("panes") or [],
         highlights=[{"start": region[0], "end": region[1], "label": step_spec["title"]}] if region else [],
         loop=bool(region),
-        sequence=listening_sequence(song, step_spec.get("sequence"), region),
-        experiment=_experiment(song, step_spec.get("experiment"), region),
+        sequence=sequence,
+        experiment=None if checked["skipped"] else _experiment(song, step_spec.get("experiment"), region),
         questions=[step_spec["prompt"]] if step_spec["phase"] in ("question", "transfer") else [],
         explanations=explanations,
         evidenceIds=evidence[:50],
@@ -533,6 +558,12 @@ def build_step(song: Song, path_id: str | None, step_spec: dict, index: int, tot
         "answer": None,
         "pathId": path_id,
         "presentation": presentation.model_dump(),
+        "stop": step_spec.get("stop"),
+        "related": [key for key in step_spec.get("related", []) if key in PATHS],
+        "reveal": step_spec.get("reveal", False),
+        "recognition": None if checked["skipped"] else tour.recognition(song, step_spec.get("recognition")),
+        "skipped": checked["skipped"],
+        "adapted": checked["adapted"],
     }
 
 

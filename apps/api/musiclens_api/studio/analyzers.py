@@ -294,23 +294,37 @@ def _audio_file(song: Song, track: dict):
 
 
 def run_sonority(song: Song, params: dict) -> dict:
+    """Evolution over the whole region by windows, plus a detailed reading of at most SONORITY_MAX_SECONDS that
+    starts at `time` (or at the start of the region): the user can move the detail along the evolution."""
     require_analysis(song)
     start, end = region(song, params)
-    end = min(end, start + SONORITY_MAX_SECONDS)
     track = _audio_track(song, params.get("trackKey") or "original")
-    stereo, rate = spectrum.read_region(_audio_file(song, track), start, end)
+    path = _audio_file(song, track)
+    detail_start = min(max(float(params.get("time") or start), start), max(start, end - 1))
+    detail_end = min(end, detail_start + SONORITY_MAX_SECONDS)
+    stereo, rate = spectrum.read_region(path, detail_start, detail_end)
     description = spectrum.describe_sonority(stereo, rate)
+    evolution = spectrum.sonority_evolution(path, start, end)
+    coverage = evolution["coverage"]
+    limitations = [
+        "Son medidas de la señal. Las hipótesis de diseño sonoro no recuperan el preset original.",
+        "El centroide espectral se relaciona con el brillo, pero no es el brillo percibido.",
+        f"La evolución cubre toda la región en ventanas de {coverage['windowSeconds']:.1f} s; cada ventana se mide "
+        f"sobre una muestra central ({coverage['share'] * 100:.0f} % del audio de la región).",
+    ]
+    if end - start > SONORITY_MAX_SECONDS:
+        limitations.append(f"El detalle (espectrograma, envolvente, estéreo) cubre {SONORITY_MAX_SECONDS} s a partir de "
+                           f"{detail_start:.1f} s: elige otra ventana de la evolución para moverlo.")
     return {
         "start": start,
         "end": end,
+        "detail": {"start": detail_start, "end": detail_end},
         "trackKey": track["key"],
         "label": track["label"],
         "spectrogram": spectrum.spectrogram(stereo.mean(axis=1), rate),
         **description,
-        "limitations": [
-            "Son medidas de la señal. Las hipótesis de diseño sonoro no recuperan el preset original.",
-            f"Se analizan como máximo {SONORITY_MAX_SECONDS} s por petición.",
-        ],
+        "evolution": evolution,
+        "limitations": limitations,
     }
 
 
@@ -491,7 +505,7 @@ ANALYZERS: dict[str, Analyzer] = {
             "rhythm", "rhythm", "¿Cómo está organizado el ritmo y qué lo hace respirar?", ("notes", "beats", "onsets"),
             "Patrones plegados en semicorcheas, microtiming y coincidencia bajo-percusión",
             ("patterns", "microtiming", "bassDrums", "polyrhythm"), ("Depende de la rejilla detectada",),
-            ("rhythm",), "1", dependencies=("beats", "transcription"), parameters=REGION,
+            ("rhythm",), "2", dependencies=("beats", "transcription"), parameters=REGION,
             actions=("loop_region", "set_playback_speed"), experiments=("simplify_pattern", "change_subdivision"),
             run=run_rhythm,
         ),
@@ -503,11 +517,12 @@ ANALYZERS: dict[str, Analyzer] = {
         ),
         Analyzer(
             "sonority", "sonority", "¿Cómo está construido este sonido?", ("audio",),
-            "STFT: centroide, ancho de banda, planitud, envolvente, estéreo y resonancias",
-            ("measurements", "spectrogram", "spectrum", "envelope", "hypotheses"),
+            "STFT por ventanas en toda la región (evolución) y detalle: centroide, ancho de banda, planitud, "
+            "envolvente, estéreo y resonancias",
+            ("measurements", "spectrogram", "spectrum", "envelope", "hypotheses", "evolution", "detail"),
             ("No recupera parámetros de síntesis",), ("sound-lab",), "1", dependencies=("separation",),
-            parameters={**REGION, "trackKey": "Pista con audio"}, actions=("audition_frequency_band",),
-            experiments=("brightness_filter",), cacheable=False, run=run_sonority,
+            parameters={**REGION, "trackKey": "Pista con audio", "time": "Inicio del detalle en segundos (opcional)"},
+            actions=("audition_frequency_band",), experiments=("brightness_filter",), cacheable=False, run=run_sonority,
         ),
         Analyzer(
             "register", "register", "¿Qué espacio ocupa cada instrumento?", ("notes", "stems"),
@@ -557,6 +572,46 @@ def _register_native() -> None:
 
 
 _register_native()
+
+
+def _register_pedagogy() -> None:
+    """Composition Insights, Story and Relationships read other analyzers, hence the late import."""
+    from .insights import run_insights
+    from .story import run_relationships, run_story
+
+    for analyzer in (
+        Analyzer(
+            "insights", "insights", "¿Qué decisiones compositivas muestran los datos de esta pieza?",
+            ("layers", "harmony", "motifs", "features", "sections"),
+            "Detectores por técnica del registro versionado (techniques.py) con condiciones explícitas",
+            ("insights", "skipped", "notFound"),
+            ("Solo se emiten insights con evidencia; si falta, se plantea una pregunta o no se dice nada",),
+            ("insights", "composition-story"), "1",
+            dependencies=("layers", "energy", "harmony", "voices", "register", "motif-transformations",
+                          "transitions", "negative-space", "development"),
+            run=run_insights,
+        ),
+        Analyzer(
+            "story", "development", "¿Cómo se cuenta la pieza en el tiempo?",
+            ("sections", "events", "motifs", "features"),
+            "Acontecimientos a escala macro, media y micro, y mapa por secciones de lo que permanece y cambia",
+            ("events", "sections", "answers"), ("Mezcla medidas e interpretaciones, cada una etiquetada",),
+            ("composition-story",), "2", dependencies=("layers", "development", "energy", "negative-space", "insights"),
+            run=run_story,
+        ),
+        Analyzer(
+            "relationships", "layers", "¿Cómo conviven estas capas?", ("notes", "activity"),
+            "Por pares: actividad, registro, coincidencia de ataques y función, con ejemplos localizados",
+            ("tracks", "pairs"), ("No es un diagnóstico: describe y propone escuchar",), ("relationships",), "1",
+            dependencies=("layers",), parameters={**REGION, "trackKeys": "Pistas (dos o más)"},
+            actions=("solo", "mute", "play_layer_sequence"), experiments=("remove_layer", "shift_register"),
+            run=run_relationships,
+        ),
+    ):
+        ANALYZERS[analyzer.id] = analyzer
+
+
+_register_pedagogy()
 
 # Dimensions named in the specification that are served by an analyzer with another id.
 DIMENSION_ALIASES = {"tension": "energy", "density": "layers", "sound": "sonority", "anatomy": "anatomy"}

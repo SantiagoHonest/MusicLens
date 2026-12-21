@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from . import catalog, learning
 from .analyzers import ANALYZERS
 from .presentation import schema as presentation_schema
@@ -120,9 +122,15 @@ PROMPT_TASK = (
 )
 
 
+def prompt_name(path: dict) -> str:
+    """ASCII prompt name: the letter may hold symbols (10′) that MCP clients mishandle."""
+    letter = re.sub(r"[^a-z0-9]", "", path["letter"].lower())
+    return f"ruta_{letter}_{path['id'].replace('-', '_')}"
+
+
 def learning_prompts() -> dict[str, tuple[str, str]]:
     return {
-        f"ruta_{path['letter'].lower()}_{path['id'].replace('-', '_')}": (
+        prompt_name(path): (
             f"Ruta {path['letter']}: {path['title']}",
             PROMPT_TASK.format(title=path["title"], objective=path["objective"], path_id=path["id"]),
         )

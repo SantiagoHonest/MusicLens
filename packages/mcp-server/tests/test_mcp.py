@@ -118,7 +118,7 @@ async def test_prompts_and_resources(song):
     async with connect() as client:
         prompts = {p.name for p in (await client.list_prompts()).prompts}
         # 4 general + 10 learning paths + 10 native paths + 8 SynthMate prompts
-        assert "escucha_guiada" in prompts and "sm_experimento" in prompts and len(prompts) == 32
+        assert "escucha_guiada" in prompts and "sm_experimento" in prompts and "ruta_10_estudio_breve" in prompts and len(prompts) == 34
         prompt = await client.get_prompt("escucha_guiada", {"projectId": song["id"]})
         assert song["id"] in prompt.messages[0].content.text
         resources = (await client.list_resources()).resources

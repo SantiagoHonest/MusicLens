@@ -1,26 +1,47 @@
 <script setup lang="ts">
-/** Guided learning: pick a path (A–J), follow its steps, answer, and close with a summary. No AI needed. */
+/**
+ * Guided learning without AI: the complete tour, the 10-minute session and the thematic paths share one engine.
+ * A session can be resumed, steps can be skipped or revisited, and every stop opens real views, regions and
+ * listening inside the workspace.
+ */
+import { Notify } from 'quasar'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { api } from '@/api/client'
+import PathPicker from './learning/PathPicker.vue'
+import StepCard from './learning/StepCard.vue'
 import { useLearningStore } from '@/stores/learning'
 import { useSongStore } from '@/stores/song'
 
 const learning = useLearningStore()
 const song = useSongStore()
+const router = useRouter()
 const { t } = useI18n()
-const answer = ref('')
 const summary = ref('')
 
 const step = computed(() => learning.step)
-const unfinished = computed(() => learning.sessions.filter((item) => item.status === 'active'))
+const isNative = computed(() => song.project?.sourceType === 'synthmate')
+const steps = computed(() => learning.session?.steps ?? [])
 
 async function start(pathId: string): Promise<void> {
   if (song.id) await learning.startPath(song.id, pathId)
 }
 
-async function send(): Promise<void> {
-  await learning.answer(answer.value)
-  answer.value = ''
+/** An original exercise with this technique (it never reuses the song's notes), over the step's region. */
+async function createExercise(technique: string): Promise<void> {
+  const region = step.value?.presentation.region ?? null
+  try {
+    await api.post('/exercises', { projectId: song.id, technique, start: region?.start ?? null, end: region?.end ?? null })
+    Notify.create({ message: t('exercises.created'), actions: [{ label: t('app.exercises'), color: 'white', handler: () => void router.push('/exercises') }] })
+  } catch (error) {
+    Notify.create({ type: 'negative', message: (error as Error).message })
+  }
+}
+
+function stepLabel(index: number): string {
+  const item = steps.value[index]
+  return item?.stop ? `${item.stop.number}. ${item.stop.label}` : `${index + 1}. ${item?.title ?? ''}`
 }
 
 onMounted(async () => {
@@ -31,35 +52,28 @@ onMounted(async () => {
 
 <template>
   <section class="learning">
-    <template v-if="!learning.session">
-      <div v-if="unfinished.length" class="resume">
-        <span class="label">{{ t('studio.learning.resume') }}</span>
-        <button v-for="item in unfinished" :key="item.id" class="btn quiet small" @click="learning.resume(item)">{{ item.title }} · {{ item.current + 1 }}/{{ item.steps.length }}</button>
-      </div>
-      <span class="label">{{ t('studio.learning.paths') }}</span>
-      <button v-for="path in learning.paths" :key="path.id" class="path" @click="start(path.id)">
-        <span class="letter">{{ path.letter }}</span>
-        <span><strong>{{ path.title }}</strong><span class="meta">{{ path.objective }}</span></span>
-      </button>
-    </template>
+    <PathPicker v-if="!learning.session" :paths="learning.paths" :sessions="learning.sessions" :native="isNative" @start="start" @resume="learning.resume" />
     <template v-else>
       <header>
         <span class="label">{{ learning.session.title }} · {{ learning.progress.done }}/{{ learning.progress.total }}</span>
         <progress :value="learning.progress.done" :max="learning.progress.total" />
+        <nav class="dots" :aria-label="t('learning.steps')">
+          <button
+            v-for="(item, index) in steps" :key="index" class="dot" :class="{ done: item.done, skipped: item.skipped }"
+            :aria-current="index === learning.session.current ? 'step' : undefined" :title="stepLabel(index)" :aria-label="stepLabel(index)"
+            @click="learning.goTo(index)"
+          />
+        </nav>
       </header>
-      <article v-if="step" class="step">
-        <span class="chip">{{ t(`studio.learning.phases.${step.phase}`) }}</span>
-        <strong>{{ step.title }}</strong>
-        <p>{{ step.prompt }}</p>
-        <p v-if="step.answer" class="meta">{{ t('studio.learning.yourAnswer') }}: {{ step.answer }}</p>
-        <template v-if="step.completion === 'answered'">
-          <textarea v-model="answer" class="input" rows="3" :placeholder="t('studio.learning.answerHint')" />
-          <button class="btn small" :disabled="!answer.trim()" @click="send">{{ t('studio.learning.saveAnswer') }}</button>
-        </template>
-      </article>
+      <StepCard
+        v-if="step" :key="`${learning.session.id}-${step.index}`" :step="step" :revealed="learning.isRevealed(step.index)" :paths="learning.paths"
+        @reveal="learning.reveal()" @relisten="learning.relisten()" @answer="learning.answer($event)" @open-path="start" @create-exercise="createExercise"
+      />
       <div class="row">
         <button class="btn quiet small" :disabled="learning.session.current === 0" @click="learning.previous()">{{ t('studio.learning.previous') }}</button>
-        <button v-if="learning.session.current < learning.session.steps.length - 1" class="btn primary small" @click="learning.next()">{{ t('studio.learning.next') }}</button>
+        <button v-if="learning.session.current < steps.length - 1" class="btn primary small" @click="learning.next()">
+          {{ step?.skipped ? t('learning.skip') : t('studio.learning.next') }}
+        </button>
       </div>
       <details v-if="learning.session.status === 'active'">
         <summary class="meta">{{ t('studio.learning.finish') }}</summary>
@@ -67,7 +81,7 @@ onMounted(async () => {
         <button class="btn small" @click="learning.finish(summary)">{{ t('studio.learning.finish') }}</button>
       </details>
       <p v-else class="meta">{{ t('studio.learning.finished') }} {{ learning.session.summary }}</p>
-      <button class="btn quiet small" @click="learning.close()">{{ t('studio.learning.back') }}</button>
+      <button class="btn quiet small" @click="learning.close()">{{ t('learning.change') }}</button>
       <p v-if="learning.error" class="notice error">{{ learning.error }}</p>
     </template>
   </section>
@@ -75,10 +89,13 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 .learning { display: grid; gap: var(--space-2); padding: var(--space-3); }
-.resume { display: grid; gap: 4px; justify-items: start; }
-.path { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--panel-2); text-align: left; cursor: pointer; > span:last-child { display: grid; gap: 2px; } &:hover { border-color: var(--border-strong); } }
-.letter { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: var(--radius-s); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 header { display: grid; gap: 4px; progress { width: 100%; accent-color: var(--accent); } }
-.step { display: grid; gap: 6px; padding: var(--space-2); border-left: 2px solid var(--accent); }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dot {
+  width: 12px; height: 12px; padding: 0; border: 1px solid var(--border-strong); border-radius: 50%; background: none; cursor: pointer;
+  &.done { background: var(--accent); border-color: var(--accent); }
+  &.skipped { border-style: dashed; }
+  &[aria-current='step'] { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
 .row { display: flex; gap: 4px; }
 </style>

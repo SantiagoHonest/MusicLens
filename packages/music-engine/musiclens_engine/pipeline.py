@@ -540,7 +540,7 @@ class Pipeline:
                     {"algorithm": "novelty"},
                 )
             )
-        names = {"rms_db": "nivel", "centroid": "brillo", "band_low": "graves"}
+        names = {"rms_db": "nivel", "centroid": "centroide espectral (brillo)", "band_low": "graves"}
         for change in spectral_changes(self.state.features, self.state.duration):
             direction = "Sube" if change["after"] > change["before"] else "Baja"
             events.append(

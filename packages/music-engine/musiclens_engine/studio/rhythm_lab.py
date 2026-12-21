@@ -10,7 +10,8 @@ from collections import Counter
 
 import numpy as np
 
-SUBDIVISIONS = 4
+from .. import meter
+
 DETECTION_ERROR_MS = 90
 
 
@@ -27,17 +28,26 @@ def _bars(beats: list[dict], start: float, end: float) -> list[tuple[list[float]
     return bars
 
 
-def place_onsets(onsets: list[dict], bars: list[tuple[list[float], int]]) -> list[dict]:
+def _positions(onsets: list[dict], bars: list[tuple[list[float], int]]) -> list[float]:
+    """Onset positions in beats from their bar's downbeat, to choose the subdivision."""
+    found = []
+    for edges, _ in bars:
+        found += [float(np.interp(o["time"], edges, np.arange(len(edges))))
+                  for o in onsets if edges[0] - 0.05 <= o["time"] < edges[-1] - 0.05]
+    return found
+
+
+def place_onsets(onsets: list[dict], bars: list[tuple[list[float], int]], subdivisions: int) -> list[dict]:
     """Position of each onset in its bar: step on the grid and signed deviation in milliseconds."""
     placed = []
     for number, (edges, beats_per_bar) in enumerate(bars):
-        steps = beats_per_bar * SUBDIVISIONS
+        steps = beats_per_bar * subdivisions
         for onset in onsets:
             if not edges[0] - 0.05 <= onset["time"] < edges[-1] - 0.05:
                 continue
             position = float(np.interp(onset["time"], edges, np.arange(len(edges))))
-            step = int(round(position * SUBDIVISIONS))
-            grid_time = float(np.interp(step / SUBDIVISIONS, np.arange(len(edges)), edges))
+            step = int(round(position * subdivisions))
+            grid_time = float(np.interp(step / subdivisions, np.arange(len(edges)), edges))
             placed.append(
                 {
                     "bar": number,
@@ -62,8 +72,9 @@ def layer_pattern(onsets: list[dict], bars: list[tuple[list[float], int]]) -> di
     if not bars:
         return None
     beats_per_bar = Counter(n for _, n in bars).most_common(1)[0][0]
-    steps = beats_per_bar * SUBDIVISIONS
-    placed = place_onsets(onsets, bars)
+    subdivisions = meter.choose_subdivision(_positions(onsets, bars))
+    steps = beats_per_bar * subdivisions
+    placed = place_onsets(onsets, bars, subdivisions)
     hits = np.zeros(steps)
     deviations: list[list[float]] = [[] for _ in range(steps)]
     velocities: list[list[float]] = [[] for _ in range(steps)]
@@ -78,7 +89,8 @@ def layer_pattern(onsets: list[dict], bars: list[tuple[list[float], int]]) -> di
     suspicious = [i for i in placed if abs(i["deviationMs"]) > DETECTION_ERROR_MS]
     return {
         "beatsPerBar": beats_per_bar,
-        "subdivisions": SUBDIVISIONS,
+        "subdivisions": subdivisions,
+        "syncopation": _syncopation(placed, len(bars), beats_per_bar, subdivisions),
         "bars": len(bars),
         "strength": (hits / max(len(bars), 1)).round(3).tolist(),
         "accent": [round(float(np.mean(v)), 1) if v else None for v in velocities],
@@ -91,6 +103,20 @@ def layer_pattern(onsets: list[dict], bars: list[tuple[list[float], int]]) -> di
         "possibleDetectionErrors": suspicious[:20],
         "onsets": placed[:2000],
     }
+
+
+def _syncopation(placed: list[dict], bar_count: int, beats_per_bar: int, subdivisions: int) -> dict:
+    """Metric syncopation over bars of the common length; the accent is checked when velocities exist."""
+    steps = beats_per_bar * subdivisions
+    bars: list[set[int]] = [set() for _ in range(bar_count)]
+    velocities: dict[tuple[int, int], float] = {}
+    for item in placed:
+        if item["step"] < steps:
+            bars[item["bar"]].add(item["step"])
+            if item["velocity"] is not None:
+                key = (item["bar"], item["step"])
+                velocities[key] = max(velocities.get(key, 0.0), float(item["velocity"]))
+    return meter.summarize(bars, meter.metric_weights(beats_per_bar, subdivisions), velocities or None)
 
 
 def coincidence(a: list[float], b: list[float], tolerance: float = 0.04) -> float | None:
@@ -159,7 +185,10 @@ def analyze_rhythm(layers: list[dict], beats: list[dict], start: float, end: flo
         "layers": readings,
         "bassDrums": interaction,
         "limitations": [
-            "La rejilla depende del pulso y los compases detectados.",
+            "La rejilla depende del pulso y los compases detectados; la subdivisión (binaria o ternaria) se elige "
+            "según dónde caen los ataques.",
+            "La síncopa usa pesos métricos: un ataque débil seguido de silencio en una posición más fuerte. Sin "
+            "velocidades no se comprueba el acento.",
             f"Desviaciones de más de {DETECTION_ERROR_MS} ms aisladas se marcan como posible error de detección.",
         ],
     }

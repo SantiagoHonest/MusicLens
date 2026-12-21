@@ -188,3 +188,25 @@ def test_sonority_of_a_pure_tone(tmp_path):
     bands = spectrum.band_energy_over_time(path)
     loudest = int(np.argmax(bands["db"].mean(axis=0)))
     assert spectrum.BAND_CENTERS[loudest] == 500
+
+
+def test_sound_evolution_covers_the_whole_region_with_bounded_cost(tmp_path):
+    import soundfile
+
+    rate = 22050
+    seconds = 120
+    t = np.arange(seconds * rate) / rate
+    # A tone that rises from 300 Hz to 3000 Hz: the centroid must follow it to the end, not stop at 45 s.
+    frequency = 300 + 2700 * t / seconds
+    tone = 0.3 * np.sin(2 * np.pi * np.cumsum(frequency) / rate)
+    path = tmp_path / "rise.wav"
+    soundfile.write(str(path), tone.astype(np.float32), rate)
+
+    windows = spectrum.evolution_windows(0, seconds)
+    assert windows[0][0] == 0 and abs(windows[-1][1] - seconds) < 1e-6 and len(windows) <= spectrum.MAX_WINDOWS
+    result = spectrum.sonority_evolution(path, 0, seconds)
+    centroids = [w["centroidHz"] for w in result["windows"]]
+    assert centroids[-1] > 2 * centroids[0]
+    assert result["windows"][-1]["end"] == seconds
+    assert result["coverage"]["sampledSeconds"] <= spectrum.MAX_WINDOWS * spectrum.SAMPLE_SECONDS
+    assert 0 < result["coverage"]["share"] <= 1

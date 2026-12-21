@@ -414,3 +414,49 @@ class ConnectCommand(Base):
     requested_by: Mapped[str] = mapped_column(String(20), default="mentor")
     requested_at: Mapped[str] = mapped_column(String(40), default=now)
     updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+# --- Pedagogy: insight feedback and listening scripts -------------------------------------------------------------
+
+
+class InsightFeedback(Base):
+    """What the user said about a Composition Insight. Keyed by the insight's stable id, so it survives re-analysis."""
+
+    __tablename__ = "insight_feedback"
+
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    insight_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    status: Mapped[str | None] = mapped_column(String(12))  # confirmed | rejected | unsure
+    title: Mapped[str | None] = mapped_column(String(200))
+    note: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class ListeningScript(Base):
+    """A commented listening (ListeningScript v1): cues over the song's own seconds, kept per project.
+
+    `run_id` and `fingerprint` say which analysis and corrections it was written for: when they change the
+    script is marked stale, but it stays readable. `state` holds the runtime progress (seen, pinned, saved cues).
+    """
+
+    __tablename__ = "listening_scripts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(36))
+    revision: Mapped[int | None] = mapped_column(Integer)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    schema_version: Mapped[str] = mapped_column(String(8), default="1")
+    title: Mapped[str] = mapped_column(String(200))
+    focus: Mapped[str] = mapped_column(String(40))
+    style: Mapped[str] = mapped_column(String(20))
+    level: Mapped[str] = mapped_column(String(20), default="breve")
+    density: Mapped[str] = mapped_column(String(20), default="equilibrada")
+    generator: Mapped[str] = mapped_column(String(20), default="rules")  # rules | mentor | user
+    author: Mapped[str] = mapped_column(String(20), default="user")
+    config: Mapped[dict] = mapped_column(JSON, default=dict)
+    cues: Mapped[list] = mapped_column(JSON, default=list)
+    limitations: Mapped[list] = mapped_column(JSON, default=list)
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)

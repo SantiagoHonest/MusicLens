@@ -199,3 +199,18 @@ def test_empty_project(api, fixture_folder):
     assert api.post("exports", json={"projectId": project["id"], "format": "midi"}).status_code == 422
     assert api.post("exports", json={"projectId": project["id"], "format": "markdown"}).status_code == 200
     api.delete(f"projects/{project['id']}")
+
+
+def test_function_editor_keeps_the_estimate_and_can_return_to_it(api, song):
+    key = "midi-file:0"
+    before = next(t for t in get(api, song, "tracks") if t["key"] == key)
+    assert correct(api, song, "track.update", trackKey=key, functions=["ostinato", "pulse"]).status_code == 201
+    edited = next(t for t in get(api, song, "tracks") if t["key"] == key)
+    assert [f["function"] for f in edited["functions"]] == ["ostinato", "pulse"]
+    assert all(f["basis"] == "user" for f in edited["functions"])
+    assert [f["function"] for f in edited["detectedFunctions"]] == [f["function"] for f in before["functions"]]
+    assert correct(api, song, "track.update", trackKey=key, resetFunctions=True).status_code == 201
+    restored = next(t for t in get(api, song, "tracks") if t["key"] == key)
+    assert restored["functions"] == before["functions"] and restored["detectedFunctions"] == []
+    assert correct(api, song, "track.update", trackKey=key, functions=["unknown"]).status_code == 422
+    undo_all(api, song)

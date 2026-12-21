@@ -1207,6 +1207,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/studio/techniques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Techniques */
+        get: operations["get_techniques_api_v1_studio_techniques_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Insights */
+        get: operations["list_insights_api_v1_projects__project_id__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/insights/{insight_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Insight */
+        patch: operations["update_insight_api_v1_projects__project_id__insights__insight_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/insights/{insight_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Insight */
+        post: operations["save_insight_api_v1_projects__project_id__insights__insight_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app": {
         parameters: {
             query?: never;
@@ -2109,6 +2177,15 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** FeedbackRequest */
+        FeedbackRequest: {
+            /** Status */
+            status?: ("confirmed" | "rejected" | "unsure") | null;
+            /** Title */
+            title?: string | null;
+            /** Note */
+            note?: string | null;
+        };
         /** FindingRequest */
         FindingRequest: {
             /**
@@ -2663,6 +2740,13 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** SaveInsightRequest */
+        SaveInsightRequest: {
+            /** Application */
+            application?: string | null;
+            /** Reflection */
+            reflection?: string | null;
+        };
         /** SectionOut */
         SectionOut: {
             /** Id */
@@ -2806,6 +2890,12 @@ export interface components {
              * @default []
              */
             functions: components["schemas"]["FunctionOut"][];
+            /**
+             * Detectedfunctions
+             * @description The estimate, kept when the user replaced it
+             * @default []
+             */
+            detectedFunctions: components["schemas"]["FunctionOut"][];
             /**
              * Family
              * @default unclassified
@@ -5608,6 +5698,142 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_techniques_api_v1_studio_techniques_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_insights_api_v1_projects__project_id__insights_get: {
+        parameters: {
+            query?: {
+                technique?: string | null;
+                start?: number | null;
+                end?: number | null;
+                includeRejected?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_insight_api_v1_projects__project_id__insights__insight_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                insight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_insight_api_v1_projects__project_id__insights__insight_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                insight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveInsightRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

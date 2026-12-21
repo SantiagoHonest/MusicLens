@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import HelpLayer from '@/components/help/HelpLayer.vue'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import { useLibraryStore } from '@/stores/library'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -38,6 +39,7 @@ function useWindowWidth() {
     <main class="main">
       <RouterView />
     </main>
+    <HelpLayer />
   </div>
 </template>
 

@@ -6,12 +6,15 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Chord, Section, SongEvent, Track } from '@/api/types'
+import { keepNativeMenu } from '@/help/context'
+import { useHelpStore } from '@/stores/help'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { mainRole, ROLES } from '@/utils/music'
 import { formatTime, snapToBeat } from '@/utils/time'
 import ChordsBand from './ChordsBand.vue'
+import FunctionEditor from './FunctionEditor.vue'
 import OverviewMap from './OverviewMap.vue'
 import SectionsBand from './SectionsBand.vue'
 import TimelineRuler from './TimelineRuler.vue'
@@ -22,6 +25,7 @@ const emit = defineEmits<{ pickSection: [section: Section]; pickChord: [chord: C
 const song = useSongStore()
 const player = usePlayerStore()
 const workspace = useWorkspaceStore()
+const help = useHelpStore()
 const { t } = useI18n()
 
 // Narrow screens keep more room for the lanes.
@@ -29,6 +33,7 @@ const HEADER_WIDTH = window.innerWidth < 700 ? 132 : 220
 const ROW = 56
 const TALL_ROW = 100
 const laneMeasure = ref<HTMLElement>()
+const editingTrackKey = ref<string | null>(null)
 const rowsElement = ref<HTMLElement>()
 let observer: ResizeObserver | null = null
 
@@ -56,6 +61,7 @@ const rows = computed<Row[]>(() => {
   ])
 })
 
+const editingTrack = computed(() => song.tracks.find((track) => track.key === editingTrackKey.value) ?? null)
 const dimmedKeys = computed(() => new Set(song.tracks.filter((track) => player.levelOf(track) === 0).map((track) => track.key)))
 const playheadX = computed(() => workspace.timeToX(player.position))
 const visibleEvents = computed(() =>
@@ -85,6 +91,21 @@ function trackKeyAt(clientY: number): string | null {
   const element = document.elementsFromPoint(laneMeasure.value!.getBoundingClientRect().left + 2, clientY)
     .find((node) => (node as HTMLElement).dataset?.trackKey) as HTMLElement | undefined
   return element?.dataset.trackKey ?? null
+}
+
+/** Right click on a lane: its track and the region under the pointer (the selection holding it, or its section). */
+function openLaneMenu(event: MouseEvent, track: Track): void {
+  if (keepNativeMenu(event)) return
+  event.preventDefault()
+  const time = timeAt(event.clientX, false)
+  const selection = workspace.selection
+  const region = selection && time >= selection.start && time <= selection.end
+    ? selection
+    : song.sections.find((section) => time >= section.start && time < section.end) ?? null
+  help.openMenu(
+    { help: 'control.track', trackKey: track.key, label: track.label, ...(region ? { start: region.start, end: region.end } : {}) },
+    { x: event.clientX, y: event.clientY },
+  )
 }
 
 function startSelection(event: PointerEvent): void {
@@ -189,12 +210,13 @@ watch(() => player.position, (position) => {
         <template v-for="row in rows" :key="row.key">
           <div v-if="row.type === 'group'" class="group label">{{ row.label }}</div>
           <div v-else class="row" :data-track-key="row.key">
-            <TrackHeader :track="row.track" :height="row.height" />
-            <div class="lane" :data-track-key="row.key" @pointerdown="startSelection" @dblclick="openDetail(row.key)">
+            <TrackHeader :track="row.track" :height="row.height" @edit-functions="editingTrackKey = $event.key" />
+            <div class="lane" :data-track-key="row.key" @pointerdown="startSelection" @dblclick="openDetail(row.key)" @contextmenu="openLaneMenu($event, row.track)">
               <TrackLane :track="row.track" :height="row.height" :view="workspace.view" :dimmed="dimmedKeys.has(row.key)" />
             </div>
           </div>
         </template>
+        <FunctionEditor :track="editingTrack" @close="editingTrackKey = null" />
         <p v-if="!rows.length" class="empty meta">{{ workspace.view === 'midi' ? t('detail.noNotes') : t('workspace.stemsMissing') }}</p>
       </div>
     </div>

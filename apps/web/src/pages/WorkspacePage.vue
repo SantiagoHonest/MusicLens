@@ -2,7 +2,7 @@
 import { Notify } from 'quasar'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import type { Chord, Section } from '@/api/types'
 import ResizeHandle from '@/components/common/ResizeHandle.vue'
 import LiveLayers from '@/components/connect/LiveLayers.vue'
@@ -15,7 +15,11 @@ import SidePanel from '@/components/side/SidePanel.vue'
 import TimelineView from '@/components/timeline/TimelineView.vue'
 import AnalyseDialog from '@/components/workspace/AnalyseDialog.vue'
 import AnalysisBanner from '@/components/workspace/AnalysisBanner.vue'
+import TourInvite from '@/components/studio/TourInvite.vue'
+import ListeningCompanion from '@/components/companion/ListeningCompanion.vue'
 import ExportDialog from '@/components/workspace/ExportDialog.vue'
+import { findEntry } from '@/manual/content'
+import { openTool } from '@/manual/tools'
 import ReferenceDialog from '@/components/workspace/ReferenceDialog.vue'
 import TransportBar from '@/components/workspace/TransportBar.vue'
 import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
@@ -26,6 +30,8 @@ import { useExperimentsStore } from '@/stores/experiments'
 import { useLibraryStore } from '@/stores/library'
 import { useListeningStore } from '@/stores/listening'
 import { usePlayerStore } from '@/stores/player'
+import { useCompanionStore } from '@/stores/companion'
+import { useNotebookStore } from '@/stores/notebook'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore, type View } from '@/stores/workspace'
@@ -39,7 +45,10 @@ const library = useLibraryStore()
 const studio = useStudioStore()
 const experiments = useExperimentsStore()
 const listening = useListeningStore()
+const notebook = useNotebookStore()
+const companion = useCompanionStore()
 const router = useRouter()
+const route = useRoute()
 const { t } = useI18n()
 
 const exporting = ref(false)
@@ -56,6 +65,7 @@ const stageSignature = computed(() => JSON.stringify(Object.entries(job.value?.s
 const views = computed<View[]>(() => ['audio', 'midi', 'composition'])
 /** Live Studio workspaces add the SynthMate bar and the live layers beside the labs. */
 const isLive = computed(() => studio.currentWorkspace?.kind === 'live' && song.project?.sourceType === 'synthmate')
+const isListen = computed(() => studio.currentWorkspace?.kind === 'listen')
 
 useUiBridge()
 
@@ -64,13 +74,24 @@ async function load(): Promise<void> {
   loadError.value = null
   player.resetForSong()
   workspace.resetForSong()
+  companion.reset()
   try {
     await Promise.all([song.open(props.id), studio.openProject(props.id)])
     loaded.value = true
+    notebook.openPending(props.id).catch((error: Error) => console.warn('Notebook entry was not reopened', error.message))
+    openRequestedTool()
     experiments.load(props.id).catch((error: Error) => console.warn('Experiments were not loaded', error.message))
   } catch (error) {
     loadError.value = (error as Error).message
   }
+}
+
+/** «Abrir herramienta» from the manual arrives as ?tool=<entry id>: open it once, then drop the query. */
+function openRequestedTool(): void {
+  const entry = typeof route.query.tool === 'string' ? findEntry(route.query.tool) : null
+  if (!entry) return
+  openTool(entry)
+  void router.replace({ query: {} })
 }
 
 function pickSection(section: Section): void {
@@ -170,6 +191,7 @@ watch(() => job.value?.status, (status, previous) => {
     <WorkspaceHeader @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" />
     <TransportBar />
     <AnalysisBanner @retry="retry" @analyse="analysing = true" />
+    <TourInvite />
 
     <div class="body">
       <WorkspaceRail v-if="!compact" />
@@ -189,6 +211,7 @@ watch(() => job.value?.status, (status, previous) => {
         <LiveStudioBar v-if="isLive" />
         <div ref="overviewHost" class="overview"><OverviewMap :width="overviewWidth" mode="select" /></div>
         <div v-if="isLive" class="labs live-row"><LiveLayers /><LabHost /></div>
+        <div v-else-if="isListen" class="labs"><ListeningCompanion /></div>
         <div v-else class="labs"><LabHost /></div>
       </div>
       <div v-else class="center">

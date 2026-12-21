@@ -228,5 +228,6 @@ def describe_relationship(rel: dict) -> list[str]:
     if rel["alternationShare"] and rel["alternationShare"] > 0.3:
         sentences.append(f"Se alternan: el {rel['alternationShare']:.0%} de los ataques suena solo una de las dos.")
     if rel["perfectParallels"]:
-        sentences.append(f"Hay {len(rel['perfectParallels'])} quintas u octavas paralelas candidatas.")
+        sentences.append(f"Hay {len(rel['perfectParallels'])} quintas u octavas paralelas candidatas: son un recurso "
+                         "frecuente en muchos estilos, no un error.")
     return sentences

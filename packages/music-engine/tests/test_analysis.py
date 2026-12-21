@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from musiclens_engine import activity, evaluate, fixtures, harmony, midi_io, motifs, rhythm, roles
+from musiclens_engine import activity, evaluate, fixtures, harmony, meter, midi_io, motifs, rhythm, roles
 from musiclens_engine.compare import compare_regions, describe_region
 from musiclens_engine.transcription import clean_transcription
 from musiclens_engine.types import Beat, Chord, Note
@@ -197,3 +197,52 @@ def test_invalid_midi_is_rejected(tmp_path):
     (tmp_path / "bad.mid").write_bytes(b"MThd nonsense")
     with pytest.raises(ValueError, match="MIDI"):
         midi_io.read_midi(tmp_path / "bad.mid")
+
+
+# --- Metric syncopation -----------------------------------------------------------------
+
+
+def test_metric_weights_rank_downbeat_half_bar_beats_and_offbeats():
+    weights = meter.metric_weights(4, 4)
+    assert weights[0] > weights[8] > weights[4] > weights[2] > weights[1]
+    assert meter.metric_weights(3, 3)[0] > meter.metric_weights(3, 3)[3] > meter.metric_weights(3, 3)[1]
+
+
+def test_straight_eighths_are_offbeat_but_not_syncopated():
+    beats = beat_objects(np.arange(17) * 0.5)
+    onsets = [i * 0.25 for i in range(32)]
+    grid = rhythm.onset_grid(onsets, beats, 0, 8.01)
+    assert grid["offbeatShare"] > 0.4
+    assert grid["syncopation"]["perBar"] == 0 and grid["syncopation"]["steps"] == []
+
+
+def test_offbeat_tied_over_the_beat_is_syncopated():
+    beats = beat_objects(np.arange(17) * 0.5)
+    # Per bar: beat 1, the "and" of 2, then silence on beat 3, attack on beat 4.
+    onsets = [bar * 2 + offset for bar in range(4) for offset in (0.0, 0.75, 1.5)]
+    grid = rhythm.onset_grid(onsets, beats, 0, 8.01)
+    assert 6 in grid["syncopation"]["steps"]
+    assert grid["syncopation"]["perBar"] >= 1
+
+
+def test_attack_tied_over_the_bar_line_is_syncopated():
+    weights = meter.metric_weights(4, 4)
+    events = meter.find_syncopations([{0, 14}, {4}], weights)
+    assert any(e["bar"] == 0 and e["step"] == 14 for e in events)
+
+
+def test_triplets_choose_a_ternary_subdivision():
+    beats = beat_objects(np.arange(17) * 0.5)
+    onsets = [i * 0.5 / 3 for i in range(48)]
+    grid = rhythm.onset_grid(onsets, beats, 0, 8.01)
+    assert grid["subdivisions"] == 3
+    assert grid["syncopation"]["perBar"] == 0
+
+
+def test_accent_is_checked_only_with_velocities():
+    weights = meter.metric_weights(4, 4)
+    bars = [{0, 6, 12}] * 4
+    assert meter.summarize(bars, weights)["accentChecked"] is False
+    loud = {(b, s): (110.0 if s == 6 else 60.0) for b in range(4) for s in (0, 6, 12)}
+    summary = meter.summarize(bars, weights, loud)
+    assert summary["accentChecked"] and summary["accentedShare"] == 1.0

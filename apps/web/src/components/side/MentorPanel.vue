@@ -5,6 +5,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api, readError, readEvents } from '@/api/client'
 import type { MentorMessage, MentorSession, MentorStatus, Range, ToolUse } from '@/api/types'
+import { useHelpStore } from '@/stores/help'
 import { useLibraryStore } from '@/stores/library'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
@@ -17,6 +18,7 @@ const song = useSongStore()
 const library = useLibraryStore()
 const player = usePlayerStore()
 const workspace = useWorkspaceStore()
+const help = useHelpStore()
 const { t } = useI18n()
 
 const status = ref<MentorStatus | null>(null)
@@ -112,6 +114,12 @@ watch(() => song.id, () => {
   messages.value = []
   if (status.value?.running) void loadSessions()
 })
+// A question prepared from the context menu: the user reviews it and sends it.
+watch(() => help.mentorDraft, (question) => {
+  if (!question) return
+  draft.value = question
+  help.mentorDraft = null
+}, { immediate: true })
 </script>
 
 <template>

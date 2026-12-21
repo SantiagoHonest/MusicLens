@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Sound Lab: spectrogram, average spectrum, envelope and stereo image of one source over a short region. */
+/**
+ * Sound Lab: how one source evolves over the whole region (windows), and a detailed reading — spectrogram,
+ * spectrum, envelope, stereo — of up to 45 s that the user moves by choosing a window of the evolution.
+ */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LabFrame from './LabFrame.vue'
@@ -19,9 +22,15 @@ interface SonorityData {
   spectrum: { hz: number[]; db: number[] }
   envelope: { stepSeconds: number; db: number[] }
   hypotheses: { id: string; text: string; confidence: string }[]
+  detail: { start: number; end: number }
+  evolution: {
+    windows: EvolutionWindow[]
+    coverage: { regionSeconds: number; windowSeconds: number; sampledSeconds: number; share: number }
+  }
 }
+interface EvolutionWindow { start: number; end: number; centroidHz: number | null; flatness: number | null; rmsDb: number }
 
-const MAX_SECONDS = 45
+const STRIP_HEIGHT = 56
 const props = defineProps<{ pane: PaneState; index: number }>()
 const lab = useLab()
 const { t } = useI18n()
@@ -31,14 +40,22 @@ const width = useWidth(host)
 
 const audioTracks = computed(() => lab.song.tracks.filter((track) => track.hasAudio))
 const trackKey = computed(() => ((props.pane.params?.trackKey as string[] | string | undefined) ?? 'original').toString())
-/** The analyzer works on at most 45 s: a longer region is cut from its start. */
-const params = computed(() => {
-  const { start, end } = lab.regionParams.value
-  return { start, end: Math.min(end, start + MAX_SECONDS), trackKey: trackKey.value }
-})
+const detailTime = computed(() => (props.pane.params?.time as number | undefined) ?? undefined)
+const params = computed(() => ({ ...lab.regionParams.value, trackKey: trackKey.value, time: detailTime.value }))
 const sonority = useAnalysis<SonorityData>('sonority', params)
 const mode = computed(() => props.pane.mode ?? 'spectrogram')
 const measurements = computed(() => Object.entries(sonority.data.value?.measurements ?? {}))
+const windows = computed(() => sonority.data.value?.evolution.windows ?? [])
+const coverage = computed(() => sonority.data.value?.evolution.coverage ?? null)
+const detail = computed(() => sonority.data.value?.detail ?? null)
+const centroidRange = computed(() => {
+  const values = windows.value.map((w) => w.centroidHz).filter((v): v is number => v !== null)
+  return { low: Math.min(...values, 0), high: Math.max(...values, 1) }
+})
+const rmsRange = computed(() => {
+  const values = windows.value.map((w) => w.rmsDb)
+  return { low: Math.min(...values, -60), high: Math.max(...values, -59) }
+})
 
 function drawSpectrogram(context: CanvasRenderingContext2D, w: number, h: number, data: SonorityData): void {
   // data[bin][frame], bin 0 = lowest frequency; it is drawn with the lows at the bottom.
@@ -107,6 +124,44 @@ function drawStereo(context: CanvasRenderingContext2D, w: number, h: number, m: 
 function chooseTrack(event: Event): void {
   lab.studio.updatePane(props.index, { params: { trackKey: (event.target as HTMLSelectElement).value } })
 }
+
+function windowX(window: EvolutionWindow, w: number): { x: number; width: number } {
+  const region = sonority.data.value!
+  const span = Math.max(region.end - region.start, 1e-6)
+  const x = ((window.start - region.start) / span) * w
+  return { x, width: Math.max(1, ((window.end - window.start) / span) * w - 1) }
+}
+
+function rmsHeight(window: EvolutionWindow): number {
+  const { low, high } = rmsRange.value
+  return Math.max(1, ((window.rmsDb - low) / Math.max(high - low, 1)) * (STRIP_HEIGHT - 4))
+}
+
+function centroidPath(w: number): string {
+  const { low, high } = centroidRange.value
+  return windows.value
+    .filter((window) => window.centroidHz !== null)
+    .map((window, i) => {
+      const { x, width } = windowX(window, w)
+      const y = STRIP_HEIGHT - 2 - ((window.centroidHz! - low) / Math.max(high - low, 1)) * (STRIP_HEIGHT - 6)
+      return `${i ? 'L' : 'M'}${(x + width / 2).toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(' ')
+}
+
+function inDetail(window: EvolutionWindow): boolean {
+  return !!detail.value && window.start < detail.value.end && window.end > detail.value.start
+}
+
+function chooseWindow(window: EvolutionWindow): void {
+  lab.studio.updatePane(props.index, { params: { trackKey: trackKey.value, time: window.start } })
+}
+
+function windowTitle(window: EvolutionWindow): string {
+  return t('studio.sound.windowTitle', {
+    start: window.start.toFixed(1), end: window.end.toFixed(1), centroid: window.centroidHz ?? '—', rms: window.rmsDb,
+  })
+}
 </script>
 
 <template>
@@ -120,7 +175,26 @@ function chooseTrack(event: Event): void {
       </select>
     </template>
     <div ref="host" class="sound">
-      <p v-if="lab.region.value.end - lab.region.value.start > MAX_SECONDS" class="notice">{{ t('studio.sound.cut', { s: MAX_SECONDS }) }}</p>
+      <section v-if="windows.length > 1 && width" class="evolution" :aria-label="t('studio.sound.evolution')">
+        <h3 class="meta label">{{ t('studio.sound.evolution') }}</h3>
+        <svg :width="width" :height="STRIP_HEIGHT" role="img" :aria-label="t('studio.sound.evolutionAria')">
+          <rect
+            v-for="window in windows" :key="window.start" :x="windowX(window, width).x" :y="STRIP_HEIGHT - rmsHeight(window)"
+            :width="windowX(window, width).width" :height="rmsHeight(window)" class="rms hit" :class="{ detail: inDetail(window) }"
+            @click="chooseWindow(window)"
+          >
+            <title>{{ windowTitle(window) }}</title>
+          </rect>
+          <path :d="centroidPath(width)" class="centroid" />
+        </svg>
+        <p class="meta">
+          {{ t('studio.sound.evolutionLegend') }}
+          <template v-if="coverage"> · {{ t('studio.sound.coverage', { window: coverage.windowSeconds, share: Math.round(coverage.share * 100) }) }}</template>
+        </p>
+      </section>
+      <p v-if="detail && sonority.data.value && (detail.start > sonority.data.value.start || detail.end < sonority.data.value.end)" class="meta">
+        {{ t('studio.sound.detail', { start: detail.start.toFixed(1), end: detail.end.toFixed(1) }) }}
+      </p>
       <canvas ref="canvas" :style="{ width: `${width}px`, height: '220px' }" role="img" :aria-label="t(`studio.modes.${mode}`)" />
       <p v-if="mode === 'spectrogram' && sonority.data.value" class="meta num axis">
         {{ Math.round(sonority.data.value.spectrogram.minHz) }} Hz – {{ Math.round(sonority.data.value.spectrogram.maxHz) }} Hz · {{ t('studio.sound.logAxis') }}
@@ -138,7 +212,7 @@ function chooseTrack(event: Event): void {
           </li>
         </ul>
       </div>
-      <button class="btn small" @click="lab.listen({ start: params.start, end: params.end }, trackKey === 'original' ? [] : [trackKey])">{{ t('studio.lab.listen') }}</button>
+      <button v-if="detail" class="btn small" @click="lab.listen(detail, trackKey === 'original' ? [] : [trackKey])">{{ t('studio.lab.listen') }}</button>
     </div>
   </LabFrame>
 </template>
@@ -149,4 +223,9 @@ canvas { display: block; border-radius: var(--radius-s); background: var(--ws); 
 .cols { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: var(--space-4); width: 100%; }
 .measures { display: grid; grid-template-columns: auto auto; gap: 2px var(--space-3); margin: 0; dd { margin: 0; } }
 .hypotheses { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.evolution { display: grid; gap: 4px; width: 100%; }
+.label { margin: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+.rms { fill: var(--panel-2); &.detail { fill: var(--accent-soft); } &:hover { fill: var(--raised); } }
+.centroid { fill: none; stroke: var(--family-melody); stroke-width: 1.5; pointer-events: none; }
+.hit { cursor: pointer; }
 </style>

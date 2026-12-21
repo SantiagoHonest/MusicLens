@@ -17,6 +17,7 @@ interface Pattern {
   patternRepetition: number
   variations: number
   possibleDetectionErrors: unknown[]
+  syncopation: { steps: number[]; perBar: number; accentChecked: boolean; accentedShare: number | null; method: string }
 }
 interface RhythmLayer { key: string; label: string; family: string; onsetCount: number; onsetsPerSecond: number; pattern: Pattern | null; polyrhythm: { ratio: string } | null }
 interface RhythmData { hasBars: boolean; beatSeconds: number; layers: RhythmLayer[]; pulse: { clear: boolean; reason: string | null } }
@@ -29,6 +30,11 @@ const params = computed(() => ({ ...lab.regionParams.value, trackKeys: props.pan
 const rhythm = useAnalysis<RhythmData>('rhythm', params)
 const layers = computed(() => (rhythm.data.value?.layers ?? []).filter((layer) => layer.pattern))
 const showTiming = computed(() => props.pane.params?.showMicrotiming !== false)
+const subdivisionKinds = computed(() => [...new Set(layers.value.map((layer) => layer.pattern!.subdivisions))])
+const legend = computed(() => {
+  const kinds = subdivisionKinds.value.map((n) => t(n === 3 ? 'studio.rhythm.ternary' : 'studio.rhythm.binary'))
+  return t('studio.rhythm.legend', { kind: kinds.join(' / ') || t('studio.rhythm.binary') })
+})
 
 function stepStyle(layer: RhythmLayer, step: number): Record<string, string> {
   const strength = layer.pattern!.strength[step] ?? 0
@@ -53,6 +59,18 @@ function circleDots(layer: RhythmLayer, ring: number): { x: number; y: number; r
   })
 }
 
+function isSyncopated(layer: RhythmLayer, step: number): boolean {
+  return layer.pattern!.syncopation.steps.includes(step)
+}
+
+function syncopationTitle(layer: RhythmLayer): string {
+  const synco = layer.pattern!.syncopation
+  const accent = synco.accentChecked && synco.accentedShare !== null
+    ? t('studio.rhythm.accented', { n: Math.round(synco.accentedShare * 100) })
+    : t('studio.rhythm.noAccent')
+  return `${synco.method} ${accent}`
+}
+
 function timingOffset(ms: number | null): string {
   return ms === null ? '0' : `${Math.max(-12, Math.min(12, ms / 4))}px`
 }
@@ -72,7 +90,7 @@ function timingOffset(ms: number | null): string {
           </button>
           <div class="steps" :style="{ gridTemplateColumns: `repeat(${layer.pattern!.strength.length}, 1fr)` }">
             <span
-              v-for="(_, step) in layer.pattern!.strength" :key="step" class="step" :class="{ beat: step % layer.pattern!.subdivisions === 0 }"
+              v-for="(_, step) in layer.pattern!.strength" :key="step" class="step" :class="{ beat: step % layer.pattern!.subdivisions === 0, synco: isSyncopated(layer, step) }"
               :title="stepTitle(layer, step)"
             >
               <i :style="{ ...stepStyle(layer, step), translate: showTiming ? `${timingOffset(layer.pattern!.microtimingMs[step] ?? null)} 0` : '0' }" />
@@ -80,6 +98,9 @@ function timingOffset(ms: number | null): string {
           </div>
           <span class="meta num stats">
             {{ t('studio.rhythm.repetition', { n: Math.round(layer.pattern!.patternRepetition * 100) }) }} · {{ layer.onsetsPerSecond.toFixed(1) }}/s
+            <span v-if="layer.pattern!.syncopation.perBar > 0" class="kind detection" :title="syncopationTitle(layer)">
+              {{ t('studio.rhythm.syncopation', { n: layer.pattern!.syncopation.perBar }) }}
+            </span>
             <span v-if="layer.polyrhythm" class="kind hypothesis">{{ layer.polyrhythm.ratio }}</span>
             <span v-if="layer.pattern!.possibleDetectionErrors.length" class="kind hypothesis" :title="t('studio.rhythm.detectionErrors')">{{ layer.pattern!.possibleDetectionErrors.length }} ?</span>
           </span>
@@ -90,7 +111,7 @@ function timingOffset(ms: number | null): string {
           <circle v-for="(dot, i) in circleDots(layer, ring)" :key="i" :cx="dot.x" :cy="dot.y" :r="dot.r" :fill="lab.color(layer.key, layer.family)" :fill-opacity="0.2 + dot.on * 0.8" />
         </g>
       </svg>
-      <p class="meta">{{ t('studio.rhythm.legend') }}</p>
+      <p class="meta">{{ legend }}</p>
     </template>
   </LabFrame>
 </template>
@@ -100,6 +121,6 @@ function timingOffset(ms: number | null): string {
 .row { display: grid; grid-template-columns: 140px 1fr auto; gap: var(--space-2); align-items: center; &.faded { opacity: 0.3; } &.emph .name { color: var(--accent); } }
 .name { display: flex; align-items: center; gap: 6px; overflow: hidden; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; }
 .steps { display: grid; gap: 2px; }
-.step { position: relative; height: 18px; border-radius: 2px; background: var(--panel-2); &.beat { box-shadow: inset 1px 0 0 var(--border-strong); } i { position: absolute; inset: 3px; border-radius: 2px; } }
+.step { position: relative; height: 18px; border-radius: 2px; background: var(--panel-2); &.beat { box-shadow: inset 1px 0 0 var(--border-strong); } i { position: absolute; inset: 3px; border-radius: 2px; } &.synco { outline: 1px dashed var(--accent); outline-offset: -1px; } }
 .stats { display: flex; gap: 6px; align-items: center; }
 </style>

@@ -9,6 +9,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { familyColor, trackColor } from '@/utils/music'
 
 const props = defineProps<{ track: Track; height: number }>()
+const emit = defineEmits<{ editFunctions: [track: Track] }>()
 const player = usePlayerStore()
 const song = useSongStore()
 const workspace = useWorkspaceStore()
@@ -40,7 +41,7 @@ function chooseSource(event: Event): void {
 
 <template>
   <div
-    class="header" :class="{ selected, quiet: !audible }" :style="{ height: `${height}px`, '--role': trackColor(track) }"
+    class="header" :class="{ selected, quiet: !audible }" data-help="control.track" :data-ctx-track="track.key" :data-ctx-label="track.label" :style="{ height: `${height}px`, '--role': trackColor(track) }"
     @click="workspace.detailTrackKey = track.key"
   >
     <div class="top">
@@ -52,10 +53,13 @@ function chooseSource(event: Event): void {
         <button class="btn small icon ms" :aria-pressed="soloed" :aria-label="`${t('track.solo')} ${track.label}`" :title="`${t('track.solo')} (⌥ clic: solo exclusivo)`" @click="player.toggleSolo(track, $event.altKey)">S</button>
       </span>
     </div>
-    <div class="roles" :title="roleTitle">
+    <button
+      v-if="track.key !== 'original'" type="button" class="roles" data-help="control.functions" :title="`${roleTitle}\n${t('functionEditor.open')}`"
+      :aria-label="t('functionEditor.openFor', { name: track.label })" @click.stop="emit('editFunctions', track)"
+    >
       <span v-for="fn in track.functions.slice(0, 2)" :key="fn.function" class="chip" :title="fn.reasons.join(' · ')"><span class="dot" :style="{ background: familyColor(fn.family) }" />{{ t(`functions.${fn.function}`) }}</span>
-      <span v-if="!track.roles.length" class="meta">{{ t('roles.none') }}</span>
-    </div>
+      <span v-if="!track.functions.length" class="meta">{{ t('functionEditor.none') }}</span>
+    </button>
     <div v-if="height > 50" class="controls" @click.stop>
       <select v-if="sources.length > 1" class="input source" :value="track.activeSource ?? ''" :aria-label="`${t('track.source')} · ${track.label}`" @change="chooseSource">
         <option v-for="[source, count] in sources" :key="source" :value="source">{{ sourceLabel(source) }} · {{ count }}</option>
@@ -137,6 +141,16 @@ function chooseSource(event: Event): void {
   gap: 4px;
   min-width: 0;
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover .chip {
+    border-color: var(--border-strong);
+  }
 
   .chip {
     padding: 0 6px;

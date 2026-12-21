@@ -6,10 +6,10 @@ from collections import Counter
 
 import numpy as np
 
+from . import meter
 from .features import HOP, SAMPLE_RATE, detect_onsets
 from .types import Beat, Note
 
-SUBDIVISIONS = 4
 # A beat is steady when its length differs less than 12 % from the previous one.
 STEADY_CHANGE = 0.12
 MIN_STEADY_SHARE = 0.7
@@ -156,56 +156,49 @@ def scale_tempo(beats: list[Beat], factor: str) -> list[Beat]:
 
 
 def onset_grid(onsets: list[float], beats: list[Beat], start: float, end: float) -> dict | None:
-    """Fold onsets onto one bar. `strength` is how often each step is hit, from 0 to 1."""
+    """Fold onsets onto one bar. `strength` is how often each step is hit, from 0 to 1. The subdivision (3 or 4
+    steps per beat) comes from the onsets, and syncopation uses metric weights (see `meter`)."""
     inside = [beat for beat in beats if start - 1e-3 <= beat.time < end]
     downbeat_indexes = [i for i, beat in enumerate(inside) if beat.downbeat]
     if len(inside) < 4 or len(downbeat_indexes) < 2:
         return None
     beats_per_bar = Counter(np.diff(downbeat_indexes).tolist()).most_common(1)[0][0]
-    steps = beats_per_bar * SUBDIVISIONS
-    hits, bars = np.zeros(steps), 0
-    placed = []
+    positions_per_bar = _positions_per_bar(onsets, inside, downbeat_indexes, beats_per_bar)
+    if not positions_per_bar:
+        return None
+    subdivisions = meter.choose_subdivision([p for bar in positions_per_bar for p in bar])
+    steps = beats_per_bar * subdivisions
+    bar_sets = [{int(round(p * subdivisions)) % steps for p in bar} for bar in positions_per_bar]
+    hits = np.zeros(steps)
+    for hit in bar_sets:
+        for step in hit:
+            hits[step] += 1
+    placed = [int(round(p * subdivisions)) % steps for bar in positions_per_bar for p in bar]
+    strength = hits / len(bar_sets)
+    return {
+        "beatsPerBar": beats_per_bar,
+        "subdivisions": subdivisions,
+        "bars": len(bar_sets),
+        "strength": strength.round(3).tolist(),
+        "syncopation": meter.summarize(bar_sets, meter.metric_weights(beats_per_bar, subdivisions)),
+        "offbeatShare": round(float(np.mean([s % subdivisions != 0 for s in placed])), 3) if placed else 0.0,
+    }
+
+
+def _positions_per_bar(onsets: list[float], inside: list[Beat], downbeat_indexes: list[int],
+                       beats_per_bar: int) -> list[list[float]]:
+    """For each complete bar, the onset positions in beats from its downbeat (0 <= position < beats_per_bar)."""
+    bars = []
     for first in downbeat_indexes:
         bar = inside[first : first + beats_per_bar + 1]
         if len(bar) < beats_per_bar:
             continue
-        bars += 1
         edges = [beat.time for beat in bar]
         if len(edges) == beats_per_bar:
             edges.append(2 * edges[-1] - edges[-2])
-        seen = set()
-        for onset in onsets:
-            if not edges[0] - 0.04 <= onset < edges[-1] - 0.04:
-                continue
-            position = float(np.interp(onset, edges, np.arange(beats_per_bar + 1)))
-            step = int(round(position * SUBDIVISIONS)) % steps
-            placed.append(step)
-            seen.add(step)
-        for step in seen:
-            hits[step] += 1
-    if not bars:
-        return None
-    strength = hits / bars
-    return {
-        "beatsPerBar": beats_per_bar,
-        "subdivisions": SUBDIVISIONS,
-        "bars": bars,
-        "strength": strength.round(3).tolist(),
-        "syncopation": _syncopation(strength),
-        "offbeatShare": round(float(np.mean([s % SUBDIVISIONS != 0 for s in placed])), 3) if placed else 0.0,
-    }
-
-
-def _syncopation(strength: np.ndarray) -> dict:
-    """A step is a syncopation candidate when it is hit often and the next beat usually is not."""
-    candidates = []
-    for step, value in enumerate(strength):
-        if step % SUBDIVISIONS == 0 or value < 0.5:
-            continue
-        next_beat = (step // SUBDIVISIONS + 1) * SUBDIVISIONS % len(strength)
-        if strength[next_beat] < value / 2:
-            candidates.append(step)
-    return {"steps": candidates, "index": round(len(candidates) / max(1, int((strength >= 0.5).sum())), 3)}
+        bars.append([float(np.interp(onset, edges, np.arange(beats_per_bar + 1)))
+                     for onset in onsets if edges[0] - 0.04 <= onset < edges[-1] - 0.04])
+    return bars
 
 
 def note_onsets(notes: list[Note]) -> list[float]:

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ChevronsLeft, ChevronsRight, Dumbbell, Library, Moon, RefreshCw, Settings, Sun } from '@lucide/vue'
+import { BookOpen, ChevronsLeft, ChevronsRight, CircleHelp, Dumbbell, Library, Moon, RefreshCw, Settings, Sun } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTheme } from '@/composables/useTheme'
 import { useAppUpdateStore } from '@/stores/appUpdate'
+import { useHelpStore } from '@/stores/help'
 import { useLibraryStore } from '@/stores/library'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -11,6 +12,7 @@ defineProps<{ collapsed: boolean }>()
 const library = useLibraryStore()
 const appUpdate = useAppUpdateStore()
 const workspace = useWorkspaceStore()
+const help = useHelpStore()
 const { choice, resolved } = useTheme()
 const { t } = useI18n()
 
@@ -52,6 +54,9 @@ onBeforeUnmount(() => window.removeEventListener('focus', appUpdate.load))
     <RouterLink to="/exercises" class="link" :title="collapsed ? t('app.exercises') : undefined">
       <Dumbbell :size="16" aria-hidden="true" /><span>{{ t('app.exercises') }}</span>
     </RouterLink>
+    <RouterLink to="/manual" class="link" :title="collapsed ? t('app.manual') : undefined" data-testid="nav-manual">
+      <BookOpen :size="16" aria-hidden="true" /><span>{{ t('app.manual') }}</span>
+    </RouterLink>
 
     <section v-if="!collapsed && library.recent.length" class="recent">
       <h2 class="label">{{ t('app.recent') }}</h2>
@@ -65,6 +70,12 @@ onBeforeUnmount(() => window.removeEventListener('focus', appUpdate.load))
         <Settings :size="16" aria-hidden="true" /><span>{{ t('app.settings') }}</span>
       </RouterLink>
       <div class="tools">
+        <button
+          class="btn quiet small icon" :aria-label="t('manual.help.toggle')" :title="t('manual.help.toggle')" :aria-pressed="help.helpMode"
+          data-help-toggle data-testid="help-toggle" @click="help.toggleHelpMode()"
+        >
+          <CircleHelp :size="15" />
+        </button>
         <button class="btn quiet small icon" :aria-label="t('app.theme')" :title="t('app.theme')" @click="toggleTheme">
           <Moon v-if="resolved === 'light'" :size="15" /><Sun v-else :size="15" />
         </button>
