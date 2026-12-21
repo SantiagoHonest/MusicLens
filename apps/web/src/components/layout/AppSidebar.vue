@@ -1,19 +1,36 @@
 <script setup lang="ts">
-import { ChevronsLeft, ChevronsRight, Dumbbell, Library, Moon, Settings, Sun } from '@lucide/vue'
+import { ChevronsLeft, ChevronsRight, Dumbbell, Library, Moon, RefreshCw, Settings, Sun } from '@lucide/vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTheme } from '@/composables/useTheme'
+import { useAppUpdateStore } from '@/stores/appUpdate'
 import { useLibraryStore } from '@/stores/library'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 defineProps<{ collapsed: boolean }>()
 const library = useLibraryStore()
+const appUpdate = useAppUpdateStore()
 const workspace = useWorkspaceStore()
 const { choice, resolved } = useTheme()
 const { t } = useI18n()
 
+const updateLabel = computed(() => {
+  if (appUpdate.updating) return t('app.update.updating')
+  if (appUpdate.failed) return t('app.update.failed')
+  const base = appUpdate.updateAvailable ? t('app.update.available') : t('app.update.action')
+  return `${base}\n${t('app.update.version', { version: appUpdate.version })}`
+})
+
 function toggleTheme(): void {
   choice.value = resolved.value === 'dark' ? 'light' : 'dark'
 }
+
+onMounted(() => {
+  appUpdate.load()
+  window.addEventListener('focus', appUpdate.load) // Changes happen while the window is in the background.
+})
+
+onBeforeUnmount(() => window.removeEventListener('focus', appUpdate.load))
 </script>
 
 <template>
@@ -50,6 +67,14 @@ function toggleTheme(): void {
       <div class="tools">
         <button class="btn quiet small icon" :aria-label="t('app.theme')" :title="t('app.theme')" @click="toggleTheme">
           <Moon v-if="resolved === 'light'" :size="15" /><Sun v-else :size="15" />
+        </button>
+        <button
+          v-if="appUpdate.canUpdate" class="btn quiet small icon update"
+          :class="{ pending: appUpdate.updateAvailable, spinning: appUpdate.updating }"
+          :aria-label="t('app.update.action')" :title="updateLabel" :disabled="appUpdate.updating"
+          @click="appUpdate.update"
+        >
+          <RefreshCw :size="15" />
         </button>
         <button
           class="btn quiet small icon" :aria-label="collapsed ? t('app.expand') : t('app.collapse')"
@@ -153,5 +178,37 @@ function toggleTheme(): void {
 .local {
   padding: 0 10px;
   font-size: 11px;
+}
+
+.update {
+  position: relative;
+
+  // A quiet dot, only when there is something new to load.
+  &.pending::after {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  &.spinning svg {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update.spinning svg {
+    animation: none;
+  }
 }
 </style>

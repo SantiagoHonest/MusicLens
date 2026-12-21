@@ -1207,6 +1207,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App State */
+        get: operations["app_state_api_v1_app_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update App
+         * @description Ask the launcher to rebuild the interface if needed and restart the services.
+         */
+        post: operations["update_app_api_v1_app_update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/token": {
         parameters: {
             query?: never;
@@ -1397,6 +1434,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connect/origins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trust Origin
+         * @description The person approves a non-local origin (SynthMate published on the web) so it may pair.
+         */
+        post: operations["trust_origin_api_v1_connect_origins_post"];
+        /**
+         * Distrust Origin
+         * @description Removing an origin stops its clients at once: the gateway refuses that Origin from now on.
+         */
+        delete: operations["distrust_origin_api_v1_connect_origins_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/connect/pairing-code": {
         parameters: {
             query?: never;
@@ -1484,6 +1545,43 @@ export interface paths {
         put?: never;
         /** Cancel Command */
         post: operations["cancel_command_api_v1_connect_commands__command_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connect/experiments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Experiment
+         * @description The person asks SynthMate to build and play a variant on a copy (requestedBy: user).
+         */
+        post: operations["preview_experiment_api_v1_connect_experiments_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connect/experiments/{experiment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Experiment */
+        post: operations["cancel_experiment_api_v1_connect_experiments__experiment_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1620,6 +1718,25 @@ export interface components {
             trackKey?: string | null;
             /** Body */
             body: string;
+        };
+        /** AppStateOut */
+        AppStateOut: {
+            /** Bootid */
+            bootId: string;
+            /** Managed */
+            managed: boolean;
+            /** Branch */
+            branch: string;
+            /** Commit */
+            commit: string;
+            /** Dirty */
+            dirty: boolean;
+            /** Needsbuild */
+            needsBuild: boolean;
+            /** Needsrestart */
+            needsRestart: boolean;
+            /** Updateavailable */
+            updateAvailable: boolean;
         };
         /** BeatMapOut */
         BeatMapOut: {
@@ -1921,6 +2038,22 @@ export interface components {
             state?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ExperimentPreviewRequest */
+        ExperimentPreviewRequest: {
+            /** Type */
+            type: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /** Sessionid */
+            sessionId?: string | null;
         };
         /** ExperimentRequest */
         ExperimentRequest: {
@@ -2360,6 +2493,11 @@ export interface components {
             };
         } & {
             [key: string]: unknown;
+        };
+        /** OriginRequest */
+        OriginRequest: {
+            /** Origin */
+            origin: string;
         };
         /** PairingCodeRequest */
         PairingCodeRequest: {
@@ -5490,6 +5628,48 @@ export interface operations {
             };
         };
     };
+    app_state_api_v1_app_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppStateOut"];
+                };
+            };
+        };
+    };
+    update_app_api_v1_app_update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     get_token_api_v1_token_get: {
         parameters: {
             query?: never;
@@ -5787,6 +5967,74 @@ export interface operations {
             };
         };
     };
+    trust_origin_api_v1_connect_origins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OriginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    distrust_origin_api_v1_connect_origins_delete: {
+        parameters: {
+            query: {
+                origin: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_pairing_code_api_v1_connect_pairing_code_post: {
         parameters: {
             query?: never;
@@ -5967,6 +6215,76 @@ export interface operations {
             header?: never;
             path: {
                 command_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_experiment_api_v1_connect_experiments_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExperimentPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_experiment_api_v1_connect_experiments__experiment_id__cancel_post: {
+        parameters: {
+            query?: {
+                session_id?: string | null;
+            };
+            header?: never;
+            path: {
+                experiment_id: string;
             };
             cookie?: never;
         };

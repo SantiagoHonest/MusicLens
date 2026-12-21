@@ -12,6 +12,13 @@ export default {
     offline: 'Sin conexión con el servidor local',
     local: 'Todo se procesa en este Mac',
     theme: 'Cambiar tema claro u oscuro',
+    update: {
+      action: 'Actualizar con los últimos cambios',
+      available: 'Hay cambios nuevos. Pulsa para actualizar',
+      updating: 'Actualizando… la ventana se recargará sola',
+      failed: 'No se pudo actualizar. Revisa el registro del lanzador',
+      version: 'Versión en uso: {version}',
+    },
   },
   common: {
     cancel: 'Cancelar',
