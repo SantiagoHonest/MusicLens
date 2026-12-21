@@ -19,7 +19,7 @@ from .features import FRAME_SECONDS, detect_onsets, extract_features, find_silen
 from .synth import SAMPLE_RATE as SYNTH_RATE
 from .synth import mix, render_notes, timbre_for_program
 from .transcription import clean_transcription
-from .types import Beat, Event, Note, TrackResult
+from .types import Beat, Event, Note, Section, TrackResult
 
 log = logging.getLogger("musiclens.pipeline")
 
@@ -76,6 +76,8 @@ class State:
     key: dict = field(default_factory=dict)
     manifest: list[dict] = field(default_factory=list)
     midi_beats: dict | None = None
+    # Native projects: the instrument's own scenes as they were played (seconds), used instead of inferred sections.
+    native_sections: list[dict] = field(default_factory=list)
 
 
 class Pipeline:
@@ -101,13 +103,17 @@ class Pipeline:
     def work_wav(self) -> Path:
         return self.cache / "work.wav"
 
-    def run(self, source: Path, is_midi: bool = False) -> State:
+    def run(self, source: Path, is_midi: bool = False, kind: str | None = None) -> State:
+        """`kind`: audio | midi | native (a `native.json` timeline built by `musiclens_engine.native`)."""
+        kind = kind or ("midi" if is_midi else "audio")
+        decoders = {"audio": self._decode, "midi": self._render_midi, "native": self._decode_native}
+        symbolic = kind in ("midi", "native")
         stages = {
-            "decode": lambda: self._render_midi(source) if is_midi else self._decode(source),
+            "decode": lambda: decoders[kind](source),
             "features": self._features,
             "beats": self._beats,
-            "separation": self._skip if is_midi else self._separation,
-            "transcription": self._skip if is_midi else self._transcription,
+            "separation": self._skip_native if kind == "native" else self._skip if symbolic else self._separation,
+            "transcription": self._skip_native if kind == "native" else self._skip if symbolic else self._transcription,
             "harmony": self._harmony,
             "structure": self._structure,
             "motifs": self._motifs,
@@ -127,6 +133,9 @@ class Pipeline:
 
     def _skip(self):
         return None, "No hace falta: las notas proceden del archivo MIDI."
+
+    def _skip_native(self):
+        return None, "No hace falta: SynthMate envía cada capa y sus notas reales."
 
     # --- Model execution with cache ---------------------------------------------------
 
@@ -210,6 +219,57 @@ class Pipeline:
         }
         return {"info": info, "tracks": list(self.state.tracks.values())}, None
 
+    def _decode_native(self, source: Path):
+        """A native project: exact notes per layer, real audio when the instrument sent it, a labelled synth otherwise."""
+        timeline = json.loads(source.read_text())
+        self.state.duration = timeline["duration"]
+        self.state.midi_beats = {"beats": timeline["beats"], "downbeats": timeline["downbeats"], "source": "synthmate"}
+        self.state.native_sections = timeline["sections"]
+        layers, warnings = [], list(timeline["assumptions"])
+        for item in timeline["tracks"]:
+            notes = [Note(n["start"], n["end"], n["pitch"], n.get("velocity")) for n in item["notes"]]
+            stem = self._native_stem(item)
+            if not stem and notes:
+                layers.append(render_notes(notes, item["timbre"], self.state.duration))
+            self._add_track(
+                TrackResult(
+                    item["key"], "hybrid" if stem and notes else "audio" if stem else "midi", item["name"], "synthmate",
+                    instrument=item.get("preset") or item.get("instrumentId"), audio_path=stem, notes=notes,
+                    is_drum=item["isDrum"],
+                )
+            )
+        master = timeline.get("master")
+        if master:
+            info = {"original": audio.probe(Path(master["path"])), **audio.decode(Path(master["path"]), self.work_wav)}
+            label, original_warnings = "Audio de SynthMate", []
+        else:
+            signal = mix(layers)[0] if layers else np.zeros(int(self.state.duration * SYNTH_RATE))
+            import soundfile as sf
+
+            sf.write(str(self.work_wav), np.column_stack([signal, signal]), SYNTH_RATE, subtype="PCM_16")
+            info = {"duration": self.state.duration, "sampleRate": SYNTH_RATE, "channels": 2, "synthesised": True}
+            label = "Síntesis de MusicLens"
+            original_warnings = ["Audio sintetizado por MusicLens a partir de las notas de SynthMate: no es su sonido."]
+        audio.write_peaks(self.work_wav, self.cache / "original.peaks.json")
+        self._add_track(
+            TrackResult("original", "audio", label, "synthmate", audio_path="work.wav", warnings=original_warnings)
+        )
+        info = {**info, "native": {"revision": timeline["revision"], "ppq": timeline["ppq"],
+                                   "tempoChanges": timeline["tempoChanges"], "timeSignature": timeline["timeSignature"]}}
+        return {"info": info, "tracks": list(self.state.tracks.values())}, "; ".join(warnings) or None
+
+    def _native_stem(self, item: dict) -> str | None:
+        """Decode the layer's own audio into the cache, where track audio is served from."""
+        asset = item.get("audio")
+        if not asset:
+            return None
+        name = f"sm-{hashlib.sha256(item['layerId'].encode()).hexdigest()[:12]}.wav"
+        target = self.cache / name
+        if not target.exists():
+            audio.decode(Path(asset["path"]), target)
+            audio.write_peaks(target, self.cache / f"{target.stem}.peaks.json")
+        return name
+
     def _features(self):
         target = self.cache / "features.npz"
         if target.exists() and "features" not in self.recompute:
@@ -235,7 +295,7 @@ class Pipeline:
                 "downbeats": self.state.midi_beats["downbeats"],
                 "scores": [],
             }
-            source = "midi-file"
+            source = self.state.midi_beats.get("source", "midi-file")
         else:
             try:
                 raw, source = self._run_model("beat-this", "beats", {"audio": str(self.work_wav)}, {}), "beat-this"
@@ -243,11 +303,11 @@ class Pipeline:
                 raw, source = rhythm.track_beats_fallback(self.state.features["onset"]), "librosa"
                 warning = f"{error} Se usó librosa: hay pulsos, pero no compases."
         beat_map = rhythm.build_beat_map(raw, self.state.features["onset"])
-        if source == "midi-file":
+        if self.state.midi_beats:
             beat_map["pulse"] = {"clear": True, "reason": None, "steadyShare": None, "score": None}
             beat_map["meterRegions"] = rhythm.infer_meter_regions(beat_map["beats"])
             for region in beat_map["meterRegions"]:
-                region["source"] = "midi-file"
+                region["source"] = source
             beat_map["tempo"] = rhythm.tempo_summary(np.asarray(raw["beats"]))
         self.state.beat_map, self.state.beats = beat_map, beat_map["beats"]
         return {**beat_map, "source": source}, warning
@@ -445,6 +505,11 @@ class Pipeline:
         windows = structure.bar_windows(beats, self.state.duration)
         layers = {key: item["regions"] for key, item in self.state.activity.items() if item["presence"] == "present"}
         self.state.sections = structure.find_sections(windows, self.state.features, self.state.onsets, layers)
+        if self.state.native_sections:
+            self.state.sections = [
+                Section(item["start"], item["end"], item["label"], "Escena de SynthMate tal como sonó")
+                for item in self.state.native_sections
+            ]
         return {"sections": self.state.sections, "events": self._events(), "activity": self.state.activity}, None
 
     def _events(self) -> list[Event]:
@@ -525,7 +590,7 @@ class Pipeline:
 def harmony_notes(tracks: dict[str, TrackResult]) -> tuple[list[Note], list[Note]]:
     """Choose one transcription family so the same note is never counted twice."""
     pitched = [track for track in tracks.values() if track.notes and not track.is_drum]
-    from_file = [t for t in pitched if t.source == "midi-file"]
+    from_file = [t for t in pitched if t.source in ("midi-file", "synthmate")]
     multitrack = [t for t in pitched if t.source == "yourmt3"]
     stems = [t for t in pitched if t.key in ("stem:bass", "stem:other", "stem:vocals")]
     bass = [note for t in stems if t.key == "stem:bass" for note in t.notes]

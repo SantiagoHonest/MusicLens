@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/common.schema.json",
+  "title": "musiclens-connect common definitions",
+  "definitions": {
+    "uuid": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    "isoTime": { "type": "string", "format": "date-time" },
+    "permission": { "enum": ["read.structure", "capture.events", "capture.audio", "control.playback", "experiment.temporary", "apply.changes"] },
+    "captureProfile": { "enum": ["symbolic", "standard", "deep"] },
+    "sessionMode": { "enum": ["snapshot", "live", "capture"] },
+    "unit01": { "type": "number", "minimum": 0, "maximum": 1 },
+    "tick": { "type": "integer", "minimum": 0 },
+    "capability": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "note": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["supported", "unsupported", "commands", "captureProfiles", "audioFormats", "ppq"],
+      "properties": {
+        "supported": { "type": "array", "items": { "$ref": "#/definitions/capability" } },
+        "unsupported": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "reason"], "properties": { "id": { "type": "string" }, "reason": { "type": "string" } }, "additionalProperties": false }
+        },
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "captureProfiles": { "type": "array", "items": { "$ref": "#/definitions/captureProfile" } },
+        "audioFormats": { "type": "array", "items": { "type": "string" } },
+        "ppq": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["project", "scene", "layers", "region", "activeLoops"] },
+        "sceneId": { "type": "string" },
+        "layerIds": { "type": "array", "items": { "type": "string" } },
+        "region": { "type": "object", "required": ["startTick", "endTick"], "properties": { "startTick": { "$ref": "#/definitions/tick" }, "endTick": { "$ref": "#/definitions/tick" } }, "additionalProperties": false },
+        "horizonBars": { "type": "integer", "minimum": 1, "maximum": 512 }
+      },
+      "additionalProperties": false
+    },
+    "transportState": {
+      "type": "object",
+      "required": ["bpm", "timeSignature", "ppq", "state", "positionTicks", "positionSeconds", "bar", "beat", "loop", "tempoChanges", "timeSource", "syncState"],
+      "properties": {
+        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "timeSignature": { "type": "object", "required": ["numerator", "denominator"], "properties": { "numerator": { "type": "integer", "minimum": 1 }, "denominator": { "type": "integer", "minimum": 1 } }, "additionalProperties": false },
+        "ppq": { "const": 960 },
+        "state": { "enum": ["stopped", "playing", "paused", "recording"] },
+        "positionTicks": { "$ref": "#/definitions/tick" },
+        "positionSeconds": { "type": "number", "minimum": 0 },
+        "bar": { "type": "integer", "minimum": 1 },
+        "beat": { "type": "integer", "minimum": 1 },
+        "loop": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["enabled", "startTick", "endTick"], "properties": { "enabled": { "type": "boolean" }, "startTick": { "$ref": "#/definitions/tick" }, "endTick": { "$ref": "#/definitions/tick" } }, "additionalProperties": false }
+          ]
+        },
+        "tempoChanges": { "type": "array", "items": { "type": "object", "required": ["tick", "bpm"], "properties": { "tick": { "$ref": "#/definitions/tick" }, "bpm": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false } },
+        "timeSource": { "enum": ["internal", "midi-clock", "glide"] },
+        "syncState": { "enum": ["locked", "free"] }
+      },
+      "additionalProperties": false
+    },
+    "assetDescriptor": {
+      "type": "object",
+      "required": ["assetId", "projectId", "sessionId", "type", "capturePoint", "origin", "sampleRate", "channels", "durationSeconds", "offsetTicks", "offsetSeconds", "compensationMs", "sha256", "format", "bytes", "status", "caveats"],
+      "properties": {
+        "assetId": { "$ref": "#/definitions/uuid" },
+        "projectId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "layerId": { "type": "string" },
+        "type": { "const": "audio" },
+        "loopId": { "type": "string" },
+        "sceneId": { "type": "string" },
+        "capturePoint": { "enum": ["master", "layer.processed", "layer.dry", "bus", "return", "instrument"] },
+        "origin": { "enum": ["offline-render", "realtime-capture"] },
+        "sampleRate": { "type": "integer", "minimum": 8000 },
+        "channels": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "durationSeconds": { "type": "number", "minimum": 0 },
+        "offsetTicks": { "type": "integer" },
+        "offsetSeconds": { "type": "number" },
+        "region": { "type": "object", "required": ["startTick", "endTick"], "properties": { "startTick": { "$ref": "#/definitions/tick" }, "endTick": { "$ref": "#/definitions/tick" } }, "additionalProperties": false },
+        "compensationMs": { "type": "number" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "format": { "enum": ["wav-pcm16", "wav-pcm24", "wav-float32"] },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "status": { "enum": ["ready", "uploading", "processing", "failed"] },
+        "caveats": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

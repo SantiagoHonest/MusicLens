@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/snapshot.schema.json",
+  "title": "MusicProjectSnapshot",
+  "description": "A normalized picture of a SynthMate project. Entities carry stable ids. Additional properties are allowed inside entities (minor versions add fields); `extensions.synthmate` holds app-specific data.",
+  "type": "object",
+  "required": ["schemaVersion", "source", "sourceVersion", "projectId", "projectRevision", "createdAt", "capturedAt", "metadata", "capabilities", "transport", "layers", "loops", "scenes", "instruments", "synthPatches", "effects", "routing", "mixer", "automation", "performance", "audioAssets", "instancesHorizon", "extensions"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "source": { "const": "synthmate" },
+    "sourceVersion": { "type": "string" },
+    "projectId": { "type": "string", "minLength": 1 },
+    "projectRevision": { "type": "integer", "minimum": 0 },
+    "createdAt": { "type": "string" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "metadata": {
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string" }, "tonality": { "type": "object", "required": ["root", "scale"], "properties": { "root": { "type": "string" }, "scale": { "type": "string" } } }, "personality": { "type": "string" }, "ambient": { "type": "string" }, "notes": { "type": "string" } }
+    },
+    "capabilities": {
+      "type": "object",
+      "required": ["contains", "unsupportedFields"],
+      "properties": {
+        "contains": { "type": "array", "items": { "type": "string" } },
+        "unsupportedFields": { "type": "array", "items": { "type": "object", "required": ["path", "reason"], "properties": { "path": { "type": "string" }, "reason": { "type": "string" } } } }
+      }
+    },
+    "transport": { "$ref": "common.schema.json#/definitions/transportState" },
+    "layers": { "type": "array", "items": { "$ref": "#/definitions/layer" } },
+    "loops": { "type": "array", "items": { "$ref": "#/definitions/loop" } },
+    "scenes": { "type": "array", "items": { "$ref": "#/definitions/scene" } },
+    "instruments": { "type": "array", "items": { "$ref": "#/definitions/instrument" } },
+    "synthPatches": { "type": "array", "items": { "$ref": "#/definitions/patch" } },
+    "effects": { "type": "array", "items": { "$ref": "#/definitions/effect" } },
+    "routing": {
+      "type": "object",
+      "required": ["nodes", "connections"],
+      "properties": {
+        "nodes": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "label"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["source", "layer", "bus", "effect", "master", "output"] }, "label": { "type": "string" } } } },
+        "connections": { "type": "array", "items": { "type": "object", "required": ["from", "to", "kind"], "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "kind": { "enum": ["main", "send", "return", "insert"] }, "amount": { "type": "number" } } } }
+      }
+    },
+    "mixer": {
+      "type": "object",
+      "required": ["master", "channels"],
+      "properties": {
+        "master": { "type": "object", "required": ["volume", "muted"], "properties": { "volume": { "type": "number" }, "muted": { "type": "boolean" } } },
+        "channels": { "type": "array", "items": { "type": "object", "required": ["layerId", "volume", "mute", "solo", "sendLevels"], "properties": { "layerId": { "type": "string" }, "volume": { "$ref": "common.schema.json#/definitions/unit01" }, "mute": { "type": "boolean" }, "solo": { "type": "boolean" }, "sendLevels": { "type": "object" } } } },
+        "measured": { "type": "object" }
+      }
+    },
+    "automation": { "type": "array", "items": { "type": "object", "required": ["id", "scope", "ownerId", "target", "points"], "properties": { "id": { "type": "string" }, "scope": { "enum": ["song", "loop", "scene"] }, "ownerId": { "type": "string" }, "target": { "type": "object", "required": ["param"], "properties": { "layerId": { "type": "string" }, "param": { "type": "string" } } }, "points": { "type": "array", "items": { "type": "object", "required": ["tick", "value"], "properties": { "tick": { "type": "integer" }, "value": { "type": "number" }, "hold": { "type": "boolean" } } } } } } },
+    "performance": {
+      "type": "object",
+      "required": ["activeSceneId", "soundingLayers", "queuedSceneId", "mateOn", "tempoGlide", "recording"],
+      "properties": { "activeSceneId": { "type": ["string", "null"] }, "soundingLayers": { "type": "array", "items": { "type": "string" } }, "queuedSceneId": { "type": ["string", "null"] }, "mateOn": { "type": "boolean" }, "tempoGlide": { "type": ["object", "null"] }, "recording": { "type": "boolean" } }
+    },
+    "audioAssets": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/assetDescriptor" } },
+    "instancesHorizon": { "type": "object", "required": ["startTick", "endTick"], "properties": { "startTick": { "type": "integer" }, "endTick": { "type": "integer" } } },
+    "extensions": { "type": "object" }
+  },
+  "definitions": {
+    "note": {
+      "type": "object",
+      "required": ["id", "layerId", "pitch", "cents", "velocity", "tick", "durationTicks", "origin", "quantized"],
+      "properties": {
+        "id": { "type": "string" },
+        "layerId": { "type": "string" },
+        "pitch": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "cents": { "type": "number" },
+        "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "tick": { "type": "integer", "minimum": 0 },
+        "durationTicks": { "type": "integer", "minimum": 1 },
+        "origin": { "enum": ["user", "arp", "looper", "generated", "automation", "transform", "drum"] },
+        "quantized": { "type": "boolean" }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": ["id", "name", "type", "assignedFunction", "loopIds", "volume", "mute", "solo", "effects", "routing", "state", "color", "capabilities", "config"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "enum": ["generated", "keys", "instrument", "rhythm"] },
+        "assignedFunction": { "type": "object", "required": ["id", "description"], "properties": { "id": { "type": "string" }, "description": { "type": "string" } } },
+        "instrumentId": { "type": "string" },
+        "preset": { "type": "object", "required": ["id", "name", "source"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "source": { "enum": ["factory", "user", "unknown"] } } },
+        "loopIds": { "type": "array", "items": { "type": "string" } },
+        "configuredRegister": { "type": "object" },
+        "effectiveRegister": { "type": "object", "required": ["low", "high"], "properties": { "low": { "type": "integer" }, "high": { "type": "integer" } } },
+        "volume": { "$ref": "common.schema.json#/definitions/unit01" },
+        "mute": { "type": "boolean" },
+        "solo": { "type": "boolean" },
+        "effects": { "type": "array", "items": { "type": "string" } },
+        "routing": { "type": "object", "required": ["bus"], "properties": { "bus": { "type": "string" } } },
+        "state": { "enum": ["on", "off", "sounding"] },
+        "color": { "type": "string" },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "config": { "type": "object" }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "required": ["id", "kind", "layerId", "lengthTicks", "lengthSeconds", "phase", "startTick", "endTick", "isReference", "quantization", "rate", "revision", "overdubs", "playback", "content", "instances", "variations", "transformations", "lengthChanges"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["live-loop", "clip"] },
+        "layerId": { "type": "string" },
+        "lengthTicks": { "type": "integer", "minimum": 0 },
+        "lengthSeconds": { "type": "number", "minimum": 0 },
+        "phase": { "type": "number", "minimum": 0, "maximum": 1 },
+        "playback": { "enum": ["playing", "stopped", "recording", "overdub", "waiting"] },
+        "content": {
+          "type": "object",
+          "required": ["original", "effective", "envelopes"],
+          "properties": { "original": { "type": "array", "items": { "$ref": "#/definitions/note" } }, "effective": { "type": "array", "items": { "$ref": "#/definitions/note" } }, "envelopes": { "type": "array" } }
+        },
+        "instances": { "type": "array", "maxItems": 256, "items": { "type": "object", "required": ["startTick", "endTick"], "properties": { "startTick": { "type": "integer" }, "endTick": { "type": "integer" }, "sceneId": { "type": "string" } } } }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["id", "name", "order", "activeLayers", "loopIds", "sounds", "parameters", "mix", "effects", "transport", "transitions", "durationBars", "unsaved", "active", "clips"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "order": { "type": "integer", "minimum": 0 },
+        "activeLayers": { "type": "array", "items": { "type": "string" } },
+        "loopIds": { "type": "array", "items": { "type": "string" } },
+        "transport": { "type": "object", "required": ["bars", "repeats"], "properties": { "bars": { "type": "number" }, "repeats": { "type": "number" } } },
+        "transitions": { "type": "object", "required": ["fadeBeats", "launchQuantization", "recordedMotion"], "properties": { "fadeBeats": { "type": "number" }, "launchQuantization": { "type": "string" }, "recordedMotion": { "type": "boolean" } } },
+        "unsaved": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "clips": { "type": "object" }
+      }
+    },
+    "param": {
+      "type": "object",
+      "required": ["id", "value"],
+      "properties": { "id": { "type": "string" }, "value": { "type": "number" }, "unitValue": { "type": "object", "required": ["value", "unit"], "properties": { "value": { "type": "number" }, "unit": { "type": "string" } } } }
+    },
+    "instrument": {
+      "type": "object",
+      "required": ["id", "name", "family", "engine", "tuning", "version", "parameters", "oscillators", "envelopes", "filters", "modulation", "lfos"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "family": { "type": "string" },
+        "engine": { "enum": ["subtractive", "fm", "sampled", "wavetable", "piano-model", "drums", "audio-input", "external-midi"] },
+        "parameters": { "type": "array", "items": { "$ref": "#/definitions/param" } },
+        "fm": {
+          "type": "object",
+          "required": ["algorithm", "operators", "modulation"],
+          "properties": {
+            "algorithm": { "type": ["string", "number"] },
+            "operators": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "level", "role"], "properties": { "id": { "type": "string" }, "ratio": { "type": "number" }, "level": { "type": "number" }, "role": { "enum": ["carrier", "modulator"] } } } },
+            "modulation": { "type": "array", "items": { "type": "object", "required": ["from", "to", "index"], "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "index": { "type": "number" } } } }
+          }
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "required": ["id", "name", "layerId", "instrumentId", "parameters"],
+      "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "layerId": { "type": "string" }, "instrumentId": { "type": "string" }, "parameters": { "type": "array", "items": { "$ref": "#/definitions/param" } } }
+    },
+    "effect": {
+      "type": "object",
+      "required": ["id", "kind", "scope", "parameters", "bypassed"],
+      "properties": { "id": { "type": "string" }, "kind": { "type": "string" }, "scope": { "enum": ["layer", "bus", "master", "global"] }, "layerId": { "type": "string" }, "parameters": { "type": "array", "items": { "$ref": "#/definitions/param" } }, "bypassed": { "type": "boolean" } }
+    }
+  }
+}

@@ -4002,6 +4002,692 @@
      }
     }
    }
+  },
+  "/api/connect/v1/health": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_connect_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api Connect V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/capabilities": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Capabilities",
+    "operationId": "capabilities_api_connect_v1_capabilities_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Capabilities Api Connect V1 Capabilities Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/pair": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Pair Client",
+    "operationId": "pair_client_api_connect_v1_pair_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Pair Client Api Connect V1 Pair Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Create Session",
+    "operationId": "create_session_api_connect_v1_sessions_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Session Api Connect V1 Sessions Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/snapshot": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Snapshot",
+    "operationId": "post_snapshot_api_connect_v1_sessions__session_id__snapshot_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Snapshot Api Connect V1 Sessions  Session Id  Snapshot Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/events": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Events",
+    "operationId": "post_events_api_connect_v1_sessions__session_id__events_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Events Api Connect V1 Sessions  Session Id  Events Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/assets": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Asset",
+    "operationId": "post_asset_api_connect_v1_sessions__session_id__assets_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Asset Api Connect V1 Sessions  Session Id  Assets Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/finalize": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Finalize",
+    "operationId": "finalize_api_connect_v1_sessions__session_id__finalize_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Finalize Api Connect V1 Sessions  Session Id  Finalize Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/status": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Session Status",
+    "operationId": "session_status_api_connect_v1_sessions__session_id__status_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Session Status Api Connect V1 Sessions  Session Id  Status Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_v1_connect_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Overview Api V1 Connect Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/pairing-code": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Create Pairing Code",
+    "operationId": "create_pairing_code_api_v1_connect_pairing_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PairingCodeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Pairing Code Api V1 Connect Pairing Code Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Cancel Pairing Code",
+    "operationId": "cancel_pairing_code_api_v1_connect_pairing_code_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/v1/connect/clients/{client_id}/revoke": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Revoke Client",
+    "operationId": "revoke_client_api_v1_connect_clients__client_id__revoke_post",
+    "parameters": [
+     {
+      "name": "client_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Client Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Revoke Client Api V1 Connect Clients  Client Id  Revoke Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/live": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Live Feed",
+    "description": "Server-sent events for the Live Studio: links, transport, notes, commands. Best effort, never blocking.",
+    "operationId": "live_feed_api_v1_connect_live_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/commands": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Send Command",
+    "description": "A command the person sends from the Live Studio (`requestedBy: user`).",
+    "operationId": "send_command_api_v1_connect_commands_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommandRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Send Command Api V1 Connect Commands Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "List Commands",
+    "operationId": "list_commands_api_v1_connect_commands_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Commands Api V1 Connect Commands Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/commands/{command_id}/cancel": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Cancel Command",
+    "operationId": "cancel_command_api_v1_connect_commands__command_id__cancel_post",
+    "parameters": [
+     {
+      "name": "command_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Command Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Cancel Command Api V1 Connect Commands  Command Id  Cancel Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/projects/{project_id}": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Native Project",
+    "description": "The native side of a MusicLens project: timeline, revisions and the manifest.",
+    "operationId": "native_project_api_v1_connect_projects__project_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Native Project Api V1 Connect Projects  Project Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/projects/{project_id}/revisions/{revision}": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Native Revision",
+    "operationId": "native_revision_api_v1_connect_projects__project_id__revisions__revision__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "revision",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Revision"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Native Revision Api V1 Connect Projects  Project Id  Revisions  Revision  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -4620,6 +5306,49 @@
      "evidence"
     ],
     "title": "ChordOut"
+   },
+   "CommandRequest": {
+    "properties": {
+     "command": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Command"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "sessionId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessionid"
+     },
+     "projectId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Projectid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "command"
+    ],
+    "title": "CommandRequest"
    },
    "CompareItemOut": {
     "properties": {
@@ -6148,6 +6877,47 @@
     ],
     "title": "MotionOut"
    },
+   "NativeProjectOut": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "nativeId": {
+      "type": "string",
+      "title": "Nativeid"
+     },
+     "latestRevision": {
+      "type": "integer",
+      "title": "Latestrevision"
+     },
+     "analysedRevision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Analysedrevision"
+     },
+     "updatedAt": {
+      "type": "string",
+      "title": "Updatedat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "source",
+     "nativeId",
+     "latestRevision",
+     "analysedRevision",
+     "updatedAt"
+    ],
+    "title": "NativeProjectOut"
+   },
    "NoteOut": {
     "properties": {
      "id": {
@@ -6245,6 +7015,20 @@
      "differences"
     ],
     "title": "OccurrenceOut"
+   },
+   "PairingCodeRequest": {
+    "properties": {
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 6,
+      "title": "Permissions"
+     }
+    },
+    "type": "object",
+    "title": "PairingCodeRequest"
    },
    "PreferencesPatch": {
     "properties": {
@@ -6356,7 +7140,8 @@
       "enum": [
        "audio",
        "recording",
-       "midi"
+       "midi",
+       "synthmate"
       ],
       "title": "Sourcetype"
      },
@@ -6439,6 +7224,16 @@
       },
       "type": "array",
       "title": "Form"
+     },
+     "native": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NativeProjectOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "additionalProperties": true,

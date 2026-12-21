@@ -1,0 +1,100 @@
+{
+  "protocolVersion": "1.0.0",
+  "messageId": "00000000-0000-4000-8000-000000000001",
+  "type": "hello",
+  "source": "synthmate",
+  "clientId": "11111111-1111-4111-8111-111111111111",
+  "sessionId": "22222222-2222-4222-8222-222222222222",
+  "projectId": "proj-demo",
+  "sequence": 1,
+  "revision": 7,
+  "timestamp": "2026-12-21T10:00:00.000Z",
+  "payload": {
+    "protocolVersions": [
+      "1.0.0"
+    ],
+    "app": {
+      "name": "SynthMate",
+      "version": "0.1.0"
+    },
+    "capabilities": {
+      "supported": [
+        {
+          "id": "snapshot",
+          "version": "1.0.0"
+        },
+        {
+          "id": "manifest",
+          "version": "1.0.0"
+        },
+        {
+          "id": "events.live",
+          "version": "1.0.0",
+          "note": "effective notes (user, generated, looper, drums), layer, loop, scene, transport and control changes"
+        },
+        {
+          "id": "capture.performance",
+          "version": "1.0.0"
+        },
+        {
+          "id": "audio.offline-render",
+          "version": "1.0.0",
+          "note": "master and one stem per track, the same synth as live; only written material"
+        },
+        {
+          "id": "audio.realtime-capture.master",
+          "version": "1.0.0",
+          "note": "the master only, in chunks"
+        },
+        {
+          "id": "commands",
+          "version": "1.0.0"
+        },
+        {
+          "id": "experiments",
+          "version": "1.0.0",
+          "note": "variants built on a copy; heard offline; applied only with confirmation"
+        }
+      ],
+      "unsupported": [
+        {
+          "id": "audio.realtime-capture.layers",
+          "reason": "The layers are mixed inside the synth before the audio graph: per-layer stems come from the offline render."
+        },
+        {
+          "id": "audio.layer.dry",
+          "reason": "Effects are controls of each sound, inside the synth: a dry signal does not exist as a separate point."
+        },
+        {
+          "id": "audio.bus.return",
+          "reason": "There are no shared effect buses or returns."
+        },
+        {
+          "id": "transport.loop",
+          "reason": "The Línea has no loop region to command."
+        },
+        {
+          "id": "audio.offline-render.generated",
+          "reason": "The Mate’s improvisation and the generated drums are not written down, so they are not in an offline render."
+        }
+      ],
+      "commands": [
+        "transport.play",
+        "transport.stop",
+        "layer.mute",
+        "experiment.preview",
+        "experiment.commit"
+      ],
+      "captureProfiles": [
+        "symbolic",
+        "standard",
+        "deep"
+      ],
+      "audioFormats": [
+        "wav-pcm16"
+      ],
+      "ppq": 960
+    },
+    "manifestVersion": "fnv-demo"
+  }
+}

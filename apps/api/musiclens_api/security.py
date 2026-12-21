@@ -9,6 +9,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .config import get_settings
+from .connect.security import is_connect_path
 from .services.storage import access_token
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
@@ -21,7 +22,7 @@ class LocalOnlyMiddleware:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http":
+        if scope["type"] == "http" and not is_connect_path(scope["path"]):
             problem = self._problem(scope["method"], Headers(scope=scope))
             if problem:
                 await JSONResponse({"detail": problem}, status_code=403)(scope, receive, send)

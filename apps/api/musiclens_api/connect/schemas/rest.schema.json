@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/rest.schema.json",
+  "title": "musiclens-connect REST bodies",
+  "definitions": {
+    "pairRequest": {
+      "type": "object",
+      "required": [
+        "code",
+        "clientId",
+        "app",
+        "origin",
+        "requestedPermissions"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "app": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "origin": {
+          "type": "string"
+        },
+        "requestedPermissions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/permission"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pairResponse": {
+      "type": "object",
+      "required": [
+        "token",
+        "expiresAt",
+        "grantedPermissions"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 16
+        },
+        "expiresAt": {
+          "$ref": "common.schema.json#/definitions/isoTime"
+        },
+        "grantedPermissions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/definitions/permission"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "sessionRequest": {
+      "type": "object",
+      "required": [
+        "mode",
+        "profile",
+        "projectId",
+        "projectName"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "common.schema.json#/definitions/sessionMode"
+        },
+        "profile": {
+          "$ref": "common.schema.json#/definitions/captureProfile"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "projectName": {
+          "type": "string"
+        },
+        "resumeSessionId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sessionResponse": {
+      "type": "object",
+      "required": [
+        "sessionId",
+        "resumed",
+        "lastEventSequence"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "resumed": {
+          "type": "boolean"
+        },
+        "lastEventSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "openUrl": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "required": [
+        "ok",
+        "protocolVersions"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "protocolVersions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "app": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/manifest.schema.json",
+  "title": "SynthMateSemanticManifest",
+  "type": "object",
+  "required": ["schemaVersion", "manifestVersion", "app", "philosophy", "ppq", "layers", "functions", "engines", "presetKinds", "concepts", "parameters", "commands", "experimentKinds", "limits", "relations"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "manifestVersion": { "type": "string", "pattern": "^[0-9a-f]{8}$" },
+    "app": { "type": "object", "required": ["name", "version"], "properties": { "name": { "type": "string" }, "version": { "type": "string" } } },
+    "philosophy": { "type": "string", "minLength": 20 },
+    "ppq": { "type": "object", "required": ["engine", "wire"], "properties": { "engine": { "type": "integer" }, "wire": { "const": 960 } } },
+    "layers": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "label", "voice", "role", "displayRank", "color", "defaultOn"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "voice": { "type": ["string", "null"] }, "role": { "type": "string" }, "displayRank": { "type": "integer" }, "color": { "type": "string" }, "defaultOn": { "type": "boolean" } } } },
+    "functions": { "type": "array", "items": { "type": "object", "required": ["id", "description"] } },
+    "engines": { "type": "array", "items": { "type": "object", "required": ["id", "label", "description"] } },
+    "presetKinds": { "type": "array", "items": { "type": "object", "required": ["id", "description"] } },
+    "concepts": { "type": "array", "items": { "type": "object", "required": ["id", "description"] } },
+    "parameters": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "label", "group", "range", "unit", "curve", "defaultValue"], "properties": { "id": { "type": "string" }, "range": { "type": "object", "required": ["min", "max"], "properties": { "min": { "type": "number" }, "max": { "type": "number" } } }, "unit": { "type": "string" }, "curve": { "enum": ["linear", "log", "exp", "stepped"] }, "defaultValue": { "type": "number" } } } },
+    "commands": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "summary", "permission", "params", "permanent", "timeoutMs"], "properties": { "permission": { "$ref": "common.schema.json#/definitions/permission" }, "permanent": { "type": "boolean" }, "timeoutMs": { "type": "integer", "minimum": 1 } } } },
+    "experimentKinds": { "type": "array", "items": { "type": "object", "required": ["id", "description"] } },
+    "limits": { "type": "array", "items": { "type": "object", "required": ["id", "description"] } },
+    "relations": { "type": "array", "items": { "type": "object", "required": ["from", "to", "description"] } }
+  }
+}

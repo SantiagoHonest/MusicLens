@@ -10,7 +10,7 @@ from musiclens_engine.types import Beat
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import AnalysisRun, Artifact, Job, Note, Project, Track
+from ..models import AnalysisRun, Artifact, Job, NativeProject, Note, Project, Track
 from . import overlay, storage
 
 ROLE_LABELS = {
@@ -230,6 +230,23 @@ def project_view(session: Session, project: Project) -> dict:
         "profile": run.profile if run else None,
         "stages": run.stages if run else {},
         "latestJob": job_view(latest) if latest else None,
+        "native": native_view(session, project),
+    }
+
+
+def native_view(session: Session, project: Project) -> dict | None:
+    """For projects that come from an instrument: which revision exists and which one the analysis describes."""
+    if project.source_type != "synthmate":
+        return None
+    item = session.scalar(select(NativeProject).where(NativeProject.project_id == project.id))
+    if item is None:
+        return None
+    return {
+        "source": item.source,
+        "nativeId": item.native_id,
+        "latestRevision": item.latest_revision,
+        "analysedRevision": item.analysed_revision,
+        "updatedAt": item.updated_at,
     }
 
 

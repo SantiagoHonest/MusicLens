@@ -61,12 +61,20 @@ class FormPartOut(Out):
     end: float
 
 
+class NativeProjectOut(Out):
+    source: str
+    nativeId: str
+    latestRevision: int
+    analysedRevision: int | None
+    updatedAt: str
+
+
 class ProjectOut(Out):
     id: str
     title: str
     artist: str | None
     tags: list[str]
-    sourceType: Literal["audio", "recording", "midi"]
+    sourceType: Literal["audio", "recording", "midi", "synthmate"]
     originalName: str
     duration: float | None
     createdAt: str
@@ -77,6 +85,7 @@ class ProjectOut(Out):
     stages: dict[str, StageOut]
     latestJob: JobOut | None
     form: list[FormPartOut]
+    native: NativeProjectOut | None = None
 
 
 class RoleOut(Out):

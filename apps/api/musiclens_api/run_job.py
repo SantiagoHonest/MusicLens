@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import signal
 import sys
 import threading
 import time
+from pathlib import Path
 
 import psutil
 from musiclens_engine.adapters.base import AdapterError
@@ -17,8 +19,9 @@ from musiclens_engine.pipeline import Pipeline
 from sqlalchemy import select
 
 from .config import get_settings
+from .connect import ingest
 from .database import session_scope
-from .models import AnalysisRun, Job, Project, now
+from .models import AnalysisRun, Job, NativeProject, Project, now
 from .services import storage
 from .services.persistence import DatabaseSink
 
@@ -45,6 +48,9 @@ def run_analysis(job: Job) -> None:
     low_memory = psutil.virtual_memory().available < LOW_MEMORY_BYTES
     if low_memory:
         log.warning("Low memory available: reducing batch size")
+    source, kind = storage.original_path(project), "midi" if project.source_type == "midi" else "audio"
+    if project.source_type == "synthmate":
+        source, kind = _freeze_native(project)
     pipeline = Pipeline(
         storage.cache_folder(project.audio_sha256),
         create_adapters(settings.runners_dir, settings.models_dir, settings.device),
@@ -53,8 +59,35 @@ def run_analysis(job: Job) -> None:
         set(job.payload.get("stages", [])),
         low_memory,
     )
-    pipeline.run(storage.original_path(project), is_midi=project.source_type == "midi")
+    pipeline.run(source, kind=kind)
+    if project.source_type == "synthmate":
+        _mark_analysed(project.id, source)
     finish(job.id, "partial" if sink.is_degraded else "succeeded")
+
+
+def _freeze_native(project: Project) -> tuple[Path, str]:
+    """Analyse a fixed copy: SynthMate may send a newer revision while this one is being analysed.
+
+    The cache is named by the timeline's content, so the same revision is never analysed twice.
+    """
+    data, digest = ingest.native_input(project)
+    with session_scope() as session:
+        session.get(Project, project.id).audio_sha256 = digest
+    project.audio_sha256 = digest
+    folder = storage.cache_folder(digest)
+    folder.mkdir(parents=True, exist_ok=True)
+    frozen = folder / "native.json"
+    if not frozen.exists():
+        frozen.write_bytes(data)
+    return frozen, "native"
+
+
+def _mark_analysed(project_id: str, frozen: Path) -> None:
+    revision = json.loads(frozen.read_text())["revision"]
+    with session_scope() as session:
+        item = session.scalar(select(NativeProject).where(NativeProject.project_id == project_id))
+        if item:
+            item.analysed_revision = revision
 
 
 def run_download(job: Job) -> None:
