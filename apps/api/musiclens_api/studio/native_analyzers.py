@@ -75,9 +75,11 @@ def run_composition_history(song: Song, params: dict) -> dict:
                                               NativeRevision.scope["kind"].as_string() == "project")
         .order_by(NativeRevision.revision.desc()).limit(HISTORY_LIMIT))
     summaries = [native_analysis.revision_summary(snapshot) for snapshot in rows]
+    history = native_analysis.composition_history(summaries)
     if len(summaries) < 2:
-        raise AnalyzerError("Hace falta más de una revisión para ver la historia. Sigue componiendo con la sesión abierta.")
-    return native_analysis.composition_history(summaries)
+        # One revision is a real state, not a failure: an empty history with the reason shown.
+        history["limitations"] = ["Hace falta más de una revisión para ver la historia. Sigue componiendo con la sesión abierta."]
+    return history
 
 
 def song_outline(song: Song) -> dict:

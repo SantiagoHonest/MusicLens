@@ -69,6 +69,13 @@ Leyenda:
 | Loopback, Host y Origin, token 0600, sin telemetría | Probado | `test_security_and_jobs.py` |
 | `make setup`, `dev`, `start`, `doctor`, `test`, `e2e`, `test-models`, `backup` | Probado | Ejecutados en el M5; `backup` probado contra una carpeta temporal |
 
+| **SynthMate Connect (v3)** | | |
+| Gateway, pairing, permisos, revocación, límites | Probado | `test_connect.py` (41) y `make connect-crosscheck` con el cliente real |
+| Proyecto nativo con revisiones y análisis sin separar ni transcribir | Probado | `test_native.py`, `test_connect.py` |
+| Comandos confirmados por SynthMate | Probado | cross-check: executed solo tras `done`; sin permiso → rejected |
+| Live Studio, 7 labs nativos, experimentos nativos | Probado | `e2e/live.spec.ts` sin errores de consola |
+| Interfaz de SynthMate contra MusicLens | No verificado | Requiere ambas apps en marcha |
+
 ## Notas para reanudar
 
 - Los entornos se recrearon con `make setup` (53 s) usando el Python 3.11 gestionado por uv en `~/.local/share/uv`.

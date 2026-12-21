@@ -9,6 +9,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { formatRange } from '@/utils/time'
+import NativeExperiment from '@/components/connect/NativeExperiment.vue'
 import ParamsForm from './ParamsForm.vue'
 
 const experiments = useExperimentsStore()
@@ -22,7 +23,10 @@ const chosenType = ref('')
 const observation = ref('')
 const busy = ref(false)
 
-const types = computed(() => studio.catalog?.experiments ?? [])
+/** Native types (sm_*) need a SynthMate project; the others work on any analysed song. */
+const isNative = computed(() => song.project?.sourceType === 'synthmate')
+const types = computed(() => (studio.catalog?.experiments ?? []).filter((item) => isNative.value || !item.changeKind))
+const chosenSpec = computed(() => types.value.find((item) => item.id === chosenType.value) ?? null)
 const params = computed({
   get: () => experiments.params,
   set: (value) => experiments.setParams(value),
@@ -71,7 +75,8 @@ async function save(): Promise<void> {
           <option v-for="item in types" :key="item.id" :value="item.id">{{ item.label }}</option>
         </select>
       </label>
-      <button class="btn primary small" :disabled="!chosenType || busy" @click="create">{{ t('studio.experiments.create') }}</button>
+      <NativeExperiment v-if="chosenSpec?.changeKind" :type="chosenSpec" />
+      <button v-else class="btn primary small" :disabled="!chosenType || busy" @click="create">{{ t('studio.experiments.create') }}</button>
       <ul v-if="experiments.list.length" class="saved">
         <li v-for="item in experiments.list" :key="item.id"><button class="link" @click="experiments.open(item)">{{ item.title }}</button> <span v-if="item.saved" class="chip">{{ t('studio.experiments.kept') }}</span></li>
       </ul>

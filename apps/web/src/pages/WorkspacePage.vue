@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Chord, Section } from '@/api/types'
 import ResizeHandle from '@/components/common/ResizeHandle.vue'
+import LiveLayers from '@/components/connect/LiveLayers.vue'
+import LiveStudioBar from '@/components/connect/LiveStudioBar.vue'
 import LabHost from '@/components/studio/LabHost.vue'
 import WorkspaceRail from '@/components/studio/WorkspaceRail.vue'
 import OverviewMap from '@/components/timeline/OverviewMap.vue'
@@ -52,6 +54,8 @@ const overviewWidth = useWidth(overviewHost)
 const job = computed(() => library.jobFor(props.id))
 const stageSignature = computed(() => JSON.stringify(Object.entries(job.value?.stages ?? {}).map(([name, stage]) => [name, stage.status])))
 const views = computed<View[]>(() => ['audio', 'midi', 'composition'])
+/** Live Studio workspaces add the SynthMate bar and the live layers beside the labs. */
+const isLive = computed(() => studio.currentWorkspace?.kind === 'live' && song.project?.sourceType === 'synthmate')
 
 useUiBridge()
 
@@ -182,8 +186,10 @@ watch(() => job.value?.status, (status, previous) => {
           </template>
           <button class="btn quiet small" :disabled="!studio.sceneStack.length" @click="studio.restoreScene()">{{ t('studio.scene.restore') }}</button>
         </div>
+        <LiveStudioBar v-if="isLive" />
         <div ref="overviewHost" class="overview"><OverviewMap :width="overviewWidth" mode="select" /></div>
-        <div class="labs"><LabHost /></div>
+        <div v-if="isLive" class="labs live-row"><LiveLayers /><LabHost /></div>
+        <div v-else class="labs"><LabHost /></div>
       </div>
       <div v-else class="center">
         <div class="viewbar">
@@ -309,6 +315,12 @@ watch(() => job.value?.status, (status, previous) => {
 .labs {
   flex: 1;
   min-height: 0;
+}
+
+.live-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  min-width: 0;
 }
 
 .detail-area {

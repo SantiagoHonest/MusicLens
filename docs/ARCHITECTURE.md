@@ -20,6 +20,7 @@ Ollama (opcional) ◄── mentor (API) ── mismas herramientas     runners 
 | API | Contratos Pydantic, persistencia, seguridad, streaming SSE, Range de audio, overlay de correcciones, exportaciones, mentor. | Una sola fuente de verdad para web, MCP y mentor. |
 | Worker | Cola persistente en SQLite, un proceso por trabajo, medición de RSS, cancelación real, recuperación tras caída. | Si el worker muere, al arrancar marca el trabajo como `interrupted` y conserva el último análisis bueno. |
 | Web | Biblioteca, workspace, motor de audio y paneles de detalle. | Canvas para lo denso; DOM accesible para lo navegable. |
+| Connect | Gateway `musiclens-connect` 1.0 para SynthMate (`/api/connect/v1`, REST + WebSocket): pairing, sesiones, snapshots, eventos, assets y comandos confirmados. | Contrato validado con los JSON Schema de SynthMate; los datos nativos son hechos con procedencia, no estimaciones. |
 | MCP | Las 19 herramientas, más recursos y prompts. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
 
 ## Flujo de un análisis
@@ -64,6 +65,16 @@ F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor pro
 - Las velocidades 0,5–0,9× se sirven pre-renderizadas por el servidor con `atempo` de FFmpeg, que conserva la
   altura.
 - Sincronía medida con `OfflineAudioContext`: menos de 0,1 ms entre audio y notas (ver TEST_REPORT).
+
+## SynthMate Connect
+
+- **Pairing**: MusicLens muestra un código de un uso (300 s, 5 intentos). El token se guarda como hash, ligado al
+  Origin, y solo con los permisos pedidos ∩ concedidos al crear el código. Se revoca desde Ajustes (cierra los sockets).
+- **Proyecto nativo**: un `Project` (`source_type = synthmate`) por `projectId`, con revisiones deduplicadas. El worker
+  congela `native.json` (timeline en segundos desde el tempo map a PPQ 960) y el pipeline salta separación y transcripción.
+- **Comandos**: solo los del manifiesto. Un comando cuenta como ejecutado únicamente con `done` de SynthMate; si no
+  llega, queda `pending`, `expired` o `disconnected`. `experiment.commit` se confirma siempre en SynthMate.
+- **Live Studio**: SSE `/api/v1/connect/live` → store `connect` → barra, capas y labs nativos.
 
 ## Seguridad
 

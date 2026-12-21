@@ -19,4 +19,11 @@ export const LAB_COMPONENTS: Record<string, Component> = {
   energy: defineAsyncComponent(() => import('./EnergyLab.vue')),
   'negative-space': defineAsyncComponent(() => import('./NegativeSpaceLab.vue')),
   'piano-roll': defineAsyncComponent(() => import('./PianoRollLab.vue')),
+  'composition-blueprint': defineAsyncComponent(() => import('./CompositionBlueprintLab.vue')),
+  'layer-ecology': defineAsyncComponent(() => import('./LayerEcologyLab.vue')),
+  'loop-evolution': defineAsyncComponent(() => import('./LoopEvolutionLab.vue')),
+  'scene-architecture': defineAsyncComponent(() => import('./SceneArchitectureLab.vue')),
+  'synth-anatomy': defineAsyncComponent(() => import('./SynthAnatomyLab.vue')),
+  'composition-history': defineAsyncComponent(() => import('./CompositionHistoryLab.vue')),
+  'reference-bridge': defineAsyncComponent(() => import('./ReferenceBridgeLab.vue')),
 }

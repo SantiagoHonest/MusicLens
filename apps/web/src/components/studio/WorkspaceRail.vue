@@ -4,10 +4,12 @@ import {
   Activity, ArrowLeftRight, AudioWaveform, Boxes, Dna, Drum, FlaskConical, GraduationCap, Layers, Microscope, Music,
   Piano, Radio, Rows3, ScanLine, Spline,
 } from '@lucide/vue'
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 
+const song = useSongStore()
 const studio = useStudioStore()
 const { t } = useI18n()
 
@@ -16,6 +18,10 @@ const ICONS: Record<string, Component> = {
   experiment: FlaskConical, learning: GraduationCap, anatomy: Boxes, layers: Layers, harmony: Piano, voices: Spline,
   rhythm: Drum, motifs: Dna, energy: Activity, notes: Music, live: Radio,
 }
+
+/** Live Studio only exists for projects that SynthMate sent: its labs read native data. */
+const isNative = computed(() => song.project?.sourceType === 'synthmate')
+const inLive = computed(() => studio.currentWorkspace?.kind === 'live')
 </script>
 
 <template>
@@ -26,6 +32,12 @@ const ICONS: Record<string, Component> = {
     >
       <component :is="ICONS[item.id] ?? ScanLine" :size="17" :stroke-width="1.75" aria-hidden="true" />
       <span class="visually-hidden">{{ t(`studio.workspaces.${item.id}`) }}</span>
+    </button>
+    <button
+      v-if="isNative" class="tool live" :aria-pressed="inLive" :title="t('studio.workspaces.live')" @click="studio.openWorkspace('live')"
+    >
+      <Radio :size="17" :stroke-width="1.75" aria-hidden="true" />
+      <span class="visually-hidden">{{ t('studio.workspaces.live') }}</span>
     </button>
     <span class="divider" />
     <button

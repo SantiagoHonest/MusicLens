@@ -65,34 +65,29 @@ Leyenda: ☐ pendiente · ◐ en curso · ☑ hecho y verificado · ✕ inviable
 
 ## Spec v3 — SynthMate Native Intelligence (recibida 2026-12-21, tras la v2)
 
-Contrato: la fuente de verdad son los tipos de `SynthMate/packages/connect/src/` (protocol.ts, snapshot-types.ts,
-manifest-types.ts, envelope.ts, ticks.ts), escritos en paralelo en SynthMate. `integration/musiclens-connect/schemas/`
-y `examples/` están **vacíos**: la validación cruzada con JSON Schema queda pendiente hasta que existan. MusicLens no
-modifica SynthMate. Puntos clave del contrato: PPQ de cable 960 (motor 480), permisos `read.structure`,
-`capture.events`, `capture.audio`, `control.playback`, `experiment.temporary`, `apply.changes` (por defecto los dos
-primeros), perfiles `symbolic|standard|deep`, modos `snapshot|live|capture`, estados de comando
-`accepted|running|done|rejected|failed|cancelled|timeout`, `extensions.synthmate` para lo específico.
+Contrato: los JSON Schema de `SynthMate/integration/musiclens-connect/schemas/` copiados en
+`apps/api/musiclens_api/connect/schemas/` (`scripts/sync_connect_contract.py`, CONTRACT.sha256) y sus 20 ejemplos como
+fixtures. MusicLens no modifica SynthMate: el cross-check importa su cliente real en solo lectura.
 
 Lista (secuencia §25):
-- [ ] V3-1 Auditoría y validación del contrato (Pydantic espejo + fixtures propios; schemas pendientes)
-- [ ] V3-2 Gateway `/api/connect/v1/*` + WS, pairing con código, tokens de sesión, permisos, límites, revocación
-- [ ] V3-3 Adaptador nativo snapshot → modelo unificado (proyecto sin duplicar, revisiones, datos originales)
-- [ ] V3-4 Persistencia: eventos (dedupe/orden/gaps), assets WAV (sha256, sin rutas del cliente), revisiones
-- [ ] V3-5 Sincronización temporal (tempo map, ticks↔segundos, modos follow/independent/historical/experiment)
-- [ ] V3-6 Procedencia en datos y hallazgos (8 tipos)
-- [ ] V3-7 Planificador de análisis por capacidades (sin separar/transcribir/estimar BPM si hay datos nativos)
-- [ ] V3-8 Analizadores nativos: layer-ecology, loop-evolution, scene-architecture, synth-patch, composition-history,
-      reference-bridge
-- [ ] V3-9 Live Studio (barra de conexión, timeline vivo, panel de capas, inspector, 6 modos de observación)
-- [ ] V3-10 Labs: Composition Blueprint, Layer Ecology, Loop Evolution, Scene Architecture, Synth Anatomy,
-      Composition History, Reference Bridge; ampliar labs existentes con datos nativos
-- [ ] V3-11 MCP: ~42 herramientas nativas (§15), recursos (manifiesto, protocolo, capacidades), 8 prompts
-- [ ] V3-12 Remote Command Gateway (17 comandos, validación, confirmación real, estados, cancelación)
-- [ ] V3-13 Experimentos nativos (15 tipos, hipótesis/variables), commit solo con autorización en SynthMate
-- [ ] V3-14 Rutas pedagógicas nativas 1–10 y perfil de mentor SynthMate
-- [ ] V3-15 Notebook ampliado (revisión, reflexión, biblioteca de técnicas)
-- [ ] V3-16 Pruebas de contrato TS↔Python, integración, e2e; aceptación §24 requiere ambas apps reales
-- [ ] V3-17 Biblioteca diferenciada por fuente, UI de procedencia, docs
+- [x] V3-1 Contrato validado con JSON Schema (Draft 7 + registry); los 20 ejemplos de SynthMate validan
+- [x] V3-2 Gateway `/api/connect/v1/*` + WS, pairing con código de un uso, tokens con hash, permisos, límites, revocación
+- [x] V3-3 Adaptador nativo: un proyecto por `projectId`, revisiones deduplicadas, snapshot original guardado
+- [x] V3-4 Eventos (dedupe, orden, huecos → resync), assets WAV (sha256, nombres propios, solo lectura), revisiones
+- [x] V3-5 Tempo map ticks↔segundos a PPQ 960; posición extrapolada en el Live Studio
+- [x] V3-6 Procedencia en datos y hallazgos (8 tipos) con `ProvenanceBadge`
+- [x] V3-7 Pipeline nativo: sin separación, transcripción ni estimación de pulso
+- [x] V3-8 Seis analizadores nativos (dimensión `native`)
+- [x] V3-9 Live Studio: barra de conexión, capas en vivo, 6 modos (workspaces `live*`, solo para proyectos SynthMate)
+- [x] V3-10 Siete labs nativos; funciones configuradas como hechos (`basis: native`) en los labs existentes
+- [~] V3-11 MCP: 21 herramientas Connect + 8 prompts + recursos (protocolo, procedencia, guía del mentor). Las ~42 de §15
+      se cubren en parte con `analyze_dimension` y las genéricas; no hay una herramienta por cada una
+- [x] V3-12 Comandos del manifiesto con confirmación real (executed solo con `done` de SynthMate), timeout, cancelación
+- [~] V3-13 Experimentos nativos: 9 tipos `sm_*` con hipótesis y variables (no 15); commit siempre confirmado en SynthMate
+- [x] V3-14 Rutas N1–N10 y perfil de mentor SynthMate
+- [x] V3-15 Cuaderno con biblioteca de técnicas (agrupa por concepto entre canciones)
+- [x] V3-16 Pruebas: 41 de contrato/gateway, cross-check con el cliente real (10/10), vitest de live y store, e2e Live Studio
+- [x] V3-17 Biblioteca con insignia de SynthMate y revisión, UI de procedencia, docs
 
 ## Punto de partida (auditoría, 2026-12-21)
 
@@ -116,7 +111,17 @@ Lista (secuencia §25):
   Corregido en la revisión: `structuredClone` sobre proxies, espectrograma transpuesto, ostinato que tapaba la función
   principal (ahora secundaria salvo en pulsos). Verificado: ruff, 162 pytest, vue-tsc, eslint, 27 vitest, 6 e2e.
 
+- 2026-12-21 · Spec v3 (commits 067bbe4, 8142480, 587ee0a y siguientes): gateway Connect, adaptador nativo, analizadores
+  y labs nativos, Live Studio, experimentos nativos, rutas N1–N10, biblioteca de técnicas. Corregido: historia con una
+  sola revisión (ahora estado vacío con limitación, no error) y carrera de migraciones entre API y worker al arrancar con
+  una base nueva (bloqueo de fichero). Verificado: ruff, 209 pytest, vue-tsc, eslint, 32 vitest, 7 e2e, cross-check 10/10.
+
 ## Limitaciones conocidas
+
+- `state.patch` no se aplica: MusicLens pide un snapshot nuevo (resync), que es correcto pero más pesado.
+- Si un re-análisis nativo falla, `audio_sha256` queda apuntando al native.json nuevo (el análisis anterior se conserva).
+- La aceptación §24 completa requiere las dos apps reales en marcha; aquí se ejecutó con el cliente real de SynthMate
+  contra el gateway, no con la interfaz de SynthMate.
 
 - La escucha de voces dentro de una pista polifónica suena por pista entera (el motor no aísla voces internas).
 - `audition.notes` (notas sueltas sin región) no está implementado en la ventana: responde `failed` con el motivo.

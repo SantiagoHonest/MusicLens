@@ -671,6 +671,11 @@ export default {
       back: 'Volver a las rutas',
     },
     notebook: {
+      scope: 'Qué mostrar',
+      thisSong: 'Esta canción',
+      techniques: 'Biblioteca de técnicas',
+      techniqueCount: '{entries} notas · {songs} canciones',
+      noTechniques: 'Aún no hay técnicas: escribe un concepto al guardar una nota.',
       title: 'Qué has descubierto',
       body: 'Explicación (opcional)',
       concept: 'Concepto o técnica (p. ej. contraste por registro)',

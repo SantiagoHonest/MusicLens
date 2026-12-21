@@ -14,7 +14,7 @@ import type { Fact, NativeLayer, NativeScene } from './native'
 interface SceneData { scenes: NativeScene[]; played: { start: number; end: number; label: string; sceneId: string }[] }
 interface EcologyData { layers: NativeLayer[] }
 
-const props = defineProps<{ pane: PaneState; index: number }>()
+defineProps<{ pane: PaneState; index: number }>()
 const connect = useConnectStore()
 const song = useSongStore()
 const lab = useLab()
