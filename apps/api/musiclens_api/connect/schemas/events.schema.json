@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/events.schema.json",
+  "title": "musiclens-connect musical events",
+  "definitions": {
+    "origin": { "enum": ["user", "arp", "looper", "generated", "automation", "transform", "drum"] },
+    "base": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs"],
+      "properties": { "id": { "type": "string" }, "kind": { "type": "string" }, "audioTimeMs": { "type": "number" } }
+    },
+    "noteEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "pitch", "cents", "velocity", "origin", "phase"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "note" },
+        "audioTimeMs": { "type": "number" },
+        "pitch": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "cents": { "type": "number" },
+        "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "origin": { "$ref": "#/definitions/origin" },
+        "tick": { "type": "integer", "minimum": 0 },
+        "durationTicks": { "type": "integer", "minimum": 1 },
+        "quantized": { "type": "boolean" },
+        "phase": { "enum": ["on", "off", "complete"] },
+        "drumPiece": { "type": "string" },
+        "layerId": { "type": "string" },
+        "voice": { "type": "string" },
+        "loopId": { "type": "string" },
+        "sceneId": { "type": "string" },
+        "instrumentId": { "type": "string" },
+        "channel": { "type": "integer", "minimum": 0, "maximum": 15 }
+      },
+      "additionalProperties": false
+    },
+    "transportEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "state"],
+      "properties": { "id": { "type": "string" }, "kind": { "const": "transport" }, "audioTimeMs": { "type": "number" }, "state": { "$ref": "common.schema.json#/definitions/transportState" } },
+      "additionalProperties": false
+    },
+    "layerEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "layerId", "change"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "layer" },
+        "audioTimeMs": { "type": "number" },
+        "layerId": { "type": "string" },
+        "change": { "enum": ["on", "off", "mute", "unmute", "solo", "unsolo", "volume", "sound", "pan"] },
+        "value": { "type": ["number", "string", "boolean"] }
+      },
+      "additionalProperties": false
+    },
+    "loopEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "loopId", "layerId", "change"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "loop" },
+        "audioTimeMs": { "type": "number" },
+        "loopId": { "type": "string" },
+        "layerId": { "type": "string" },
+        "change": { "enum": ["record", "overdub", "play", "stop", "undo", "redo", "clear", "length", "rate", "transform"] },
+        "loopRevision": { "type": "integer", "minimum": 0 },
+        "detail": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "sceneEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "sceneId", "change"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "scene" },
+        "audioTimeMs": { "type": "number" },
+        "sceneId": { "type": "string" },
+        "change": { "enum": ["activate", "queue", "save", "delete", "rename"] },
+        "tick": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "paramEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "target", "param", "value"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "param" },
+        "audioTimeMs": { "type": "number" },
+        "target": { "type": "object", "required": ["scope", "id"], "properties": { "scope": { "enum": ["layer", "master", "effect", "instrument"] }, "id": { "type": "string" } }, "additionalProperties": false },
+        "param": { "type": "string" },
+        "value": { "type": "number" },
+        "unitValue": { "type": "object", "required": ["value", "unit"], "properties": { "value": { "type": "number" }, "unit": { "type": "string" } }, "additionalProperties": false },
+        "folded": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "markerEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "label", "by"],
+      "properties": { "id": { "type": "string" }, "kind": { "const": "marker" }, "audioTimeMs": { "type": "number" }, "label": { "type": "string" }, "by": { "enum": ["user", "system"] } },
+      "additionalProperties": false
+    },
+    "experimentEvent": {
+      "type": "object",
+      "required": ["id", "kind", "audioTimeMs", "experimentId", "change"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "const": "experiment" },
+        "audioTimeMs": { "type": "number" },
+        "experimentId": { "type": "string" },
+        "change": { "enum": ["received", "preview", "compare", "applied", "discarded", "restored"] }
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "oneOf": [
+        { "$ref": "#/definitions/noteEvent" },
+        { "$ref": "#/definitions/transportEvent" },
+        { "$ref": "#/definitions/layerEvent" },
+        { "$ref": "#/definitions/loopEvent" },
+        { "$ref": "#/definitions/sceneEvent" },
+        { "$ref": "#/definitions/paramEvent" },
+        { "$ref": "#/definitions/markerEvent" },
+        { "$ref": "#/definitions/experimentEvent" }
+      ]
+    },
+    "eventsBatch": {
+      "type": "object",
+      "required": ["events", "firstEventSequence", "lastEventSequence", "dropped"],
+      "properties": {
+        "events": { "type": "array", "items": { "$ref": "#/definitions/event" } },
+        "firstEventSequence": { "type": "integer", "minimum": 1 },
+        "lastEventSequence": { "type": "integer", "minimum": 0 },
+        "dropped": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "protocolVersion": "1.0.0",
+  "messageId": "00000000-0000-4000-8000-000000000009",
+  "type": "state.patch",
+  "source": "synthmate",
+  "clientId": "11111111-1111-4111-8111-111111111111",
+  "sessionId": "22222222-2222-4222-8222-222222222222",
+  "projectId": "proj-demo",
+  "sequence": 9,
+  "revision": 7,
+  "timestamp": "2026-12-21T10:00:00.000Z",
+  "payload": {
+    "fromRevision": 7,
+    "toRevision": 8,
+    "ops": [
+      {
+        "op": "replace",
+        "path": "/transport/bpm",
+        "value": 124
+      }
+    ]
+  }
+}

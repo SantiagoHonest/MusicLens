@@ -1,4 +1,4 @@
-.PHONY: setup setup-models models dev start build doctor test test-models e2e lint types fixtures mcp-config backup
+.PHONY: setup setup-models models dev start build doctor test test-models connect-crosscheck e2e lint types fixtures mcp-config backup
 
 VENV := .venv/bin
 
@@ -40,6 +40,9 @@ MODELS_DIR ?= $(HOME)/Library/Application Support/MusicLens/models
 
 test-models: fixtures ## Real models on the fixtures; needs «make models»
 	$(VENV)/python scripts/evaluate_models.py --models-dir "$(MODELS_DIR)" --out docs/model-evaluation.json
+
+connect-crosscheck: ## SynthMate's real Connect client against a temporary MusicLens (needs ../SynthMate, Node 24)
+	./scripts/connect_crosscheck.sh
 
 e2e: build fixtures
 	npm run e2e --prefix apps/web

@@ -1,67 +1,102 @@
 /**
- * Lets the mentor and MCP clients see the selection and send non-destructive commands to this window.
- * Commands never start playback.
+ * Bridge between this window and the mentor / MCP clients: publishes what the user sees (workspace, panes,
+ * selection, playback, scene, experiment, learning step) and applies the commands they send through the
+ * Scene Orchestrator. Every command gets an acknowledgement with what was really applied.
  */
 import { Notify } from 'quasar'
 import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { API, api } from '@/api/client'
-import type { UiCommand } from '@/api/types'
+import { useExperimentsStore } from '@/stores/experiments'
+import { useLearningStore } from '@/stores/learning'
+import { useListeningStore } from '@/stores/listening'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
+import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { applyCommand } from '@/studio/orchestrator'
+import type { CommandOutcome, UiCommand } from '@/studio/types'
 
 const sessionId = crypto.randomUUID()
 const HEARTBEAT_MS = 15000
+/** Commands that change only what is shown are not announced: a toast for each would be noise. */
+const QUIET = new Set(['highlight.clear', 'visualization.params', 'reveal', 'cancel'])
 
 export function useUiBridge(): void {
   const song = useSongStore()
   const player = usePlayerStore()
   const workspace = useWorkspaceStore()
+  const studio = useStudioStore()
+  const experiments = useExperimentsStore()
+  const learning = useLearningStore()
+  const listening = useListeningStore()
+  const { t } = useI18n()
   let source: EventSource | null = null
   let heartbeat: ReturnType<typeof setInterval> | undefined
   let pending: ReturnType<typeof setTimeout> | undefined
 
+  function state() {
+    const selection = workspace.selection
+      ? { ...workspace.selection, trackKeys: workspace.selectedTrackKeys, chordId: workspace.selectedChordId }
+      : { trackKeys: workspace.selectedTrackKeys.length ? workspace.selectedTrackKeys : [...player.soloed] }
+    return {
+      projectId: song.id || null,
+      selection,
+      position: Math.round(player.position * 100) / 100,
+      view: studio.workspaceId,
+      workspace: { id: studio.workspaceId, split: studio.split, panes: studio.panes, inspector: studio.inspectorTab },
+      playback: {
+        playing: player.playing, source: player.listening, solo: [...player.soloed], mute: [...player.muted], rate: player.rate,
+        loop: player.loopEnabled ? player.loop : null, mentorMayPlay: studio.mentorPlayback === 'allow',
+        sequence: listening.steps.length ? { title: listening.title, steps: listening.steps.length, running: listening.running } : null,
+      },
+      focus: studio.focus,
+      scene: studio.currentScene ? { ...studio.currentScene, highlights: studio.highlights.length, stack: studio.sceneStack.length } : null,
+      experiment: experiments.current ? { id: experiments.current.id, type: experiments.current.type, side: experiments.side } : null,
+      learning: learning.session ? { sessionId: learning.session.id, pathId: learning.session.pathId, current: learning.session.current } : null,
+    }
+  }
+
   function publish(): void {
     clearTimeout(pending)
-    pending = setTimeout(() => {
-      const selection = workspace.selection
-        ? { ...workspace.selection, trackKeys: workspace.selectedTrackKeys }
-        : { trackKeys: [...player.soloed] }
-      void api.put(`/ui/${sessionId}`, {
-        projectId: song.id || null, selection, position: Math.round(player.position * 100) / 100, view: workspace.view,
-      }).catch(() => undefined)
+    pending = setTimeout(async () => {
+      try {
+        await api.put(`/ui/${sessionId}`, state())
+      } catch (error) {
+        console.warn('Window state was not published', error)
+      }
     }, 250)
   }
 
-  async function apply(command: UiCommand): Promise<{ ok: boolean; reason?: string }> {
-    if (command.action === 'highlight') {
-      workspace.highlight = command.arguments
-      workspace.reveal(command.arguments, song.duration)
-    } else if (command.action === 'loop') {
-      await player.setLoop(command.arguments)
-      workspace.reveal(command.arguments, song.duration)
-    } else if (command.action === 'solo') {
-      player.soloKeys(command.arguments.trackKeys)
-    } else if (command.action === 'seek') {
-      await player.seek(command.arguments.time)
-      workspace.reveal({ start: command.arguments.time, end: command.arguments.time + 1 }, song.duration)
-    } else return { ok: false, reason: 'Acción desconocida' }
-    Notify.create({ message: describe(command), timeout: 2200 })
-    return { ok: true }
+  function announce(command: UiCommand, outcome: CommandOutcome): void {
+    if (QUIET.has(command.action)) return
+    if (!outcome.ok) {
+      Notify.create({ type: 'warning', message: t('studio.bridge.failed', { reason: outcome.reason ?? '' }), timeout: 3000 })
+      return
+    }
+    const key = outcome.status === 'prepared' ? 'studio.bridge.prepared' : 'studio.bridge.applied'
+    Notify.create({ message: t(key, { action: t(`studio.bridge.actions.${command.action}`, command.action) }), timeout: 2200 })
   }
 
-  function describe(command: UiCommand): string {
-    const labels = { highlight: 'resaltó un rango', loop: 'preparó un bucle', solo: 'aisló pistas', seek: 'movió el cursor' }
-    return `El mentor ${labels[command.action]}`
+  async function handle(command: UiCommand): Promise<void> {
+    let outcome: CommandOutcome
+    try {
+      outcome = await applyCommand(command)
+    } catch (error) {
+      outcome = { ok: false, status: 'failed', reason: (error as Error).message }
+    }
+    announce(command, outcome)
+    try {
+      await api.post(`/ui/commands/${command.id}/ack`, outcome)
+    } catch (error) {
+      console.warn('Command acknowledgement failed', error)
+    }
+    publish()
   }
 
   function connect(): void {
     source = new EventSource(`${API}/ui/${sessionId}/commands`)
-    source.onmessage = async (event) => {
-      const command = JSON.parse(event.data) as UiCommand
-      const outcome = await apply(command).catch((error: Error) => ({ ok: false, reason: error.message }))
-      await api.post(`/ui/commands/${command.id}/ack`, outcome).catch(() => undefined)
-    }
+    source.onmessage = (event) => void handle(JSON.parse(event.data) as UiCommand)
   }
 
   onMounted(() => {
@@ -73,5 +108,9 @@ export function useUiBridge(): void {
     source?.close()
     clearInterval(heartbeat)
   })
-  watch(() => [song.id, workspace.selection, workspace.selectedTrackKeys, player.soloed, workspace.view, player.playing], publish)
+  watch(
+    () => [song.id, workspace.selection, workspace.selectedTrackKeys, player.soloed, player.playing, studio.workspaceId,
+      studio.panes, studio.focus, studio.currentScene, experiments.side, learning.session?.current, listening.running],
+    publish,
+  )
 }

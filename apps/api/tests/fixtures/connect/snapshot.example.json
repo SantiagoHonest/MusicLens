@@ -1,0 +1,4460 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "synthmate",
+  "sourceVersion": "0.1.0-test",
+  "projectId": "proj-fixture",
+  "projectRevision": 7,
+  "createdAt": "2026-12-21T10:00:00.000Z",
+  "capturedAt": "2026-12-21T10:00:00.000Z",
+  "metadata": {
+    "name": "Fixture project",
+    "tonality": {
+      "root": "A",
+      "scale": "minor-pent"
+    },
+    "personality": "calm"
+  },
+  "capabilities": {
+    "contains": [
+      "transport",
+      "layers",
+      "loops",
+      "scenes",
+      "instruments",
+      "synthPatches",
+      "effects",
+      "routing",
+      "mixer",
+      "automation",
+      "performance"
+    ],
+    "unsupportedFields": [
+      {
+        "path": "layers[].configuredRegister",
+        "reason": "The project does not store a per-layer register; the companion derives it while playing. Use effectiveRegister (measured from loops and clips)."
+      },
+      {
+        "path": "layers[].pan",
+        "reason": "The built-in synth has no per-layer pan control (stereo placement is part of each sound)."
+      },
+      {
+        "path": "instruments[].fm.operators[].frequencyHz",
+        "reason": "An FM operator’s frequency depends on the note played: only its ratio is stored."
+      },
+      {
+        "path": "scenes[].sounds",
+        "reason": "Scenes keep clips, volumes and the layers in or out, not sounds: a layer’s sound is project-wide."
+      },
+      {
+        "path": "scenes[].parameters",
+        "reason": "Scenes do not store synth parameters."
+      },
+      {
+        "path": "loops[].variations",
+        "reason": "The app does not keep alternative takes of a loop; undo/redo history is not part of the project."
+      },
+      {
+        "path": "loops[].lengthChanges",
+        "reason": "Length changes are not recorded in the project file; they may appear as live events."
+      },
+      {
+        "path": "mixer.channels[].sendLevels",
+        "reason": "Effects are inserted per sound; there are no shared send buses."
+      }
+    ]
+  },
+  "transport": {
+    "bpm": 120,
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "ppq": 960,
+    "state": "playing",
+    "positionTicks": 3840,
+    "positionSeconds": 2,
+    "bar": 2,
+    "beat": 1,
+    "loop": null,
+    "tempoChanges": [
+      {
+        "tick": 0,
+        "bpm": 120
+      }
+    ],
+    "timeSource": "internal",
+    "syncState": "locked"
+  },
+  "layers": [
+    {
+      "id": "base",
+      "name": "Base",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "base",
+        "description": "El fundamento: una nota grave y larga."
+      },
+      "loopIds": [
+        "clip-bass"
+      ],
+      "effectiveRegister": {
+        "low": 36,
+        "high": 36
+      },
+      "volume": 0.8,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "sounding",
+      "color": "#f5b36b",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "colchon",
+      "name": "Colchón",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "colchon",
+        "description": "La armonía de fondo, que entra y sale despacio."
+      },
+      "instrumentId": "colchon:pad-calido",
+      "preset": {
+        "id": "pad-calido",
+        "name": "Pad cálido",
+        "source": "factory"
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [
+        "colchon:reverb",
+        "colchon:delay",
+        "colchon:chorus",
+        "colchon:crush",
+        "colchon:auto-pan",
+        "colchon:widen"
+      ],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#5fd3c6",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "pulso",
+      "name": "Pulso",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "pulso",
+        "description": "El arpegio o la secuencia que mantiene el movimiento."
+      },
+      "loopIds": [
+        "loop:pulso",
+        "clip-arp"
+      ],
+      "effectiveRegister": {
+        "low": 60,
+        "high": 69
+      },
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "sounding",
+      "color": "#9a8cff",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "destellos",
+      "name": "Destellos",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "destellos",
+        "description": "Notas sueltas, agudas y brillantes."
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": true,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#ffd23f",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "tension",
+      "name": "Tensión",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "tension",
+        "description": "Subidas, impactos y caídas."
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#ff4d5e",
+      "capabilities": [
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "melodia",
+      "name": "Melodía",
+      "type": "generated",
+      "assignedFunction": {
+        "id": "melodia",
+        "description": "La línea cantable: la de SynthMate y la tuya."
+      },
+      "instrumentId": "melodia:fm-ep-calido",
+      "preset": {
+        "id": "fm-ep-calido",
+        "name": "FM lead",
+        "source": "user"
+      },
+      "loopIds": [
+        "clip-lead"
+      ],
+      "effectiveRegister": {
+        "low": 72,
+        "high": 75
+      },
+      "volume": 0.6,
+      "mute": false,
+      "solo": false,
+      "effects": [
+        "melodia:reverb",
+        "melodia:delay",
+        "melodia:chorus",
+        "melodia:crush",
+        "melodia:auto-pan",
+        "melodia:widen"
+      ],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#ff6fd8",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "piano",
+      "name": "Teclas",
+      "type": "keys",
+      "assignedFunction": {
+        "id": "piano",
+        "description": "What you play on your keyboards, recorded as its own loop."
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#e8c98f",
+      "capabilities": [
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "audio1",
+      "name": "Instrumento",
+      "type": "instrument",
+      "assignedFunction": {
+        "id": "audio1",
+        "description": "Una guitarra u otro instrumento por una interfaz de audio, con su propio bucle."
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#f08a5d",
+      "capabilities": [
+        "loop",
+        "scene"
+      ],
+      "config": {}
+    },
+    {
+      "id": "ritmo",
+      "name": "Ritmo",
+      "type": "rhythm",
+      "assignedFunction": {
+        "id": "ritmo",
+        "description": "La percusión de fondo: un estilo, y tú eliges cuánto la complicas y cuánto suena."
+      },
+      "loopIds": [],
+      "volume": 0.7874,
+      "mute": false,
+      "solo": false,
+      "effects": [],
+      "routing": {
+        "bus": "master"
+      },
+      "state": "on",
+      "color": "#5db4ff",
+      "capabilities": [
+        "generated",
+        "loop",
+        "scene"
+      ],
+      "config": {
+        "drums": {}
+      }
+    }
+  ],
+  "loops": [
+    {
+      "id": "loop:pulso",
+      "kind": "live-loop",
+      "layerId": "pulso",
+      "lengthTicks": 7680,
+      "lengthSeconds": 4,
+      "phase": 0,
+      "startTick": 0,
+      "endTick": 7680,
+      "isReference": true,
+      "quantization": "free",
+      "rate": 1,
+      "revision": 3,
+      "overdubs": 1,
+      "playback": "playing",
+      "content": {
+        "original": [
+          {
+            "layerId": "pulso",
+            "pitch": 60,
+            "cents": 0,
+            "velocity": 90,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p0:n0",
+            "tick": 0,
+            "durationTicks": 384,
+            "origin": "user"
+          },
+          {
+            "layerId": "pulso",
+            "pitch": 64,
+            "cents": 0,
+            "velocity": 80,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p0:n1",
+            "tick": 1920,
+            "durationTicks": 384,
+            "origin": "user"
+          },
+          {
+            "layerId": "pulso",
+            "pitch": 67,
+            "cents": 0,
+            "velocity": 70,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p1:n0",
+            "tick": 960,
+            "durationTicks": 384,
+            "origin": "user"
+          }
+        ],
+        "effective": [
+          {
+            "layerId": "pulso",
+            "pitch": 60,
+            "cents": 0,
+            "velocity": 90,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p0:n0",
+            "tick": 0,
+            "durationTicks": 384,
+            "origin": "looper"
+          },
+          {
+            "layerId": "pulso",
+            "pitch": 64,
+            "cents": 0,
+            "velocity": 80,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p0:n1",
+            "tick": 1920,
+            "durationTicks": 384,
+            "origin": "looper"
+          },
+          {
+            "layerId": "pulso",
+            "pitch": 67,
+            "cents": 0,
+            "velocity": 70,
+            "loopId": "loop:pulso",
+            "quantized": false,
+            "id": "loop:pulso:p1:n0",
+            "tick": 960,
+            "durationTicks": 384,
+            "origin": "looper"
+          }
+        ],
+        "envelopes": []
+      },
+      "instances": [
+        {
+          "startTick": 0,
+          "endTick": 7680
+        }
+      ],
+      "variations": [],
+      "transformations": [],
+      "lengthChanges": []
+    },
+    {
+      "id": "clip-bass",
+      "kind": "clip",
+      "layerId": "base",
+      "name": "Bass drone",
+      "madeBy": "you",
+      "lengthTicks": 3840,
+      "lengthSeconds": 2,
+      "phase": 0,
+      "startTick": 0,
+      "endTick": 3840,
+      "isReference": false,
+      "quantization": "ticks",
+      "rate": 1,
+      "revision": 0,
+      "overdubs": 0,
+      "playback": "stopped",
+      "content": {
+        "original": [
+          {
+            "id": "clip-bass:n0",
+            "layerId": "base",
+            "pitch": 36,
+            "cents": 0,
+            "velocity": 90,
+            "tick": 0,
+            "durationTicks": 3600,
+            "origin": "user",
+            "quantized": false,
+            "loopId": "clip-bass",
+            "sceneId": "sec-intro"
+          }
+        ],
+        "effective": [
+          {
+            "id": "clip-bass:n0",
+            "layerId": "base",
+            "pitch": 36,
+            "cents": 0,
+            "velocity": 90,
+            "tick": 0,
+            "durationTicks": 3600,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-bass",
+            "sceneId": "sec-intro"
+          }
+        ],
+        "envelopes": []
+      },
+      "instances": [
+        {
+          "startTick": 0,
+          "endTick": 3840,
+          "sceneId": "sec-intro"
+        },
+        {
+          "startTick": 3840,
+          "endTick": 7680,
+          "sceneId": "sec-intro"
+        }
+      ],
+      "variations": [],
+      "transformations": [],
+      "lengthChanges": []
+    },
+    {
+      "id": "clip-arp",
+      "kind": "clip",
+      "layerId": "pulso",
+      "name": "Arp",
+      "madeBy": "ai",
+      "lengthTicks": 3840,
+      "lengthSeconds": 2,
+      "phase": 0,
+      "startTick": 0,
+      "endTick": 3840,
+      "isReference": false,
+      "quantization": "ticks",
+      "rate": 1,
+      "revision": 0,
+      "overdubs": 0,
+      "playback": "stopped",
+      "content": {
+        "original": [
+          {
+            "id": "clip-arp:n0",
+            "layerId": "pulso",
+            "pitch": 60,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 0,
+            "durationTicks": 480,
+            "origin": "generated",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n1",
+            "layerId": "pulso",
+            "pitch": 63,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 960,
+            "durationTicks": 480,
+            "origin": "generated",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n2",
+            "layerId": "pulso",
+            "pitch": 66,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 1920,
+            "durationTicks": 480,
+            "origin": "generated",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n3",
+            "layerId": "pulso",
+            "pitch": 69,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 2880,
+            "durationTicks": 480,
+            "origin": "generated",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          }
+        ],
+        "effective": [
+          {
+            "id": "clip-arp:n0",
+            "layerId": "pulso",
+            "pitch": 60,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 0,
+            "durationTicks": 480,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n1",
+            "layerId": "pulso",
+            "pitch": 63,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 960,
+            "durationTicks": 480,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n2",
+            "layerId": "pulso",
+            "pitch": 66,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 1920,
+            "durationTicks": 480,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          },
+          {
+            "id": "clip-arp:n3",
+            "layerId": "pulso",
+            "pitch": 69,
+            "cents": 0,
+            "velocity": 80,
+            "tick": 2880,
+            "durationTicks": 480,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-arp",
+            "sceneId": "sec-intro"
+          }
+        ],
+        "envelopes": []
+      },
+      "instances": [],
+      "variations": [],
+      "transformations": [],
+      "lengthChanges": []
+    },
+    {
+      "id": "clip-lead",
+      "kind": "clip",
+      "layerId": "melodia",
+      "name": "Lead",
+      "madeBy": "you",
+      "lengthTicks": 3840,
+      "lengthSeconds": 2,
+      "phase": 0,
+      "startTick": 0,
+      "endTick": 3840,
+      "isReference": false,
+      "quantization": "ticks",
+      "rate": 1,
+      "revision": 0,
+      "overdubs": 0,
+      "playback": "stopped",
+      "content": {
+        "original": [
+          {
+            "id": "clip-lead:n0",
+            "layerId": "melodia",
+            "pitch": 72,
+            "cents": 0,
+            "velocity": 100,
+            "tick": 0,
+            "durationTicks": 960,
+            "origin": "user",
+            "quantized": false,
+            "loopId": "clip-lead",
+            "sceneId": "sec-verse"
+          },
+          {
+            "id": "clip-lead:n1",
+            "layerId": "melodia",
+            "pitch": 75,
+            "cents": 0,
+            "velocity": 96,
+            "tick": 1920,
+            "durationTicks": 960,
+            "origin": "user",
+            "quantized": false,
+            "loopId": "clip-lead",
+            "sceneId": "sec-verse"
+          }
+        ],
+        "effective": [
+          {
+            "id": "clip-lead:n0",
+            "layerId": "melodia",
+            "pitch": 72,
+            "cents": 0,
+            "velocity": 100,
+            "tick": 0,
+            "durationTicks": 960,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-lead",
+            "sceneId": "sec-verse"
+          },
+          {
+            "id": "clip-lead:n1",
+            "layerId": "melodia",
+            "pitch": 75,
+            "cents": 0,
+            "velocity": 96,
+            "tick": 1920,
+            "durationTicks": 960,
+            "origin": "looper",
+            "quantized": false,
+            "loopId": "clip-lead",
+            "sceneId": "sec-verse"
+          }
+        ],
+        "envelopes": []
+      },
+      "instances": [],
+      "variations": [],
+      "transformations": [],
+      "lengthChanges": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sec-intro",
+      "name": "Intro",
+      "order": 0,
+      "activeLayers": [
+        "base",
+        "pulso"
+      ],
+      "loopIds": [
+        "clip-bass",
+        "clip-arp"
+      ],
+      "sounds": {},
+      "parameters": {},
+      "mix": {
+        "base": {
+          "volume": 0.7
+        }
+      },
+      "effects": [],
+      "transport": {
+        "bars": 4,
+        "repeats": 1
+      },
+      "transitions": {
+        "fadeBeats": 4,
+        "launchQuantization": "bar",
+        "recordedMotion": false
+      },
+      "durationBars": 4,
+      "unsaved": false,
+      "active": true,
+      "clips": {
+        "base": "clip-bass",
+        "pulso": "clip-arp"
+      }
+    },
+    {
+      "id": "sec-verse",
+      "name": "Verse",
+      "order": 1,
+      "activeLayers": [
+        "melodia",
+        "ritmo"
+      ],
+      "loopIds": [
+        "clip-lead"
+      ],
+      "sounds": {},
+      "parameters": {},
+      "mix": {},
+      "effects": [],
+      "transport": {
+        "bars": 8,
+        "repeats": 1
+      },
+      "transitions": {
+        "fadeBeats": 4,
+        "launchQuantization": "bar",
+        "recordedMotion": false
+      },
+      "durationBars": 8,
+      "unsaved": false,
+      "active": false,
+      "clips": {
+        "melodia": "clip-lead"
+      },
+      "drums": {
+        "patternId": "rock",
+        "settings": {
+          "kick": true,
+          "loudness": 0.8
+        }
+      }
+    }
+  ],
+  "instruments": [
+    {
+      "id": "colchon:pad-calido",
+      "name": "Pad cálido",
+      "family": "pad",
+      "engine": "subtractive",
+      "presetId": "pad-calido",
+      "tuning": {
+        "cents": 0,
+        "transpose": 0
+      },
+      "version": "synthmate-voice",
+      "parameters": [
+        {
+          "id": "cutoff",
+          "value": 0.5801,
+          "unitValue": {
+            "value": 1099.8412,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "resonance",
+          "value": 0.18
+        },
+        {
+          "id": "filterAmount",
+          "value": 0.625
+        },
+        {
+          "id": "lfoRate",
+          "value": 0.2231,
+          "unitValue": {
+            "value": 0.2,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterLfo",
+          "value": 0.1
+        },
+        {
+          "id": "ampAttack",
+          "value": 0.7569,
+          "unitValue": {
+            "value": 0.9,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampRelease",
+          "value": 0.7698,
+          "unitValue": {
+            "value": 2.0001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.4
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.75
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "hpf",
+          "value": 0,
+          "unitValue": {
+            "value": 20,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterDecay",
+          "value": 0.7328,
+          "unitValue": {
+            "value": 1.4996,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampSustain",
+          "value": 0.85
+        },
+        {
+          "id": "volume",
+          "value": 0.8
+        },
+        {
+          "id": "osc1Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc1Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Fine",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Level",
+          "value": 0.7
+        },
+        {
+          "id": "pulseWidth",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc2Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Semi",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Fine",
+          "value": 0.57
+        },
+        {
+          "id": "osc2Level",
+          "value": 0.55
+        },
+        {
+          "id": "subLevel",
+          "value": 0
+        },
+        {
+          "id": "noiseLevel",
+          "value": 0
+        },
+        {
+          "id": "unisonVoices",
+          "value": 0.5
+        },
+        {
+          "id": "unisonDetune",
+          "value": 0.3
+        },
+        {
+          "id": "unisonStereo",
+          "value": 0.7
+        },
+        {
+          "id": "filterType",
+          "value": 0
+        },
+        {
+          "id": "keyTrack",
+          "value": 0.5
+        },
+        {
+          "id": "filterVel",
+          "value": 0.3
+        },
+        {
+          "id": "drive",
+          "value": 0
+        },
+        {
+          "id": "ampDecay",
+          "value": 0.6807,
+          "unitValue": {
+            "value": 0.9997,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterAttack",
+          "value": 0.7438,
+          "unitValue": {
+            "value": 0.8001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterSustain",
+          "value": 0.5
+        },
+        {
+          "id": "filterRelease",
+          "value": 0.4,
+          "unitValue": {
+            "value": 0.1125,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "lfoShape",
+          "value": 0
+        },
+        {
+          "id": "lfoPitch",
+          "value": 0
+        },
+        {
+          "id": "lfoPwm",
+          "value": 0
+        },
+        {
+          "id": "lfo2Rate",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4402,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "lfo2Shape",
+          "value": 0
+        },
+        {
+          "id": "lfo2Amp",
+          "value": 0
+        },
+        {
+          "id": "lfo2Filter",
+          "value": 0
+        },
+        {
+          "id": "glide",
+          "value": 0,
+          "unitValue": {
+            "value": 0,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "mono",
+          "value": 0
+        },
+        {
+          "id": "velSens",
+          "value": 0.6
+        },
+        {
+          "id": "bendRange",
+          "value": 0.0909,
+          "unitValue": {
+            "value": 2,
+            "unit": "semitones"
+          }
+        },
+        {
+          "id": "chorusMix",
+          "value": 0.4
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.3
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.5
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "unisonOn",
+          "value": 1
+        },
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        },
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        },
+        {
+          "id": "widen",
+          "value": 0
+        },
+        {
+          "id": "legato",
+          "value": 1
+        },
+        {
+          "id": "lfoDelay",
+          "value": 0
+        },
+        {
+          "id": "osc1Semi",
+          "value": 0.5
+        },
+        {
+          "id": "panic",
+          "value": 0
+        },
+        {
+          "id": "arpOn",
+          "value": 0
+        },
+        {
+          "id": "arpRate",
+          "value": 0.55
+        },
+        {
+          "id": "arpGate",
+          "value": 0.55
+        },
+        {
+          "id": "arpInterval",
+          "value": 0.4783
+        },
+        {
+          "id": "arpRange",
+          "value": 0
+        },
+        {
+          "id": "arpStyle",
+          "value": 0
+        },
+        {
+          "id": "drift",
+          "value": 0
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        },
+        {
+          "id": "fmAmount",
+          "value": 0
+        },
+        {
+          "id": "fmRatio",
+          "value": 0.1429
+        },
+        {
+          "id": "lfoSync",
+          "value": 0
+        },
+        {
+          "id": "filterSat",
+          "value": 0
+        },
+        {
+          "id": "arpSync",
+          "value": 0
+        },
+        {
+          "id": "osc1Table",
+          "value": 0
+        },
+        {
+          "id": "osc2Table",
+          "value": 0
+        },
+        {
+          "id": "osc1Sample",
+          "value": 0
+        },
+        {
+          "id": "pianoModel",
+          "value": 0
+        },
+        {
+          "id": "ampFade",
+          "value": 0
+        },
+        {
+          "id": "osc2Sync",
+          "value": 0
+        },
+        {
+          "id": "arpDivision",
+          "value": 0.1429
+        },
+        {
+          "id": "synthEngine",
+          "value": 0
+        },
+        {
+          "id": "fmAlgorithm",
+          "value": 0
+        },
+        {
+          "id": "fmFeedback",
+          "value": 0
+        },
+        {
+          "id": "fmLfoRate",
+          "value": 0.25
+        },
+        {
+          "id": "fmLfoDepth",
+          "value": 0
+        },
+        {
+          "id": "fmRateScale",
+          "value": 0
+        },
+        {
+          "id": "fmBrightness",
+          "value": 0.5
+        },
+        {
+          "id": "fmBody",
+          "value": 0.5
+        },
+        {
+          "id": "fmMetal",
+          "value": 0.5
+        },
+        {
+          "id": "fmEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmPercussive",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensBrightness",
+          "value": 1
+        },
+        {
+          "id": "fmSensBody",
+          "value": 1
+        },
+        {
+          "id": "fmSensMetal",
+          "value": 1
+        },
+        {
+          "id": "fmSensEvolution",
+          "value": 1
+        },
+        {
+          "id": "fmSensPercussive",
+          "value": 1
+        },
+        {
+          "id": "op1Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op1Fine",
+          "value": 0
+        },
+        {
+          "id": "op1Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op1Level",
+          "value": 0.9
+        },
+        {
+          "id": "op1Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op1Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op1Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op1Release",
+          "value": 0.45
+        },
+        {
+          "id": "op1Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op1KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op2Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op2Fine",
+          "value": 0
+        },
+        {
+          "id": "op2Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op2Level",
+          "value": 0
+        },
+        {
+          "id": "op2Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op2Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op2Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op2Release",
+          "value": 0.45
+        },
+        {
+          "id": "op2Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op2KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op3Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op3Fine",
+          "value": 0
+        },
+        {
+          "id": "op3Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op3Level",
+          "value": 0
+        },
+        {
+          "id": "op3Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op3Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op3Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op3Release",
+          "value": 0.45
+        },
+        {
+          "id": "op3Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op3KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op4Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op4Fine",
+          "value": 0
+        },
+        {
+          "id": "op4Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op4Level",
+          "value": 0
+        },
+        {
+          "id": "op4Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op4Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op4Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op4Release",
+          "value": 0.45
+        },
+        {
+          "id": "op4Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op4KeyScale",
+          "value": 0
+        },
+        {
+          "id": "ghostOn",
+          "value": 0
+        },
+        {
+          "id": "ghostStyle",
+          "value": 0
+        },
+        {
+          "id": "ghostRate",
+          "value": 0.3333
+        },
+        {
+          "id": "ghostDensity",
+          "value": 0.5
+        },
+        {
+          "id": "ghostOctave",
+          "value": 0.35
+        },
+        {
+          "id": "ghostLevel",
+          "value": 0.5
+        },
+        {
+          "id": "ghostWidth",
+          "value": 0.6
+        },
+        {
+          "id": "tapeAmount",
+          "value": 0
+        },
+        {
+          "id": "tapeWear",
+          "value": 0.4
+        },
+        {
+          "id": "tapeHiss",
+          "value": 0.3
+        },
+        {
+          "id": "breathDepth",
+          "value": 0
+        },
+        {
+          "id": "breathRate",
+          "value": 0.45
+        },
+        {
+          "id": "breathSpread",
+          "value": 0.5
+        },
+        {
+          "id": "trim",
+          "value": 0.5
+        }
+      ],
+      "oscillators": [
+        {
+          "id": "osc1",
+          "wave": "saw",
+          "level": 0.7,
+          "semitones": 0,
+          "cents": 0
+        },
+        {
+          "id": "osc2",
+          "wave": "saw",
+          "level": 0.55,
+          "semitones": 0,
+          "cents": 7
+        }
+      ],
+      "envelopes": [
+        {
+          "id": "amp",
+          "attack": 0.9,
+          "decay": 0.9999999999999992,
+          "sustain": 0.85,
+          "release": 1.9999999999999984,
+          "unit": "seconds"
+        },
+        {
+          "id": "filter",
+          "attack": 0.7999999999999999,
+          "decay": 1.4999999999999998,
+          "sustain": 0.5,
+          "release": 0.11247461131420951,
+          "unit": "seconds"
+        }
+      ],
+      "filters": [
+        {
+          "id": "main",
+          "type": "lp24",
+          "cutoff": 0.5801,
+          "resonance": 0.18
+        }
+      ],
+      "modulation": [
+        {
+          "source": "envelope.filter",
+          "target": "filter.cutoff",
+          "amount": 0.25
+        },
+        {
+          "source": "lfo1",
+          "target": "filter.cutoff",
+          "amount": 0.1
+        }
+      ],
+      "lfos": [
+        {
+          "id": "lfo1",
+          "rate": 0.2231,
+          "shape": "sine"
+        },
+        {
+          "id": "lfo2",
+          "rate": 0.35,
+          "shape": "sine"
+        }
+      ]
+    },
+    {
+      "id": "melodia:fm-ep-calido",
+      "name": "FM · Eléctrico cálido",
+      "family": "keys",
+      "engine": "fm",
+      "presetId": "fm-ep-calido",
+      "tuning": {
+        "cents": 0,
+        "transpose": 0
+      },
+      "version": "synthmate-voice",
+      "parameters": [
+        {
+          "id": "cutoff",
+          "value": 1,
+          "unitValue": {
+            "value": 20000,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "resonance",
+          "value": 0
+        },
+        {
+          "id": "filterAmount",
+          "value": 0.5
+        },
+        {
+          "id": "lfoRate",
+          "value": 0.3,
+          "unitValue": {
+            "value": 0.3226,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterLfo",
+          "value": 0
+        },
+        {
+          "id": "ampAttack",
+          "value": 0,
+          "unitValue": {
+            "value": 0.001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampRelease",
+          "value": 0.5459,
+          "unitValue": {
+            "value": 0.3501,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.18
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.5
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "hpf",
+          "value": 0,
+          "unitValue": {
+            "value": 20,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterDecay",
+          "value": 0.45,
+          "unitValue": {
+            "value": 0.166,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampSustain",
+          "value": 0.75
+        },
+        {
+          "id": "volume",
+          "value": 0.8
+        },
+        {
+          "id": "osc1Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc1Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Fine",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Level",
+          "value": 0.8
+        },
+        {
+          "id": "pulseWidth",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc2Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Semi",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Fine",
+          "value": 0.56
+        },
+        {
+          "id": "osc2Level",
+          "value": 0
+        },
+        {
+          "id": "subLevel",
+          "value": 0
+        },
+        {
+          "id": "noiseLevel",
+          "value": 0
+        },
+        {
+          "id": "unisonVoices",
+          "value": 0
+        },
+        {
+          "id": "unisonDetune",
+          "value": 0.3
+        },
+        {
+          "id": "unisonStereo",
+          "value": 0.3
+        },
+        {
+          "id": "filterType",
+          "value": 0.25
+        },
+        {
+          "id": "keyTrack",
+          "value": 0
+        },
+        {
+          "id": "filterVel",
+          "value": 0
+        },
+        {
+          "id": "drive",
+          "value": 0
+        },
+        {
+          "id": "ampDecay",
+          "value": 0.45,
+          "unitValue": {
+            "value": 0.166,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterAttack",
+          "value": 0.15,
+          "unitValue": {
+            "value": 0.0039,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterSustain",
+          "value": 0.3
+        },
+        {
+          "id": "filterRelease",
+          "value": 0.4,
+          "unitValue": {
+            "value": 0.1125,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "lfoShape",
+          "value": 0
+        },
+        {
+          "id": "lfoPitch",
+          "value": 0
+        },
+        {
+          "id": "lfoPwm",
+          "value": 0
+        },
+        {
+          "id": "lfo2Rate",
+          "value": 0.713,
+          "unitValue": {
+            "value": 4.2008,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "lfo2Shape",
+          "value": 0
+        },
+        {
+          "id": "lfo2Amp",
+          "value": 0.12
+        },
+        {
+          "id": "lfo2Filter",
+          "value": 0
+        },
+        {
+          "id": "glide",
+          "value": 0,
+          "unitValue": {
+            "value": 0,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "mono",
+          "value": 0
+        },
+        {
+          "id": "velSens",
+          "value": 0.6
+        },
+        {
+          "id": "bendRange",
+          "value": 0.0909,
+          "unitValue": {
+            "value": 2,
+            "unit": "semitones"
+          }
+        },
+        {
+          "id": "chorusMix",
+          "value": 0.3
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.2
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.4
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "unisonOn",
+          "value": 1
+        },
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        },
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        },
+        {
+          "id": "widen",
+          "value": 0
+        },
+        {
+          "id": "legato",
+          "value": 1
+        },
+        {
+          "id": "lfoDelay",
+          "value": 0
+        },
+        {
+          "id": "osc1Semi",
+          "value": 0.5
+        },
+        {
+          "id": "panic",
+          "value": 0
+        },
+        {
+          "id": "arpOn",
+          "value": 0
+        },
+        {
+          "id": "arpRate",
+          "value": 0.55
+        },
+        {
+          "id": "arpGate",
+          "value": 0.55
+        },
+        {
+          "id": "arpInterval",
+          "value": 0.4783
+        },
+        {
+          "id": "arpRange",
+          "value": 0
+        },
+        {
+          "id": "arpStyle",
+          "value": 0
+        },
+        {
+          "id": "drift",
+          "value": 0
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        },
+        {
+          "id": "fmAmount",
+          "value": 0
+        },
+        {
+          "id": "fmRatio",
+          "value": 0.1429
+        },
+        {
+          "id": "lfoSync",
+          "value": 0
+        },
+        {
+          "id": "filterSat",
+          "value": 0
+        },
+        {
+          "id": "arpSync",
+          "value": 0
+        },
+        {
+          "id": "osc1Table",
+          "value": 0
+        },
+        {
+          "id": "osc2Table",
+          "value": 0
+        },
+        {
+          "id": "osc1Sample",
+          "value": 0
+        },
+        {
+          "id": "pianoModel",
+          "value": 0
+        },
+        {
+          "id": "ampFade",
+          "value": 0
+        },
+        {
+          "id": "osc2Sync",
+          "value": 0
+        },
+        {
+          "id": "arpDivision",
+          "value": 0.1429
+        },
+        {
+          "id": "synthEngine",
+          "value": 1
+        },
+        {
+          "id": "fmAlgorithm",
+          "value": 0.3
+        },
+        {
+          "id": "fmFeedback",
+          "value": 0
+        },
+        {
+          "id": "fmLfoRate",
+          "value": 0.3346
+        },
+        {
+          "id": "fmLfoDepth",
+          "value": 0
+        },
+        {
+          "id": "fmRateScale",
+          "value": 0.3
+        },
+        {
+          "id": "fmBrightness",
+          "value": 0.5
+        },
+        {
+          "id": "fmBody",
+          "value": 0.5
+        },
+        {
+          "id": "fmMetal",
+          "value": 0.5
+        },
+        {
+          "id": "fmEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmPercussive",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensBrightness",
+          "value": 1
+        },
+        {
+          "id": "fmSensBody",
+          "value": 1
+        },
+        {
+          "id": "fmSensMetal",
+          "value": 0.35
+        },
+        {
+          "id": "fmSensEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensPercussive",
+          "value": 1
+        },
+        {
+          "id": "op1Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op1Fine",
+          "value": 0
+        },
+        {
+          "id": "op1Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op1Level",
+          "value": 0.9487
+        },
+        {
+          "id": "op1Attack",
+          "value": 0
+        },
+        {
+          "id": "op1Decay",
+          "value": 0.9307
+        },
+        {
+          "id": "op1Sustain",
+          "value": 0
+        },
+        {
+          "id": "op1Release",
+          "value": 0.5459
+        },
+        {
+          "id": "op1Velocity",
+          "value": 0.7
+        },
+        {
+          "id": "op1KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op2Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op2Fine",
+          "value": 0
+        },
+        {
+          "id": "op2Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op2Level",
+          "value": 0.4804
+        },
+        {
+          "id": "op2Attack",
+          "value": 0
+        },
+        {
+          "id": "op2Decay",
+          "value": 0.813
+        },
+        {
+          "id": "op2Sustain",
+          "value": 0.25
+        },
+        {
+          "id": "op2Release",
+          "value": 0.526
+        },
+        {
+          "id": "op2Velocity",
+          "value": 0.6
+        },
+        {
+          "id": "op2KeyScale",
+          "value": 0.4
+        },
+        {
+          "id": "op3Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op3Fine",
+          "value": 0
+        },
+        {
+          "id": "op3Detune",
+          "value": 0.6
+        },
+        {
+          "id": "op3Level",
+          "value": 0.7416
+        },
+        {
+          "id": "op3Attack",
+          "value": 0
+        },
+        {
+          "id": "op3Decay",
+          "value": 0.8875
+        },
+        {
+          "id": "op3Sustain",
+          "value": 0
+        },
+        {
+          "id": "op3Release",
+          "value": 0.5459
+        },
+        {
+          "id": "op3Velocity",
+          "value": 0.6
+        },
+        {
+          "id": "op3KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op4Ratio",
+          "value": 0.9286
+        },
+        {
+          "id": "op4Fine",
+          "value": 0
+        },
+        {
+          "id": "op4Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op4Level",
+          "value": 0.2821
+        },
+        {
+          "id": "op4Attack",
+          "value": 0
+        },
+        {
+          "id": "op4Decay",
+          "value": 0.4281
+        },
+        {
+          "id": "op4Sustain",
+          "value": 0
+        },
+        {
+          "id": "op4Release",
+          "value": 0.3849
+        },
+        {
+          "id": "op4Velocity",
+          "value": 0.75
+        },
+        {
+          "id": "op4KeyScale",
+          "value": 0.7
+        },
+        {
+          "id": "ghostOn",
+          "value": 0
+        },
+        {
+          "id": "ghostStyle",
+          "value": 0
+        },
+        {
+          "id": "ghostRate",
+          "value": 0.3333
+        },
+        {
+          "id": "ghostDensity",
+          "value": 0.5
+        },
+        {
+          "id": "ghostOctave",
+          "value": 0.35
+        },
+        {
+          "id": "ghostLevel",
+          "value": 0.5
+        },
+        {
+          "id": "ghostWidth",
+          "value": 0.6
+        },
+        {
+          "id": "tapeAmount",
+          "value": 0
+        },
+        {
+          "id": "tapeWear",
+          "value": 0.4
+        },
+        {
+          "id": "tapeHiss",
+          "value": 0.3
+        },
+        {
+          "id": "breathDepth",
+          "value": 0
+        },
+        {
+          "id": "breathRate",
+          "value": 0.45
+        },
+        {
+          "id": "breathSpread",
+          "value": 0.5
+        },
+        {
+          "id": "trim",
+          "value": 0.5
+        }
+      ],
+      "oscillators": [],
+      "envelopes": [
+        {
+          "id": "amp",
+          "unit": "seconds",
+          "attack": 0.001
+        }
+      ],
+      "filters": [],
+      "modulation": [],
+      "lfos": [
+        {
+          "id": "lfo1",
+          "rate": 0.3,
+          "shape": "sine"
+        },
+        {
+          "id": "lfo2",
+          "rate": 0.713,
+          "shape": "sine"
+        }
+      ],
+      "fm": {
+        "algorithm": "3: (3→2)+4→1",
+        "operators": [
+          {
+            "id": "op1",
+            "ratio": 1,
+            "level": 0.9,
+            "detuneCents": 0,
+            "envelope": {
+              "attack": 0.001,
+              "decay": 7,
+              "sustain": 0,
+              "release": 0.35
+            },
+            "role": "carrier"
+          },
+          {
+            "id": "op2",
+            "ratio": 1,
+            "level": 0.4615,
+            "detuneCents": 0,
+            "modulationIndex": 0.4615,
+            "envelope": {
+              "attack": 0.001,
+              "decay": 2.8,
+              "sustain": 0.25,
+              "release": 0.3
+            },
+            "role": "modulator"
+          },
+          {
+            "id": "op3",
+            "ratio": 1,
+            "level": 1.1,
+            "detuneCents": 4,
+            "modulationIndex": 1.1,
+            "envelope": {
+              "attack": 0.001,
+              "decay": 5,
+              "sustain": 0,
+              "release": 0.35
+            },
+            "role": "modulator"
+          },
+          {
+            "id": "op4",
+            "ratio": 14,
+            "level": 0.1592,
+            "detuneCents": 0,
+            "feedback": 0,
+            "modulationIndex": 0.1592,
+            "envelope": {
+              "attack": 0.001,
+              "decay": 0.14,
+              "sustain": 0,
+              "release": 0.1
+            },
+            "role": "modulator"
+          }
+        ],
+        "modulation": [
+          {
+            "from": "op2",
+            "to": "op1",
+            "index": 0.4615
+          },
+          {
+            "from": "op4",
+            "to": "op1",
+            "index": 0.1592
+          },
+          {
+            "from": "op3",
+            "to": "op2",
+            "index": 1.1
+          }
+        ],
+        "feedback": 0
+      }
+    }
+  ],
+  "synthPatches": [
+    {
+      "id": "colchon:patch",
+      "name": "Pad cálido",
+      "layerId": "colchon",
+      "instrumentId": "colchon:pad-calido",
+      "parameters": [
+        {
+          "id": "cutoff",
+          "value": 0.5801,
+          "unitValue": {
+            "value": 1099.8412,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "resonance",
+          "value": 0.18
+        },
+        {
+          "id": "filterAmount",
+          "value": 0.625
+        },
+        {
+          "id": "lfoRate",
+          "value": 0.2231,
+          "unitValue": {
+            "value": 0.2,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterLfo",
+          "value": 0.1
+        },
+        {
+          "id": "ampAttack",
+          "value": 0.7569,
+          "unitValue": {
+            "value": 0.9,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampRelease",
+          "value": 0.7698,
+          "unitValue": {
+            "value": 2.0001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.4
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.75
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "hpf",
+          "value": 0,
+          "unitValue": {
+            "value": 20,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterDecay",
+          "value": 0.7328,
+          "unitValue": {
+            "value": 1.4996,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampSustain",
+          "value": 0.85
+        },
+        {
+          "id": "volume",
+          "value": 0.8
+        },
+        {
+          "id": "osc1Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc1Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Fine",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Level",
+          "value": 0.7
+        },
+        {
+          "id": "pulseWidth",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc2Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Semi",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Fine",
+          "value": 0.57
+        },
+        {
+          "id": "osc2Level",
+          "value": 0.55
+        },
+        {
+          "id": "subLevel",
+          "value": 0
+        },
+        {
+          "id": "noiseLevel",
+          "value": 0
+        },
+        {
+          "id": "unisonVoices",
+          "value": 0.5
+        },
+        {
+          "id": "unisonDetune",
+          "value": 0.3
+        },
+        {
+          "id": "unisonStereo",
+          "value": 0.7
+        },
+        {
+          "id": "filterType",
+          "value": 0
+        },
+        {
+          "id": "keyTrack",
+          "value": 0.5
+        },
+        {
+          "id": "filterVel",
+          "value": 0.3
+        },
+        {
+          "id": "drive",
+          "value": 0
+        },
+        {
+          "id": "ampDecay",
+          "value": 0.6807,
+          "unitValue": {
+            "value": 0.9997,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterAttack",
+          "value": 0.7438,
+          "unitValue": {
+            "value": 0.8001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterSustain",
+          "value": 0.5
+        },
+        {
+          "id": "filterRelease",
+          "value": 0.4,
+          "unitValue": {
+            "value": 0.1125,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "lfoShape",
+          "value": 0
+        },
+        {
+          "id": "lfoPitch",
+          "value": 0
+        },
+        {
+          "id": "lfoPwm",
+          "value": 0
+        },
+        {
+          "id": "lfo2Rate",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4402,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "lfo2Shape",
+          "value": 0
+        },
+        {
+          "id": "lfo2Amp",
+          "value": 0
+        },
+        {
+          "id": "lfo2Filter",
+          "value": 0
+        },
+        {
+          "id": "glide",
+          "value": 0,
+          "unitValue": {
+            "value": 0,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "mono",
+          "value": 0
+        },
+        {
+          "id": "velSens",
+          "value": 0.6
+        },
+        {
+          "id": "bendRange",
+          "value": 0.0909,
+          "unitValue": {
+            "value": 2,
+            "unit": "semitones"
+          }
+        },
+        {
+          "id": "chorusMix",
+          "value": 0.4
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.3
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.5
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "unisonOn",
+          "value": 1
+        },
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        },
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        },
+        {
+          "id": "widen",
+          "value": 0
+        },
+        {
+          "id": "legato",
+          "value": 1
+        },
+        {
+          "id": "lfoDelay",
+          "value": 0
+        },
+        {
+          "id": "osc1Semi",
+          "value": 0.5
+        },
+        {
+          "id": "panic",
+          "value": 0
+        },
+        {
+          "id": "arpOn",
+          "value": 0
+        },
+        {
+          "id": "arpRate",
+          "value": 0.55
+        },
+        {
+          "id": "arpGate",
+          "value": 0.55
+        },
+        {
+          "id": "arpInterval",
+          "value": 0.4783
+        },
+        {
+          "id": "arpRange",
+          "value": 0
+        },
+        {
+          "id": "arpStyle",
+          "value": 0
+        },
+        {
+          "id": "drift",
+          "value": 0
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        },
+        {
+          "id": "fmAmount",
+          "value": 0
+        },
+        {
+          "id": "fmRatio",
+          "value": 0.1429
+        },
+        {
+          "id": "lfoSync",
+          "value": 0
+        },
+        {
+          "id": "filterSat",
+          "value": 0
+        },
+        {
+          "id": "arpSync",
+          "value": 0
+        },
+        {
+          "id": "osc1Table",
+          "value": 0
+        },
+        {
+          "id": "osc2Table",
+          "value": 0
+        },
+        {
+          "id": "osc1Sample",
+          "value": 0
+        },
+        {
+          "id": "pianoModel",
+          "value": 0
+        },
+        {
+          "id": "ampFade",
+          "value": 0
+        },
+        {
+          "id": "osc2Sync",
+          "value": 0
+        },
+        {
+          "id": "arpDivision",
+          "value": 0.1429
+        },
+        {
+          "id": "synthEngine",
+          "value": 0
+        },
+        {
+          "id": "fmAlgorithm",
+          "value": 0
+        },
+        {
+          "id": "fmFeedback",
+          "value": 0
+        },
+        {
+          "id": "fmLfoRate",
+          "value": 0.25
+        },
+        {
+          "id": "fmLfoDepth",
+          "value": 0
+        },
+        {
+          "id": "fmRateScale",
+          "value": 0
+        },
+        {
+          "id": "fmBrightness",
+          "value": 0.5
+        },
+        {
+          "id": "fmBody",
+          "value": 0.5
+        },
+        {
+          "id": "fmMetal",
+          "value": 0.5
+        },
+        {
+          "id": "fmEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmPercussive",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensBrightness",
+          "value": 1
+        },
+        {
+          "id": "fmSensBody",
+          "value": 1
+        },
+        {
+          "id": "fmSensMetal",
+          "value": 1
+        },
+        {
+          "id": "fmSensEvolution",
+          "value": 1
+        },
+        {
+          "id": "fmSensPercussive",
+          "value": 1
+        },
+        {
+          "id": "op1Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op1Fine",
+          "value": 0
+        },
+        {
+          "id": "op1Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op1Level",
+          "value": 0.9
+        },
+        {
+          "id": "op1Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op1Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op1Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op1Release",
+          "value": 0.45
+        },
+        {
+          "id": "op1Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op1KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op2Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op2Fine",
+          "value": 0
+        },
+        {
+          "id": "op2Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op2Level",
+          "value": 0
+        },
+        {
+          "id": "op2Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op2Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op2Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op2Release",
+          "value": 0.45
+        },
+        {
+          "id": "op2Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op2KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op3Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op3Fine",
+          "value": 0
+        },
+        {
+          "id": "op3Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op3Level",
+          "value": 0
+        },
+        {
+          "id": "op3Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op3Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op3Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op3Release",
+          "value": 0.45
+        },
+        {
+          "id": "op3Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op3KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op4Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op4Fine",
+          "value": 0
+        },
+        {
+          "id": "op4Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op4Level",
+          "value": 0
+        },
+        {
+          "id": "op4Attack",
+          "value": 0.08
+        },
+        {
+          "id": "op4Decay",
+          "value": 0.6
+        },
+        {
+          "id": "op4Sustain",
+          "value": 0.8
+        },
+        {
+          "id": "op4Release",
+          "value": 0.45
+        },
+        {
+          "id": "op4Velocity",
+          "value": 0.3
+        },
+        {
+          "id": "op4KeyScale",
+          "value": 0
+        },
+        {
+          "id": "ghostOn",
+          "value": 0
+        },
+        {
+          "id": "ghostStyle",
+          "value": 0
+        },
+        {
+          "id": "ghostRate",
+          "value": 0.3333
+        },
+        {
+          "id": "ghostDensity",
+          "value": 0.5
+        },
+        {
+          "id": "ghostOctave",
+          "value": 0.35
+        },
+        {
+          "id": "ghostLevel",
+          "value": 0.5
+        },
+        {
+          "id": "ghostWidth",
+          "value": 0.6
+        },
+        {
+          "id": "tapeAmount",
+          "value": 0
+        },
+        {
+          "id": "tapeWear",
+          "value": 0.4
+        },
+        {
+          "id": "tapeHiss",
+          "value": 0.3
+        },
+        {
+          "id": "breathDepth",
+          "value": 0
+        },
+        {
+          "id": "breathRate",
+          "value": 0.45
+        },
+        {
+          "id": "breathSpread",
+          "value": 0.5
+        },
+        {
+          "id": "trim",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "melodia:patch",
+      "name": "FM lead",
+      "layerId": "melodia",
+      "instrumentId": "melodia:fm-ep-calido",
+      "parameters": [
+        {
+          "id": "cutoff",
+          "value": 1,
+          "unitValue": {
+            "value": 20000,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "resonance",
+          "value": 0
+        },
+        {
+          "id": "filterAmount",
+          "value": 0.5
+        },
+        {
+          "id": "lfoRate",
+          "value": 0.3,
+          "unitValue": {
+            "value": 0.3226,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterLfo",
+          "value": 0
+        },
+        {
+          "id": "ampAttack",
+          "value": 0,
+          "unitValue": {
+            "value": 0.001,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampRelease",
+          "value": 0.5459,
+          "unitValue": {
+            "value": 0.3501,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.18
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.5
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "hpf",
+          "value": 0,
+          "unitValue": {
+            "value": 20,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "filterDecay",
+          "value": 0.45,
+          "unitValue": {
+            "value": 0.166,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "ampSustain",
+          "value": 0.75
+        },
+        {
+          "id": "volume",
+          "value": 0.8
+        },
+        {
+          "id": "osc1Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc1Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Fine",
+          "value": 0.5
+        },
+        {
+          "id": "osc1Level",
+          "value": 0.8
+        },
+        {
+          "id": "pulseWidth",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Wave",
+          "value": 0.6667
+        },
+        {
+          "id": "osc2Octave",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Semi",
+          "value": 0.5
+        },
+        {
+          "id": "osc2Fine",
+          "value": 0.56
+        },
+        {
+          "id": "osc2Level",
+          "value": 0
+        },
+        {
+          "id": "subLevel",
+          "value": 0
+        },
+        {
+          "id": "noiseLevel",
+          "value": 0
+        },
+        {
+          "id": "unisonVoices",
+          "value": 0
+        },
+        {
+          "id": "unisonDetune",
+          "value": 0.3
+        },
+        {
+          "id": "unisonStereo",
+          "value": 0.3
+        },
+        {
+          "id": "filterType",
+          "value": 0.25
+        },
+        {
+          "id": "keyTrack",
+          "value": 0
+        },
+        {
+          "id": "filterVel",
+          "value": 0
+        },
+        {
+          "id": "drive",
+          "value": 0
+        },
+        {
+          "id": "ampDecay",
+          "value": 0.45,
+          "unitValue": {
+            "value": 0.166,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterAttack",
+          "value": 0.15,
+          "unitValue": {
+            "value": 0.0039,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "filterSustain",
+          "value": 0.3
+        },
+        {
+          "id": "filterRelease",
+          "value": 0.4,
+          "unitValue": {
+            "value": 0.1125,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "lfoShape",
+          "value": 0
+        },
+        {
+          "id": "lfoPitch",
+          "value": 0
+        },
+        {
+          "id": "lfoPwm",
+          "value": 0
+        },
+        {
+          "id": "lfo2Rate",
+          "value": 0.713,
+          "unitValue": {
+            "value": 4.2008,
+            "unit": "Hz"
+          }
+        },
+        {
+          "id": "lfo2Shape",
+          "value": 0
+        },
+        {
+          "id": "lfo2Amp",
+          "value": 0.12
+        },
+        {
+          "id": "lfo2Filter",
+          "value": 0
+        },
+        {
+          "id": "glide",
+          "value": 0,
+          "unitValue": {
+            "value": 0,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "mono",
+          "value": 0
+        },
+        {
+          "id": "velSens",
+          "value": 0.6
+        },
+        {
+          "id": "bendRange",
+          "value": 0.0909,
+          "unitValue": {
+            "value": 2,
+            "unit": "semitones"
+          }
+        },
+        {
+          "id": "chorusMix",
+          "value": 0.3
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.2
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.4
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "unisonOn",
+          "value": 1
+        },
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        },
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        },
+        {
+          "id": "widen",
+          "value": 0
+        },
+        {
+          "id": "legato",
+          "value": 1
+        },
+        {
+          "id": "lfoDelay",
+          "value": 0
+        },
+        {
+          "id": "osc1Semi",
+          "value": 0.5
+        },
+        {
+          "id": "panic",
+          "value": 0
+        },
+        {
+          "id": "arpOn",
+          "value": 0
+        },
+        {
+          "id": "arpRate",
+          "value": 0.55
+        },
+        {
+          "id": "arpGate",
+          "value": 0.55
+        },
+        {
+          "id": "arpInterval",
+          "value": 0.4783
+        },
+        {
+          "id": "arpRange",
+          "value": 0
+        },
+        {
+          "id": "arpStyle",
+          "value": 0
+        },
+        {
+          "id": "drift",
+          "value": 0
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        },
+        {
+          "id": "fmAmount",
+          "value": 0
+        },
+        {
+          "id": "fmRatio",
+          "value": 0.1429
+        },
+        {
+          "id": "lfoSync",
+          "value": 0
+        },
+        {
+          "id": "filterSat",
+          "value": 0
+        },
+        {
+          "id": "arpSync",
+          "value": 0
+        },
+        {
+          "id": "osc1Table",
+          "value": 0
+        },
+        {
+          "id": "osc2Table",
+          "value": 0
+        },
+        {
+          "id": "osc1Sample",
+          "value": 0
+        },
+        {
+          "id": "pianoModel",
+          "value": 0
+        },
+        {
+          "id": "ampFade",
+          "value": 0
+        },
+        {
+          "id": "osc2Sync",
+          "value": 0
+        },
+        {
+          "id": "arpDivision",
+          "value": 0.1429
+        },
+        {
+          "id": "synthEngine",
+          "value": 1
+        },
+        {
+          "id": "fmAlgorithm",
+          "value": 0.3
+        },
+        {
+          "id": "fmFeedback",
+          "value": 0
+        },
+        {
+          "id": "fmLfoRate",
+          "value": 0.3346
+        },
+        {
+          "id": "fmLfoDepth",
+          "value": 0
+        },
+        {
+          "id": "fmRateScale",
+          "value": 0.3
+        },
+        {
+          "id": "fmBrightness",
+          "value": 0.5
+        },
+        {
+          "id": "fmBody",
+          "value": 0.5
+        },
+        {
+          "id": "fmMetal",
+          "value": 0.5
+        },
+        {
+          "id": "fmEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmPercussive",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensBrightness",
+          "value": 1
+        },
+        {
+          "id": "fmSensBody",
+          "value": 1
+        },
+        {
+          "id": "fmSensMetal",
+          "value": 0.35
+        },
+        {
+          "id": "fmSensEvolution",
+          "value": 0.5
+        },
+        {
+          "id": "fmSensPercussive",
+          "value": 1
+        },
+        {
+          "id": "op1Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op1Fine",
+          "value": 0
+        },
+        {
+          "id": "op1Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op1Level",
+          "value": 0.9487
+        },
+        {
+          "id": "op1Attack",
+          "value": 0
+        },
+        {
+          "id": "op1Decay",
+          "value": 0.9307
+        },
+        {
+          "id": "op1Sustain",
+          "value": 0
+        },
+        {
+          "id": "op1Release",
+          "value": 0.5459
+        },
+        {
+          "id": "op1Velocity",
+          "value": 0.7
+        },
+        {
+          "id": "op1KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op2Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op2Fine",
+          "value": 0
+        },
+        {
+          "id": "op2Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op2Level",
+          "value": 0.4804
+        },
+        {
+          "id": "op2Attack",
+          "value": 0
+        },
+        {
+          "id": "op2Decay",
+          "value": 0.813
+        },
+        {
+          "id": "op2Sustain",
+          "value": 0.25
+        },
+        {
+          "id": "op2Release",
+          "value": 0.526
+        },
+        {
+          "id": "op2Velocity",
+          "value": 0.6
+        },
+        {
+          "id": "op2KeyScale",
+          "value": 0.4
+        },
+        {
+          "id": "op3Ratio",
+          "value": 0.0714
+        },
+        {
+          "id": "op3Fine",
+          "value": 0
+        },
+        {
+          "id": "op3Detune",
+          "value": 0.6
+        },
+        {
+          "id": "op3Level",
+          "value": 0.7416
+        },
+        {
+          "id": "op3Attack",
+          "value": 0
+        },
+        {
+          "id": "op3Decay",
+          "value": 0.8875
+        },
+        {
+          "id": "op3Sustain",
+          "value": 0
+        },
+        {
+          "id": "op3Release",
+          "value": 0.5459
+        },
+        {
+          "id": "op3Velocity",
+          "value": 0.6
+        },
+        {
+          "id": "op3KeyScale",
+          "value": 0
+        },
+        {
+          "id": "op4Ratio",
+          "value": 0.9286
+        },
+        {
+          "id": "op4Fine",
+          "value": 0
+        },
+        {
+          "id": "op4Detune",
+          "value": 0.5
+        },
+        {
+          "id": "op4Level",
+          "value": 0.2821
+        },
+        {
+          "id": "op4Attack",
+          "value": 0
+        },
+        {
+          "id": "op4Decay",
+          "value": 0.4281
+        },
+        {
+          "id": "op4Sustain",
+          "value": 0
+        },
+        {
+          "id": "op4Release",
+          "value": 0.3849
+        },
+        {
+          "id": "op4Velocity",
+          "value": 0.75
+        },
+        {
+          "id": "op4KeyScale",
+          "value": 0.7
+        },
+        {
+          "id": "ghostOn",
+          "value": 0
+        },
+        {
+          "id": "ghostStyle",
+          "value": 0
+        },
+        {
+          "id": "ghostRate",
+          "value": 0.3333
+        },
+        {
+          "id": "ghostDensity",
+          "value": 0.5
+        },
+        {
+          "id": "ghostOctave",
+          "value": 0.35
+        },
+        {
+          "id": "ghostLevel",
+          "value": 0.5
+        },
+        {
+          "id": "ghostWidth",
+          "value": 0.6
+        },
+        {
+          "id": "tapeAmount",
+          "value": 0
+        },
+        {
+          "id": "tapeWear",
+          "value": 0.4
+        },
+        {
+          "id": "tapeHiss",
+          "value": 0.3
+        },
+        {
+          "id": "breathDepth",
+          "value": 0
+        },
+        {
+          "id": "breathRate",
+          "value": 0.45
+        },
+        {
+          "id": "breathSpread",
+          "value": 0.5
+        },
+        {
+          "id": "trim",
+          "value": 0.5
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "colchon:reverb",
+      "kind": "reverb",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.4
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.75
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "colchon:delay",
+      "kind": "delay",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "colchon:chorus",
+      "kind": "chorus",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "chorusMix",
+          "value": 0.4
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.3
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.5
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "colchon:crush",
+      "kind": "crush",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        }
+      ],
+      "bypassed": true
+    },
+    {
+      "id": "colchon:auto-pan",
+      "kind": "auto-pan",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        }
+      ],
+      "bypassed": true
+    },
+    {
+      "id": "colchon:widen",
+      "kind": "widen",
+      "scope": "layer",
+      "layerId": "colchon",
+      "parameters": [
+        {
+          "id": "widen",
+          "value": 0
+        }
+      ],
+      "bypassed": true
+    },
+    {
+      "id": "melodia:reverb",
+      "kind": "reverb",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "reverbOn",
+          "value": 1
+        },
+        {
+          "id": "reverbMix",
+          "value": 0.18
+        },
+        {
+          "id": "reverbSize",
+          "value": 0.5
+        },
+        {
+          "id": "reverbTone",
+          "value": 0.55
+        },
+        {
+          "id": "reverbAlgo",
+          "value": 0
+        },
+        {
+          "id": "reverbShimmer",
+          "value": 0
+        },
+        {
+          "id": "reverbMod",
+          "value": 0.35
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "melodia:delay",
+      "kind": "delay",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "delayOn",
+          "value": 1
+        },
+        {
+          "id": "delayMix",
+          "value": 0
+        },
+        {
+          "id": "delayTime",
+          "value": 0.35,
+          "unitValue": {
+            "value": 0.4395,
+            "unit": "s"
+          }
+        },
+        {
+          "id": "delayFeedback",
+          "value": 0.35
+        },
+        {
+          "id": "tempoSync",
+          "value": 0
+        },
+        {
+          "id": "delayDrive",
+          "value": 0
+        },
+        {
+          "id": "delayWobble",
+          "value": 0
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "melodia:chorus",
+      "kind": "chorus",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "chorusMix",
+          "value": 0.3
+        },
+        {
+          "id": "chorusRate",
+          "value": 0.2
+        },
+        {
+          "id": "chorusDepth",
+          "value": 0.4
+        }
+      ],
+      "bypassed": false
+    },
+    {
+      "id": "melodia:crush",
+      "kind": "crush",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "crushOn",
+          "value": 0
+        },
+        {
+          "id": "crushPunk",
+          "value": 0.4
+        }
+      ],
+      "bypassed": true
+    },
+    {
+      "id": "melodia:auto-pan",
+      "kind": "auto-pan",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "autoPanOn",
+          "value": 0
+        },
+        {
+          "id": "autoPanRate",
+          "value": 0.35
+        },
+        {
+          "id": "autoPanDepth",
+          "value": 0.6
+        }
+      ],
+      "bypassed": true
+    },
+    {
+      "id": "melodia:widen",
+      "kind": "widen",
+      "scope": "layer",
+      "layerId": "melodia",
+      "parameters": [
+        {
+          "id": "widen",
+          "value": 0
+        }
+      ],
+      "bypassed": true
+    }
+  ],
+  "routing": {
+    "nodes": [
+      {
+        "id": "master",
+        "kind": "master",
+        "label": "Master"
+      },
+      {
+        "id": "output",
+        "kind": "output",
+        "label": "Audio output"
+      },
+      {
+        "id": "base",
+        "kind": "layer",
+        "label": "Base"
+      },
+      {
+        "id": "colchon",
+        "kind": "layer",
+        "label": "Colchón"
+      },
+      {
+        "id": "colchon:reverb",
+        "kind": "effect",
+        "label": "Colchón · reverb"
+      },
+      {
+        "id": "colchon:delay",
+        "kind": "effect",
+        "label": "Colchón · delay"
+      },
+      {
+        "id": "colchon:chorus",
+        "kind": "effect",
+        "label": "Colchón · chorus"
+      },
+      {
+        "id": "pulso",
+        "kind": "layer",
+        "label": "Pulso"
+      },
+      {
+        "id": "destellos",
+        "kind": "layer",
+        "label": "Destellos"
+      },
+      {
+        "id": "tension",
+        "kind": "layer",
+        "label": "Tensión"
+      },
+      {
+        "id": "melodia",
+        "kind": "layer",
+        "label": "Melodía"
+      },
+      {
+        "id": "melodia:reverb",
+        "kind": "effect",
+        "label": "Melodía · reverb"
+      },
+      {
+        "id": "melodia:delay",
+        "kind": "effect",
+        "label": "Melodía · delay"
+      },
+      {
+        "id": "melodia:chorus",
+        "kind": "effect",
+        "label": "Melodía · chorus"
+      },
+      {
+        "id": "piano",
+        "kind": "layer",
+        "label": "Teclas"
+      },
+      {
+        "id": "audio1",
+        "kind": "layer",
+        "label": "Instrumento"
+      },
+      {
+        "id": "ritmo",
+        "kind": "layer",
+        "label": "Ritmo"
+      }
+    ],
+    "connections": [
+      {
+        "from": "master",
+        "to": "output",
+        "kind": "main"
+      },
+      {
+        "from": "base",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.8
+      },
+      {
+        "from": "colchon",
+        "to": "colchon:reverb",
+        "kind": "insert"
+      },
+      {
+        "from": "colchon:reverb",
+        "to": "colchon:delay",
+        "kind": "insert"
+      },
+      {
+        "from": "colchon:delay",
+        "to": "colchon:chorus",
+        "kind": "insert"
+      },
+      {
+        "from": "colchon:chorus",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "pulso",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "destellos",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "tension",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "melodia",
+        "to": "melodia:reverb",
+        "kind": "insert"
+      },
+      {
+        "from": "melodia:reverb",
+        "to": "melodia:delay",
+        "kind": "insert"
+      },
+      {
+        "from": "melodia:delay",
+        "to": "melodia:chorus",
+        "kind": "insert"
+      },
+      {
+        "from": "melodia:chorus",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.6
+      },
+      {
+        "from": "piano",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "audio1",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      },
+      {
+        "from": "ritmo",
+        "to": "master",
+        "kind": "main",
+        "amount": 0.7874
+      }
+    ]
+  },
+  "mixer": {
+    "master": {
+      "volume": 0.9,
+      "muted": false
+    },
+    "channels": [
+      {
+        "layerId": "base",
+        "volume": 0.8,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "colchon",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "pulso",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "destellos",
+        "volume": 0.7874,
+        "mute": true,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "tension",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "melodia",
+        "volume": 0.6,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "piano",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "audio1",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      },
+      {
+        "layerId": "ritmo",
+        "volume": 0.7874,
+        "mute": false,
+        "solo": false,
+        "sendLevels": {}
+      }
+    ]
+  },
+  "automation": [
+    {
+      "id": "lane:melodia:cutoff:0",
+      "scope": "song",
+      "ownerId": "melodia",
+      "target": {
+        "layerId": "melodia",
+        "param": "cutoff"
+      },
+      "points": [
+        {
+          "tick": 0,
+          "value": 0.2
+        },
+        {
+          "tick": 3840,
+          "value": 0.8
+        }
+      ]
+    }
+  ],
+  "performance": {
+    "activeSceneId": "sec-intro",
+    "soundingLayers": [
+      "base",
+      "pulso"
+    ],
+    "queuedSceneId": null,
+    "mateOn": true,
+    "tempoGlide": null,
+    "recording": false
+  },
+  "audioAssets": [],
+  "instancesHorizon": {
+    "startTick": 0,
+    "endTick": 7680
+  },
+  "extensions": {
+    "synthmate": {
+      "projectFileVersion": 2,
+      "enginePpq": 480,
+      "displayOrder": [
+        "base",
+        "colchon",
+        "pulso",
+        "destellos",
+        "tension",
+        "melodia",
+        "piano",
+        "audio1",
+        "ritmo"
+      ],
+      "mate": {
+        "freedom": null,
+        "listen": null
+      },
+      "song": {
+        "follow": false,
+        "launchQuantization": "bar",
+        "order": [
+          "sec-intro",
+          "sec-verse"
+        ],
+        "loopOrder": false
+      },
+      "scope": {
+        "kind": "project"
+      }
+    }
+  }
+}

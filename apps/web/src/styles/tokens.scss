@@ -1,70 +1,148 @@
-/* Design tokens. Every colour in the app comes from here. */
-:root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --panel: #efeee9;
-  --text: #202522;
-  --text-2: #5b635d;
-  --border: #daddd6;
-  --border-strong: #8b938c;
-  --accent: #28665b;
-  --accent-soft: #dfe9e5;
-  --on-accent: #ffffff;
-  --focus: #176fca;
-  --danger: #a33b2c;
-  --warning: #8a5a12;
-  --warning-soft: #f5ead6;
-  --selection: rgb(23 111 202 / 14%);
-  --loop: rgb(40 102 91 / 16%);
-  --grid: #e7e6e0;
-  --grid-strong: #cfd0c9;
+/*
+ * Design tokens. Every colour, size, radius and duration of the app comes from here.
+ * Dark is the main experience; the light theme redefines the same semantic tokens.
+ * Older component styles use the short legacy names (--bg, --surface, --panel…): they are aliases.
+ */
+:root,
+:root[data-theme='dark'] {
+  /* Surfaces */
+  --ws: #101216;
+  --panel-1: #171a20;
+  --panel-2: #1d2128;
+  --raised: #252a33;
+  --border: #303640;
+  --border-strong: #4a5260;
+  --text: #edf0f5;
+  --text-2: #9ba5b5;
+  --text-3: #687383;
 
-  --role-base: #8064a2;
-  --role-colchon: #518f91;
-  --role-pulso: #b17b36;
-  --role-melodia: #426eae;
-  --role-destellos: #b36c91;
-  --role-tension: #b55c4c;
-  --role-teclas: #64835a;
-  --role-ritmo: #707a86;
-  --role-none: #8b938c;
+  /* Interaction */
+  --accent: #9b87f5;
+  --accent-strong: #b3a3ff;
+  --accent-soft: rgb(155 135 245 / 16%);
+  --on-accent: #120f22;
+  --focus: #b3a3ff;
+  --danger: #f0817a;
+  --warning: #e6b45c;
+  --warning-soft: rgb(230 180 92 / 14%);
+  --success: #7fcf9a;
+  --selection: rgb(155 135 245 / 18%);
+  --loop: rgb(155 135 245 / 12%);
+  --highlight: rgb(255 214 120 / 16%);
+  --dim: rgb(16 18 22 / 62%);
+  --grid: #20252d;
+  --grid-strong: #2c323c;
+  --playhead: #f5f2ff;
 
-  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-  /* New York, the macOS system serif, names musical things: sections, chords and songs. */
-  --font-music: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --shadow: 0 1px 2px rgb(32 37 34 / 8%), 0 8px 24px rgb(32 37 34 / 10%);
+  /* Musical families (reassignable by the user, see useFamilyColors) */
+  --family-bass: #5b8def;
+  --family-harmony: #9b87f5;
+  --family-pulse: #e6a94a;
+  --family-melody: #f07f6c;
+  --family-counterpoint: #3fc1b5;
+  --family-percussion: #ee8a3c;
+  --family-texture: #8fc59a;
+  --family-voice: #e889b8;
+  --family-unclassified: #7d8796;
+
+  /* Evidence kinds: shape and label carry the meaning too, never colour alone */
+  --kind-measurement: #8fc1ff;
+  --kind-detection: #a9b6c9;
+  --kind-inference: #e6b45c;
+  --kind-interpretation: #c9a8ff;
+  --kind-correction: #7fcf9a;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 45%), 0 10px 28px rgb(0 0 0 / 40%);
+
+  /* Legacy aliases */
+  --bg: var(--ws);
+  --surface: var(--panel-1);
+  --panel: var(--panel-2);
+  --role-base: var(--family-bass);
+  --role-colchon: var(--family-harmony);
+  --role-pulso: var(--family-pulse);
+  --role-melodia: var(--family-melody);
+  --role-destellos: var(--family-texture);
+  --role-tension: var(--family-harmony);
+  --role-teclas: var(--family-harmony);
+  --role-ritmo: var(--family-percussion);
+  --role-none: var(--family-unclassified);
+
+  /* Typography */
+  --font-ui: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-music: var(--font-ui);
+  --text-micro: 10.5px;
+  --text-small: 12px;
+  --text-body: 13px;
+  --text-panel: 14px;
+  --text-tool: 18px;
+
+  /* Space, radius, motion */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 8px;
+  --motion-fast: 120ms;
+  --motion: 180ms;
+  --motion-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Shell sizes */
+  --topbar-h: 48px;
+  --transport-h: 44px;
+  --rail-w: 52px;
+  --timeline-h: 88px;
+
+  color-scheme: dark;
 }
 
-:root[data-theme='dark'] {
-  --bg: #171b1a;
-  --surface: #202624;
-  --panel: #1b201e;
-  --text: #f1f3ee;
-  --text-2: #b4bdb7;
-  --border: #39433e;
-  --border-strong: #77837c;
-  --accent: #81c7b4;
-  --accent-soft: #28403a;
-  --on-accent: #10201c;
-  --focus: #6db1f5;
-  --danger: #f0917f;
-  --warning: #e2b565;
-  --warning-soft: #3b3220;
-  --selection: rgb(109 177 245 / 20%);
-  --loop: rgb(129 199 180 / 18%);
-  --grid: #29312d;
-  --grid-strong: #45504a;
+:root[data-theme='light'] {
+  --ws: #eef0f4;
+  --panel-1: #ffffff;
+  --panel-2: #f6f7f9;
+  --raised: #ffffff;
+  --border: #d9dde4;
+  --border-strong: #a9b0bc;
+  --text: #171a20;
+  --text-2: #4d5664;
+  --text-3: #7a8494;
+  --accent: #6f57e8;
+  --accent-strong: #5a43d6;
+  --accent-soft: rgb(111 87 232 / 12%);
+  --on-accent: #ffffff;
+  --focus: #5a43d6;
+  --danger: #b83a30;
+  --warning: #9a6512;
+  --warning-soft: rgb(154 101 18 / 12%);
+  --success: #2f8a53;
+  --selection: rgb(111 87 232 / 14%);
+  --loop: rgb(111 87 232 / 10%);
+  --highlight: rgb(240 180 40 / 18%);
+  --dim: rgb(238 240 244 / 66%);
+  --grid: #e7eaef;
+  --grid-strong: #d3d8df;
+  --playhead: #171a20;
+  --family-bass: #2f67d8;
+  --family-harmony: #7a5fe8;
+  --family-pulse: #b97a17;
+  --family-melody: #d6533f;
+  --family-counterpoint: #12907f;
+  --family-percussion: #c8621a;
+  --family-texture: #4f925d;
+  --family-voice: #c24f86;
+  --family-unclassified: #6b7482;
+  --shadow: 0 1px 2px rgb(23 26 32 / 8%), 0 8px 24px rgb(23 26 32 / 10%);
+  color-scheme: light;
+}
 
-  --role-base: #a98fca;
-  --role-colchon: #74b5b7;
-  --role-pulso: #d6a05a;
-  --role-melodia: #7ba3dd;
-  --role-destellos: #d692b5;
-  --role-tension: #dc8474;
-  --role-teclas: #8db081;
-  --role-ritmo: #9aa5b1;
-  --role-none: #77837c;
-  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 35%);
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion: 0ms;
+    --motion-slow: 0ms;
+  }
 }

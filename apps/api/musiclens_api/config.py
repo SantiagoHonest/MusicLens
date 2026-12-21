@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     runners_dir: Path = REPOSITORY / "packages" / "model-runners"
     web_dist: Path = REPOSITORY / "apps" / "web" / "dist"
+    # MusicLens Connect: extra origins allowed to pair (loopback on any port is always allowed), e.g.
+    # MUSICLENS_CONNECT_ORIGINS='["https://synthmate.example"]'. Never "*".
+    connect_origins: list[str] = []
+    connect_max_snapshot_mb: int = 16
+    connect_max_asset_mb: int = 512
 
     @property
     def database_path(self) -> Path:

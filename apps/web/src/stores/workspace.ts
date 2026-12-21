@@ -6,7 +6,6 @@ import { clamp } from '@/utils/time'
 
 export type View = 'audio' | 'midi' | 'composition'
 export type DetailTab = 'piano' | 'harmony' | 'rhythm' | 'texture' | 'compare' | 'notes'
-export type SideTab = 'inspector' | 'study' | 'mentor'
 
 const LAYOUT_KEY = 'musiclens.layout'
 const MIN_PX_PER_SECOND = 2
@@ -27,7 +26,6 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const layout = ref<Layout>(readLayout())
   const view = ref<View>('audio')
   const detailTab = ref<DetailTab>('piano')
-  const sideTab = ref<SideTab>('inspector')
   const pxPerSecond = ref(20)
   const viewStart = ref(0)
   const laneWidth = ref(800)
@@ -98,7 +96,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   return {
-    layout, view, detailTab, sideTab, pxPerSecond, viewStart, viewEnd, laneWidth, selection, selectedTrackKeys,
+    layout, view, detailTab, pxPerSecond, viewStart, viewEnd, laneWidth, selection, selectedTrackKeys,
     highlight, detailTrackKey, selectedChordId, compareA, compareB, followPlayhead, compactDetail,
     timeToX, xToTime, fit, zoom, scrollTo, reveal, select, toggleTall, resetForSong,
   }

@@ -1,0 +1,57 @@
+/**
+ * Load a derived analysis (POST /projects/{id}/analyses/{analyzer}) for a lab. The result is cached in memory per
+ * project, analyzer, parameters and correction state, so switching panes does not recompute; the server caches too.
+ */
+import { computed, ref, watch, type Ref } from 'vue'
+import { api } from '@/api/client'
+import { useSongStore } from '@/stores/song'
+import type { AnalysisEnvelope } from './types'
+
+const memory = new Map<string, Promise<AnalysisEnvelope>>()
+const MEMORY_LIMIT = 60
+
+function remember(key: string, request: Promise<AnalysisEnvelope>): Promise<AnalysisEnvelope> {
+  if (memory.size >= MEMORY_LIMIT) memory.delete(memory.keys().next().value as string)
+  memory.set(key, request)
+  request.catch(() => memory.delete(key)) // a failed request must be retried, not served again
+  return request
+}
+
+export function fetchAnalysis<T>(projectId: string, analyzer: string, params: Record<string, unknown>, version = 0): Promise<AnalysisEnvelope<T>> {
+  const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null))
+  const key = `${projectId}|${analyzer}|${JSON.stringify(clean)}|${version}`
+  const cached = memory.get(key) ?? remember(key, api.post<AnalysisEnvelope>(`/projects/${projectId}/analyses/${analyzer}`, { params: clean }))
+  return cached as Promise<AnalysisEnvelope<T>>
+}
+
+export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unknown>> = ref({})) {
+  const song = useSongStore()
+  const envelope = ref<AnalysisEnvelope<T> | null>(null) as Ref<AnalysisEnvelope<T> | null>
+  const loading = ref(false)
+  const error = ref<string | null>(null)
+  let request = 0
+
+  const data = computed(() => envelope.value?.data ?? null)
+  const findings = computed(() => envelope.value?.findings ?? [])
+  const limitations = computed(() => envelope.value?.limitations ?? [])
+
+  async function load(): Promise<void> {
+    if (!song.id) return
+    const current = ++request
+    loading.value = true
+    error.value = null
+    try {
+      const result = await fetchAnalysis<T>(song.id, analyzer, params.value, song.history.active)
+      if (current === request) envelope.value = result
+    } catch (failure) {
+      if (current === request) error.value = (failure as Error).message
+    } finally {
+      if (current === request) loading.value = false
+    }
+  }
+
+  // Params are a small flat object rebuilt by the caller's computed: comparing its JSON avoids a deep watcher.
+  watch(() => [song.id, song.history.active, JSON.stringify(params.value)], load, { immediate: true })
+
+  return { envelope, data, findings, limitations, loading, error, reload: load }
+}

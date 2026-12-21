@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from musiclens_engine import rhythm
+from musiclens_engine import functions, rhythm
 from musiclens_engine.types import Beat
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -145,6 +145,11 @@ def apply_to_track(track: dict[str, Any], corrections: list[Correction]) -> dict
             result["label"] = data["label"]
         if data.get("roles") is not None:
             result["roles"] = [{"role": role, "score": None, "reasons": ["Asignado por ti"]} for role in data["roles"]]
+        if data.get("functions") is not None:
+            result["functions"] = functions.user_functions(data["functions"])
+            result["family"] = functions.track_family(result, result["functions"])
+        if data.get("color"):
+            result["color"] = None if data["color"] == "auto" else data["color"]
         if data.get("activeSource") in track["noteSources"]:
             result["activeSource"] = data["activeSource"]
         result["corrected"] = True

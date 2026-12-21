@@ -13,7 +13,7 @@ import { useCanvas } from '@/composables/useCanvas'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { cssColor } from '@/utils/canvas'
-import { isBlackKey, mainRole, pitchName, roleColor } from '@/utils/music'
+import { familyColor, isBlackKey, pitchName, trackColor } from '@/utils/music'
 import { formatRange, formatTime, snapToBeat } from '@/utils/time'
 
 const KEYS_WIDTH = 44
@@ -107,7 +107,7 @@ useCanvas(canvas, width, height, (context, w, h) => {
   context.font = '9px -apple-system, system-ui, sans-serif'
   drawKeys(context, w)
   drawBeats(context, h)
-  const color = cssColor(roleColor(track.value ? mainRole(track.value) : null))
+  const color = cssColor(track.value ? trackColor(track.value) : familyColor(null))
   for (const note of visibleNotes.value) {
     const view = shown(note)
     const x = xOf(view.start)

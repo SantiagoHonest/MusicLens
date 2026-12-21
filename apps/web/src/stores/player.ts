@@ -2,7 +2,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { AudioEngine, type LayerContent } from '@/audio/engine'
-import type { Range, Track } from '@/api/types'
+import type { Note, Range, Track } from '@/api/types'
+import type { FilterSpec } from '@/studio/types'
 import { mainRole } from '@/utils/music'
 import { useSongStore } from './song'
 
@@ -23,6 +24,9 @@ export const usePlayerStore = defineStore('player', () => {
   const preparingRate = ref(false)
   const metronome = ref(false)
   const error = ref<string | null>(null)
+  const filter = ref<FilterSpec | null>(null)
+  /** Experiment variants: notes that replace a track's notes while the variant is heard. The song is untouched. */
+  const noteOverrides = ref(new Map<string, Note[]>())
   let engine: AudioEngine | null = null
   let frame = 0
 
@@ -52,6 +56,7 @@ export const usePlayerStore = defineStore('player', () => {
         position.value = 0
       }
       engine.onError = (message) => (error.value = message)
+      engine.setFilter(filter.value)
     }
     return engine
   }
@@ -63,7 +68,7 @@ export const usePlayerStore = defineStore('player', () => {
     const contents = new Map<string, LayerContent>()
     for (const track of song.tracks) {
       if (track.hasAudio) contents.set(`audio:${track.key}`, { type: 'audio', url: (r) => song.audioUrl(track.key, r) })
-      const notes = song.notes.get(track.key)
+      const notes = noteOverrides.value.get(track.key) ?? song.notes.get(track.key)
       if (notes?.length && track.key !== 'original') {
         contents.set(`notes:${track.key}`, { type: 'notes', notes, role: mainRole(track), isDrum: track.isDrum })
       }
@@ -167,6 +172,16 @@ export const usePlayerStore = defineStore('player', () => {
     levels.value = { ...levels.value, [track.key]: level }
   }
 
+  function setNoteOverrides(next: Map<string, Note[]>): void {
+    noteOverrides.value = next
+    if (song.project) syncLayers()
+  }
+
+  function setFilter(next: FilterSpec | null): void {
+    filter.value = next
+    engine?.setFilter(next)
+  }
+
   function resetForSong(): void {
     pause()
     position.value = 0
@@ -191,6 +206,6 @@ export const usePlayerStore = defineStore('player', () => {
   return {
     playing, position, listening, muted, soloed, levels, master, loop, loopEnabled, rate, preparingRate, metronome, error,
     canUseStems, canUseMidi, canUseMetronome, playable, levelOf, play, pause, toggle, stop, seek, setLoop, toggleLoop,
-    setRate, toggleSolo, soloKeys, toggleMute, setLevel, syncLayers, resetForSong, dispose,
+    setRate, toggleSolo, soloKeys, toggleMute, setLevel, syncLayers, resetForSong, dispose, filter, setFilter, noteOverrides, setNoteOverrides,
   }
 })

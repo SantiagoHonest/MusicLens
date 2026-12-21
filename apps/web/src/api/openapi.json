@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "MusicLens",
-  "version": "1.0.0"
+  "version": "2.0.0"
  },
  "paths": {
   "/api/v1/jobs/stream": {
@@ -2642,6 +2642,1343 @@
     }
    }
   },
+  "/api/v1/studio/catalog": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Catalog",
+    "operationId": "get_catalog_api_v1_studio_catalog_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Get Catalog Api V1 Studio Catalog Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/studio/presentation-schema": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Presentation Schema",
+    "operationId": "get_presentation_schema_api_v1_studio_presentation_schema_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Get Presentation Schema Api V1 Studio Presentation Schema Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/analyses": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Analyses",
+    "operationId": "list_analyses_api_v1_projects__project_id__analyses_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Analyses Api V1 Projects  Project Id  Analyses Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/analyses/{analyzer_id}": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Analysis",
+    "operationId": "get_analysis_api_v1_projects__project_id__analyses__analyzer_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "analyzer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analyzer Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "name": "trackKey",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 80
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Trackkey"
+      }
+     },
+     {
+      "name": "motifId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 120
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Motifid"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Time"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Analysis Api V1 Projects  Project Id  Analyses  Analyzer Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Run Analysis",
+    "operationId": "run_analysis_api_v1_projects__project_id__analyses__analyzer_id__post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "analyzer_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Analyzer Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Run Analysis Api V1 Projects  Project Id  Analyses  Analyzer Id  Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/presentations/validate": {
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Validate Presentation",
+    "operationId": "validate_presentation_api_v1_presentations_validate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Payload"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Validate Presentation Api V1 Presentations Validate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/presentations": {
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Save Presentation",
+    "operationId": "save_presentation_api_v1_presentations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PresentationSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Save Presentation Api V1 Presentations Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/presentations": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Presentations",
+    "operationId": "list_presentations_api_v1_projects__project_id__presentations_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "saved",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Saved"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Presentations Api V1 Projects  Project Id  Presentations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/presentations/{presentation_id}": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Presentation",
+    "operationId": "get_presentation_api_v1_presentations__presentation_id__get",
+    "parameters": [
+     {
+      "name": "presentation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Presentation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Presentation Api V1 Presentations  Presentation Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Delete Presentation",
+    "operationId": "delete_presentation_api_v1_presentations__presentation_id__delete",
+    "parameters": [
+     {
+      "name": "presentation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Presentation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/presentations/{presentation_id}/save": {
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Keep Presentation",
+    "operationId": "keep_presentation_api_v1_presentations__presentation_id__save_post",
+    "parameters": [
+     {
+      "name": "presentation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Presentation Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Keep Presentation Api V1 Presentations  Presentation Id  Save Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/presentations/{presentation_id}/presented": {
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Presentation Presented",
+    "operationId": "presentation_presented_api_v1_presentations__presentation_id__presented_post",
+    "parameters": [
+     {
+      "name": "presentation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Presentation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/experiments": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Experiments",
+    "operationId": "list_experiments_api_v1_projects__project_id__experiments_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Experiments Api V1 Projects  Project Id  Experiments Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Create Experiment",
+    "operationId": "create_experiment_api_v1_projects__project_id__experiments_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExperimentRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Experiment Api V1 Projects  Project Id  Experiments Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/experiments/{experiment_id}": {
+   "patch": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Edit Experiment",
+    "operationId": "edit_experiment_api_v1_experiments__experiment_id__patch",
+    "parameters": [
+     {
+      "name": "experiment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Experiment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExperimentPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Edit Experiment Api V1 Experiments  Experiment Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Delete Experiment",
+    "operationId": "delete_experiment_api_v1_experiments__experiment_id__delete",
+    "parameters": [
+     {
+      "name": "experiment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Experiment Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/learning/paths": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Paths",
+    "operationId": "list_paths_api_v1_learning_paths_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array",
+         "title": "Response List Paths Api V1 Learning Paths Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/learning": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Learning",
+    "operationId": "list_learning_api_v1_projects__project_id__learning_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Learning Api V1 Projects  Project Id  Learning Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Start Learning",
+    "operationId": "start_learning_api_v1_projects__project_id__learning_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LearningStart"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Start Learning Api V1 Projects  Project Id  Learning Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/learning/{session_id}": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Learning",
+    "operationId": "get_learning_api_v1_learning__session_id__get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Learning Api V1 Learning  Session Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Edit Learning",
+    "operationId": "edit_learning_api_v1_learning__session_id__patch",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LearningPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Edit Learning Api V1 Learning  Session Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/findings": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "List Findings",
+    "operationId": "list_findings_api_v1_findings_get",
+    "parameters": [
+     {
+      "name": "projectId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Projectid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Findings Api V1 Findings Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/findings": {
+   "post": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Save Finding",
+    "operationId": "save_finding_api_v1_projects__project_id__findings_post",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FindingRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Save Finding Api V1 Projects  Project Id  Findings Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/findings/{finding_id}": {
+   "delete": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Delete Finding",
+    "operationId": "delete_finding_api_v1_findings__finding_id__delete",
+    "parameters": [
+     {
+      "name": "finding_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Finding Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/projects/{project_id}/workspace": {
+   "get": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Get Workspace",
+    "operationId": "get_workspace_api_v1_projects__project_id__workspace_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Workspace Api V1 Projects  Project Id  Workspace Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "studio"
+    ],
+    "summary": "Put Workspace",
+    "operationId": "put_workspace_api_v1_projects__project_id__workspace_put",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "title": "Value"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Put Workspace Api V1 Projects  Project Id  Workspace Put"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ui/commands": {
+   "get": {
+    "tags": [
+     "studio",
+     "ui"
+    ],
+    "summary": "Recent Commands",
+    "operationId": "recent_commands_api_v1_ui_commands_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Recent Commands Api V1 Ui Commands Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ui/commands/{command_id}": {
+   "get": {
+    "tags": [
+     "studio",
+     "ui"
+    ],
+    "summary": "Command Status",
+    "operationId": "command_status_api_v1_ui_commands__command_id__get",
+    "parameters": [
+     {
+      "name": "command_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Command Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Command Status Api V1 Ui Commands  Command Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/token": {
    "get": {
     "tags": [
@@ -2659,6 +3996,692 @@
          "additionalProperties": true,
          "type": "object",
          "title": "Response Get Token Api V1 Token Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/health": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_connect_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api Connect V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/capabilities": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Capabilities",
+    "operationId": "capabilities_api_connect_v1_capabilities_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Capabilities Api Connect V1 Capabilities Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/pair": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Pair Client",
+    "operationId": "pair_client_api_connect_v1_pair_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Pair Client Api Connect V1 Pair Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Create Session",
+    "operationId": "create_session_api_connect_v1_sessions_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Session Api Connect V1 Sessions Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/snapshot": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Snapshot",
+    "operationId": "post_snapshot_api_connect_v1_sessions__session_id__snapshot_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Snapshot Api Connect V1 Sessions  Session Id  Snapshot Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/events": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Events",
+    "operationId": "post_events_api_connect_v1_sessions__session_id__events_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Events Api Connect V1 Sessions  Session Id  Events Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/assets": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Post Asset",
+    "operationId": "post_asset_api_connect_v1_sessions__session_id__assets_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Post Asset Api Connect V1 Sessions  Session Id  Assets Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/finalize": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Finalize",
+    "operationId": "finalize_api_connect_v1_sessions__session_id__finalize_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Finalize Api Connect V1 Sessions  Session Id  Finalize Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/connect/v1/sessions/{session_id}/status": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Session Status",
+    "operationId": "session_status_api_connect_v1_sessions__session_id__status_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Session Status Api Connect V1 Sessions  Session Id  Status Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Overview",
+    "operationId": "overview_api_v1_connect_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Overview Api V1 Connect Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/pairing-code": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Create Pairing Code",
+    "operationId": "create_pairing_code_api_v1_connect_pairing_code_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PairingCodeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Pairing Code Api V1 Connect Pairing Code Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Cancel Pairing Code",
+    "operationId": "cancel_pairing_code_api_v1_connect_pairing_code_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/v1/connect/clients/{client_id}/revoke": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Revoke Client",
+    "operationId": "revoke_client_api_v1_connect_clients__client_id__revoke_post",
+    "parameters": [
+     {
+      "name": "client_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Client Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Revoke Client Api V1 Connect Clients  Client Id  Revoke Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/live": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Live Feed",
+    "description": "Server-sent events for the Live Studio: links, transport, notes, commands. Best effort, never blocking.",
+    "operationId": "live_feed_api_v1_connect_live_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/commands": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Send Command",
+    "description": "A command the person sends from the Live Studio (`requestedBy: user`).",
+    "operationId": "send_command_api_v1_connect_commands_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommandRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Send Command Api V1 Connect Commands Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "List Commands",
+    "operationId": "list_commands_api_v1_connect_commands_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response List Commands Api V1 Connect Commands Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/commands/{command_id}/cancel": {
+   "post": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Cancel Command",
+    "operationId": "cancel_command_api_v1_connect_commands__command_id__cancel_post",
+    "parameters": [
+     {
+      "name": "command_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Command Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Cancel Command Api V1 Connect Commands  Command Id  Cancel Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/projects/{project_id}": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Native Project",
+    "description": "The native side of a MusicLens project: timeline, revisions and the manifest.",
+    "operationId": "native_project_api_v1_connect_projects__project_id__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Native Project Api V1 Connect Projects  Project Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/connect/projects/{project_id}/revisions/{revision}": {
+   "get": {
+    "tags": [
+     "connect"
+    ],
+    "summary": "Native Revision",
+    "operationId": "native_revision_api_v1_connect_projects__project_id__revisions__revision__get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "revision",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Revision"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Native Revision Api V1 Connect Projects  Project Id  Revisions  Revision  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -2764,6 +4787,19 @@
     "additionalProperties": false,
     "type": "object",
     "title": "AnalysisRequest"
+   },
+   "AnalyzeRequest": {
+    "properties": {
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params",
+      "default": {}
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AnalyzeRequest"
    },
    "AnnotationOut": {
     "properties": {
@@ -3271,6 +5307,49 @@
     ],
     "title": "ChordOut"
    },
+   "CommandRequest": {
+    "properties": {
+     "command": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Command"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "sessionId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sessionid"
+     },
+     "projectId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Projectid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "command"
+    ],
+    "title": "CommandRequest"
+   },
    "CompareItemOut": {
     "properties": {
      "kind": {
@@ -3614,6 +5693,104 @@
     ],
     "title": "ExerciseRequest"
    },
+   "ExperimentPatch": {
+    "properties": {
+     "params": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Params"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "saved": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Saved"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "ExperimentPatch"
+   },
+   "ExperimentRequest": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Type"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params",
+      "default": {}
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": true
+     },
+     "state": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "State",
+      "default": {}
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "ExperimentRequest"
+   },
    "ExportRequest": {
     "properties": {
      "projectId": {
@@ -3694,6 +5871,188 @@
     ],
     "title": "FeaturesOut"
    },
+   "FindingRequest": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "measurement",
+       "detection",
+       "inference",
+       "interpretation",
+       "correction"
+      ],
+      "title": "Kind",
+      "default": "interpretation"
+     },
+     "dimension": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dimension"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "body": {
+      "type": "string",
+      "maxLength": 6000,
+      "title": "Body",
+      "default": ""
+     },
+     "concept": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept"
+     },
+     "application": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application"
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "elements": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Elements",
+      "default": []
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Evidence",
+      "default": {}
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "alta",
+         "media",
+         "baja"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Limitations",
+      "default": []
+     },
+     "visualization": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Visualization"
+     },
+     "presentationId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Presentationid"
+     },
+     "experimentId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experimentid"
+     },
+     "learningSessionId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learningsessionid"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "FindingRequest"
+   },
    "FormPartOut": {
     "properties": {
      "label": {
@@ -3717,6 +6076,86 @@
      "end"
     ],
     "title": "FormPartOut"
+   },
+   "FunctionOut": {
+    "properties": {
+     "function": {
+      "type": "string",
+      "enum": [
+       "foundation",
+       "bass",
+       "pad",
+       "pulse",
+       "ostinato",
+       "lead",
+       "countermelody",
+       "counterpoint",
+       "sparkle",
+       "texture",
+       "percussion",
+       "tension",
+       "transition",
+       "accent",
+       "structural_silence"
+      ],
+      "title": "Function"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "family": {
+      "type": "string",
+      "enum": [
+       "bass",
+       "harmony",
+       "pulse",
+       "melody",
+       "counterpoint",
+       "percussion",
+       "texture",
+       "voice",
+       "unclassified"
+      ],
+      "title": "Family"
+     },
+     "confidence": {
+      "type": "string",
+      "enum": [
+       "alta",
+       "media",
+       "baja"
+      ],
+      "title": "Confidence"
+     },
+     "basis": {
+      "type": "string",
+      "enum": [
+       "rules",
+       "user",
+       "native"
+      ],
+      "title": "Basis"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "function",
+     "label",
+     "family",
+     "confidence",
+     "basis",
+     "reasons"
+    ],
+    "title": "FunctionOut"
    },
    "GridOut": {
     "properties": {
@@ -4057,6 +6496,105 @@
     ],
     "title": "LayerFactsOut"
    },
+   "LearningPatch": {
+    "properties": {
+     "current": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 200.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current"
+     },
+     "completeStep": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 200.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completestep"
+     },
+     "answer": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer"
+     },
+     "finish": {
+      "type": "boolean",
+      "title": "Finish",
+      "default": false
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 4000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LearningPatch"
+   },
+   "LearningStart": {
+    "properties": {
+     "pathId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pathid"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "objective": {
+      "type": "string",
+      "maxLength": 1500,
+      "title": "Objective",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LearningStart"
+   },
    "LocalKeyOut": {
     "properties": {
      "label": {
@@ -4340,6 +6878,47 @@
     ],
     "title": "MotionOut"
    },
+   "NativeProjectOut": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "nativeId": {
+      "type": "string",
+      "title": "Nativeid"
+     },
+     "latestRevision": {
+      "type": "integer",
+      "title": "Latestrevision"
+     },
+     "analysedRevision": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Analysedrevision"
+     },
+     "updatedAt": {
+      "type": "string",
+      "title": "Updatedat"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "source",
+     "nativeId",
+     "latestRevision",
+     "analysedRevision",
+     "updatedAt"
+    ],
+    "title": "NativeProjectOut"
+   },
    "NoteOut": {
     "properties": {
      "id": {
@@ -4438,8 +7017,33 @@
     ],
     "title": "OccurrenceOut"
    },
+   "PairingCodeRequest": {
+    "properties": {
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 6,
+      "title": "Permissions"
+     }
+    },
+    "type": "object",
+    "title": "PairingCodeRequest"
+   },
    "PreferencesPatch": {
     "properties": {
+     "mentorEnabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mentorenabled"
+     },
      "mentorModel": {
       "anyOf": [
        {
@@ -4478,11 +7082,42 @@
        }
       ],
       "title": "Defaultprofile"
+     },
+     "connectMentorPlayback": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Connectmentorplayback"
      }
     },
     "additionalProperties": false,
     "type": "object",
     "title": "PreferencesPatch"
+   },
+   "PresentationSave": {
+    "properties": {
+     "presentation": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Presentation"
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "presentation"
+    ],
+    "title": "PresentationSave"
    },
    "ProjectOut": {
     "properties": {
@@ -4517,7 +7152,8 @@
       "enum": [
        "audio",
        "recording",
-       "midi"
+       "midi",
+       "synthmate"
       ],
       "title": "Sourcetype"
      },
@@ -4600,6 +7236,16 @@
       },
       "type": "array",
       "title": "Form"
+     },
+     "native": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NativeProjectOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "additionalProperties": true,
@@ -5002,6 +7648,39 @@
       "maxItems": 40,
       "title": "Trackkeys",
       "default": []
+     },
+     "voiceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Voiceids",
+      "default": []
+     },
+     "motifId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Motifid"
+     },
+     "chordId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chordid"
      }
     },
     "additionalProperties": false,
@@ -5236,6 +7915,42 @@
       "type": "array",
       "title": "Roles"
      },
+     "functions": {
+      "items": {
+       "$ref": "#/components/schemas/FunctionOut"
+      },
+      "type": "array",
+      "title": "Functions",
+      "default": []
+     },
+     "family": {
+      "type": "string",
+      "enum": [
+       "bass",
+       "harmony",
+       "pulse",
+       "melody",
+       "counterpoint",
+       "percussion",
+       "texture",
+       "voice",
+       "unclassified"
+      ],
+      "title": "Family",
+      "default": "unclassified"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
      "activity": {
       "$ref": "#/components/schemas/ActivityOut"
      },
@@ -5300,6 +8015,36 @@
        }
       ],
       "title": "Reason"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "applied",
+         "failed",
+         "expired",
+         "cancelled",
+         "prepared"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "applied": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Applied"
      }
     },
     "additionalProperties": false,
@@ -5348,6 +8093,90 @@
        }
       ],
       "title": "View"
+     },
+     "workspace": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workspace"
+     },
+     "playback": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Playback"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     },
+     "scene": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scene"
+     },
+     "experiment": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experiment"
+     },
+     "learning": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Learning"
+     },
+     "audio": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audio"
      }
     },
     "additionalProperties": false,

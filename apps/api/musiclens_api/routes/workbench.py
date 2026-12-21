@@ -35,7 +35,14 @@ from ..services import exercises, exports, library, storage
 from ..services.library import Song
 
 router = APIRouter()
-DEFAULT_PREFERENCES = {"mentorModel": None, "mcpEnabled": True, "defaultProfile": "standard"}
+DEFAULT_PREFERENCES = {
+    "mentorEnabled": True,
+    "mentorModel": None,
+    "mcpEnabled": True,
+    "defaultProfile": "standard",
+    # May the mentor make SynthMate play (transport.play, auditions, experiment previews)? Off until the person says so.
+    "connectMentorPlayback": False,
+}
 
 
 # --- Annotations ------------------------------------------------------------------------

@@ -1,0 +1,829 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://musiclens.local/connect/v1/envelope.schema.json",
+  "title": "musiclens-connect envelope",
+  "type": "object",
+  "required": [
+    "protocolVersion",
+    "messageId",
+    "type",
+    "source",
+    "clientId",
+    "sequence",
+    "timestamp",
+    "payload"
+  ],
+  "properties": {
+    "protocolVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "messageId": {
+      "$ref": "common.schema.json#/definitions/uuid"
+    },
+    "type": {
+      "enum": [
+        "hello",
+        "hello.ack",
+        "capabilities",
+        "snapshot",
+        "snapshot.ack",
+        "events.batch",
+        "events.ack",
+        "transport.sync",
+        "state.patch",
+        "asset.available",
+        "command.request",
+        "command.result",
+        "command.cancel",
+        "session.status",
+        "resync.request",
+        "ping",
+        "pong",
+        "error"
+      ]
+    },
+    "source": {
+      "enum": [
+        "synthmate",
+        "musiclens"
+      ]
+    },
+    "clientId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "$ref": "common.schema.json#/definitions/isoTime"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "hello"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "protocolVersions",
+              "app",
+              "capabilities"
+            ],
+            "properties": {
+              "protocolVersions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "app": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "build": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "capabilities": {
+                "$ref": "common.schema.json#/definitions/capabilities"
+              },
+              "pairingToken": {
+                "type": "string"
+              },
+              "manifestVersion": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "hello.ack"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "protocolVersion",
+              "accepted",
+              "capabilities",
+              "grantedPermissions"
+            ],
+            "properties": {
+              "protocolVersion": {
+                "type": "string"
+              },
+              "accepted": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "capabilities": {
+                "$ref": "common.schema.json#/definitions/capabilities"
+              },
+              "grantedPermissions": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/permission"
+                }
+              },
+              "sessionId": {
+                "type": "string"
+              },
+              "lastReceivedSequence": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "capabilities"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "common.schema.json#/definitions/capabilities"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "snapshot"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "snapshotId",
+              "scope",
+              "snapshot"
+            ],
+            "properties": {
+              "snapshotId": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "scope": {
+                "$ref": "common.schema.json#/definitions/scope"
+              },
+              "snapshot": {
+                "$ref": "snapshot.schema.json"
+              },
+              "manifest": {
+                "$ref": "manifest.schema.json"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "snapshot.ack"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "snapshotId",
+              "revision",
+              "accepted"
+            ],
+            "properties": {
+              "snapshotId": {
+                "$ref": "common.schema.json#/definitions/uuid"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "accepted": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "events.batch"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "events.schema.json#/definitions/eventsBatch"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "events.ack"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "upToEventSequence"
+            ],
+            "properties": {
+              "upToEventSequence": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "transport.sync"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "transport",
+              "audioTimeMs"
+            ],
+            "properties": {
+              "transport": {
+                "$ref": "common.schema.json#/definitions/transportState"
+              },
+              "audioTimeMs": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "state.patch"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "fromRevision",
+              "toRevision",
+              "ops"
+            ],
+            "properties": {
+              "fromRevision": {
+                "type": "integer"
+              },
+              "toRevision": {
+                "type": "integer"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "op",
+                    "path"
+                  ],
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace",
+                        "remove"
+                      ]
+                    },
+                    "path": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+                    "value": {}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "asset.available"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "asset"
+            ],
+            "properties": {
+              "asset": {
+                "$ref": "common.schema.json#/definitions/assetDescriptor"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "command.request"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "commandId",
+              "command",
+              "params",
+              "projectId"
+            ],
+            "properties": {
+              "commandId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "command": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object"
+              },
+              "projectId": {
+                "type": "string"
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "idempotencyKey": {
+                "type": "string"
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "command.result"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "commandId",
+              "status"
+            ],
+            "properties": {
+              "commandId": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "accepted",
+                  "running",
+                  "done",
+                  "rejected",
+                  "failed",
+                  "cancelled",
+                  "timeout"
+                ]
+              },
+              "result": {},
+              "error": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "invalid-message",
+                      "unsupported-version",
+                      "unauthorized",
+                      "permission-denied",
+                      "unknown-command",
+                      "invalid-params",
+                      "revision-mismatch",
+                      "busy",
+                      "timeout",
+                      "not-supported",
+                      "limit-exceeded",
+                      "internal"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "revision": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "command.cancel"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "commandId"
+            ],
+            "properties": {
+              "commandId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.status"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "sessionId",
+              "mode",
+              "profile",
+              "state",
+              "eventsSent",
+              "eventsDropped",
+              "assetsSent"
+            ],
+            "properties": {
+              "sessionId": {
+                "type": "string"
+              },
+              "mode": {
+                "$ref": "common.schema.json#/definitions/sessionMode"
+              },
+              "profile": {
+                "$ref": "common.schema.json#/definitions/captureProfile"
+              },
+              "state": {
+                "enum": [
+                  "idle",
+                  "connecting",
+                  "connected",
+                  "capturing",
+                  "syncing",
+                  "paused",
+                  "finalized",
+                  "error"
+                ]
+              },
+              "startedAt": {
+                "type": "string"
+              },
+              "eventsSent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "eventsDropped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assetsSent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lastError": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "resync.request"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "what",
+              "reason"
+            ],
+            "properties": {
+              "what": {
+                "enum": [
+                  "snapshot",
+                  "events",
+                  "manifest"
+                ]
+              },
+              "fromEventSequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ping"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "nonce"
+            ],
+            "properties": {
+              "nonce": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "pong"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "nonce"
+            ],
+            "properties": {
+              "nonce": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "invalid-message",
+                  "unsupported-version",
+                  "unauthorized",
+                  "permission-denied",
+                  "unknown-command",
+                  "invalid-params",
+                  "revision-mismatch",
+                  "busy",
+                  "timeout",
+                  "not-supported",
+                  "limit-exceeded",
+                  "internal"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "inReplyTo": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

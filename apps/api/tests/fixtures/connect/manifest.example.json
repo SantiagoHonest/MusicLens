@@ -1,0 +1,1710 @@
+{
+  "schemaVersion": "1.0.0",
+  "app": {
+    "name": "SynthMate",
+    "version": "0.1.0"
+  },
+  "philosophy": "SynthMate is an improvisation companion: you play, it listens and answers with layers (a base, a bed, a pulse, sparkles, a line), each with a role and a sound. Nothing is fixed to a key or a chord progression; the layers are built from what you play and from the loops you record. The «Mate» is the companion’s improvisation: it is not repeatable, so audio rendered offline contains the written material (loops, clips, drums written down) and not the live improvisation.",
+  "ppq": {
+    "engine": 480,
+    "wire": 960
+  },
+  "layers": [
+    {
+      "id": "base",
+      "label": "Base",
+      "voice": "drone",
+      "role": "El fundamento: una nota grave y larga.",
+      "color": "#f5b36b",
+      "defaultOn": true,
+      "displayRank": 0
+    },
+    {
+      "id": "colchon",
+      "label": "Colchón",
+      "voice": "pad",
+      "role": "La armonía de fondo, que entra y sale despacio.",
+      "color": "#5fd3c6",
+      "defaultOn": true,
+      "displayRank": 1
+    },
+    {
+      "id": "pulso",
+      "label": "Pulso",
+      "voice": "arp",
+      "role": "El arpegio o la secuencia que mantiene el movimiento.",
+      "color": "#9a8cff",
+      "defaultOn": true,
+      "displayRank": 2
+    },
+    {
+      "id": "destellos",
+      "label": "Destellos",
+      "voice": "sparkle",
+      "role": "Notas sueltas, agudas y brillantes.",
+      "color": "#ffd23f",
+      "defaultOn": true,
+      "displayRank": 3
+    },
+    {
+      "id": "tension",
+      "label": "Tensión",
+      "voice": null,
+      "role": "Subidas, impactos y caídas.",
+      "color": "#ff4d5e",
+      "defaultOn": true,
+      "displayRank": 4
+    },
+    {
+      "id": "melodia",
+      "label": "Melodía",
+      "voice": "lead",
+      "role": "La línea cantable: la de SynthMate y la tuya.",
+      "color": "#ff6fd8",
+      "defaultOn": true,
+      "displayRank": 5
+    },
+    {
+      "id": "piano",
+      "label": "Teclas",
+      "voice": null,
+      "role": "What you play on your keyboards, recorded as its own loop.",
+      "color": "#e8c98f",
+      "defaultOn": true,
+      "displayRank": 6
+    },
+    {
+      "id": "audio1",
+      "label": "Instrumento",
+      "voice": null,
+      "role": "Una guitarra u otro instrumento por una interfaz de audio, con su propio bucle.",
+      "color": "#f08a5d",
+      "defaultOn": true,
+      "displayRank": 7
+    },
+    {
+      "id": "ritmo",
+      "label": "Ritmo",
+      "voice": "drums",
+      "role": "La percusión de fondo: un estilo, y tú eliges cuánto la complicas y cuánto suena.",
+      "color": "#5db4ff",
+      "defaultOn": false,
+      "displayRank": 8
+    }
+  ],
+  "functions": [
+    {
+      "id": "base",
+      "description": "El fundamento: una nota grave y larga."
+    },
+    {
+      "id": "colchon",
+      "description": "La armonía de fondo, que entra y sale despacio."
+    },
+    {
+      "id": "pulso",
+      "description": "El arpegio o la secuencia que mantiene el movimiento."
+    },
+    {
+      "id": "destellos",
+      "description": "Notas sueltas, agudas y brillantes."
+    },
+    {
+      "id": "tension",
+      "description": "Subidas, impactos y caídas."
+    },
+    {
+      "id": "melodia",
+      "description": "La línea cantable: la de SynthMate y la tuya."
+    },
+    {
+      "id": "piano",
+      "description": "What you play on your keyboards, recorded as its own loop."
+    },
+    {
+      "id": "audio1",
+      "description": "Una guitarra u otro instrumento por una interfaz de audio, con su propio bucle."
+    },
+    {
+      "id": "ritmo",
+      "description": "La percusión de fondo: un estilo, y tú eliges cuánto la complicas y cuánto suena."
+    }
+  ],
+  "engines": [
+    {
+      "id": "subtractive",
+      "label": "Subtractive",
+      "description": "Two oscillators + sub + noise, a multimode filter, two envelopes and two LFOs."
+    },
+    {
+      "id": "fm",
+      "label": "FM (4 operators)",
+      "description": "Four-operator FM with 8 algorithms (the classic Yamaha layouts), per-operator envelopes, ratios and feedback on the last operator."
+    },
+    {
+      "id": "sampled",
+      "label": "Recorded instruments",
+      "description": "Oscillator 1 plays recorded notes (a grand piano or orchestral instruments) through the filter and effects."
+    },
+    {
+      "id": "piano-model",
+      "label": "Modelled piano",
+      "description": "A physically-inspired grand piano with its own damper and dynamics."
+    },
+    {
+      "id": "wavetable",
+      "label": "Instrument tables",
+      "description": "Oscillator 1 uses the timbre of a real instrument as a single-cycle table."
+    },
+    {
+      "id": "drums",
+      "label": "Drums (Ritmo)",
+      "description": "A synthesized kit driven by styles and written patterns."
+    },
+    {
+      "id": "audio-input",
+      "label": "Instrument input",
+      "description": "Live audio from an interface (a guitar), looped as audio."
+    }
+  ],
+  "presetKinds": [
+    {
+      "id": "factory",
+      "description": "Sounds shipped with the app; every control is part of the preset."
+    },
+    {
+      "id": "user",
+      "description": "Sounds the musician saved or changed; same controls, different values."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "loop",
+      "description": "What the looper records for a layer: notes with times in ms at the current cadence (`rate`), restarted every lap. Overdubs add passes."
+    },
+    {
+      "id": "clip",
+      "description": "A written piece in ticks for one track; scenes point at clips. Clips are what the song plays and what an offline render reproduces."
+    },
+    {
+      "id": "scene",
+      "description": "A saved column of the song: for each track, a clip (or a drum pattern), with a volume and in/out. Launching one is quantized to the bar."
+    },
+    {
+      "id": "mate",
+      "description": "The companion’s live improvisation. Not stored, not repeatable."
+    },
+    {
+      "id": "tonality",
+      "description": "An optional «fixed» key; by default the project is key-free."
+    },
+    {
+      "id": "normalized-values",
+      "description": "Every control travels as 0..1; `unitValue` says what it is in Hz or seconds when the synth can tell."
+    }
+  ],
+  "parameters": [
+    {
+      "id": "cutoff",
+      "label": "Cutoff",
+      "group": "filter",
+      "cc": 21,
+      "range": {
+        "min": 20,
+        "max": 20000
+      },
+      "unit": "Hz",
+      "curve": "exp",
+      "defaultValue": 0.62
+    },
+    {
+      "id": "resonance",
+      "label": "Resonancia",
+      "group": "filter",
+      "cc": 22,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.2
+    },
+    {
+      "id": "filterAmount",
+      "label": "Env → filtro",
+      "group": "filter",
+      "cc": 23,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.62
+    },
+    {
+      "id": "lfoRate",
+      "label": "LFO 1 · velocidad",
+      "group": "lfo1",
+      "cc": 24,
+      "range": {
+        "min": 0.05,
+        "max": 25
+      },
+      "unit": "Hz",
+      "curve": "exp",
+      "defaultValue": 0.3
+    },
+    {
+      "id": "filterLfo",
+      "label": "LFO 1 → filtro",
+      "group": "lfo1",
+      "cc": 25,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "ampAttack",
+      "label": "Attack",
+      "group": "ampenv",
+      "cc": 26,
+      "range": {
+        "min": 0.001,
+        "max": 8
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.2
+    },
+    {
+      "id": "ampRelease",
+      "label": "Release",
+      "group": "ampenv",
+      "cc": 27,
+      "range": {
+        "min": 0.005,
+        "max": 12
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.4
+    },
+    {
+      "id": "reverbMix",
+      "label": "Reverb · mezcla",
+      "group": "fx",
+      "cc": 28,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.25
+    },
+    {
+      "id": "reverbSize",
+      "label": "Reverb · tamaño",
+      "group": "fx",
+      "cc": 29,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.6
+    },
+    {
+      "id": "delayMix",
+      "label": "Delay · mezcla",
+      "group": "fx",
+      "cc": 30,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "delayTime",
+      "label": "Delay · tiempo",
+      "group": "fx",
+      "cc": 31,
+      "range": {
+        "min": 0.03,
+        "max": 1.2
+      },
+      "unit": "s",
+      "curve": "linear",
+      "defaultValue": 0.35
+    },
+    {
+      "id": "delayFeedback",
+      "label": "Delay · repeticiones",
+      "group": "fx",
+      "cc": 33,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.35
+    },
+    {
+      "id": "hpf",
+      "label": "High pass",
+      "group": "filter",
+      "cc": 34,
+      "range": {
+        "min": 20,
+        "max": 2000
+      },
+      "unit": "Hz",
+      "curve": "exp",
+      "defaultValue": 0
+    },
+    {
+      "id": "filterDecay",
+      "label": "Filtro · decay",
+      "group": "filtenv",
+      "cc": 35,
+      "range": {
+        "min": 0.005,
+        "max": 12
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.45
+    },
+    {
+      "id": "ampSustain",
+      "label": "Sustain",
+      "group": "ampenv",
+      "cc": 36,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.75
+    },
+    {
+      "id": "volume",
+      "label": "Volumen",
+      "group": "global",
+      "cc": 37,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.8
+    },
+    {
+      "id": "osc1Wave",
+      "label": "Osc 1 · onda",
+      "group": "osc1",
+      "cc": 38,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.6666666666666666,
+      "steps": 4
+    },
+    {
+      "id": "osc1Octave",
+      "label": "Osc 1 · octava",
+      "group": "osc1",
+      "cc": 39,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.5,
+      "steps": 5
+    },
+    {
+      "id": "osc1Fine",
+      "label": "Osc 1 · afinación",
+      "group": "osc1",
+      "cc": 40,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "osc1Level",
+      "label": "Osc 1 · nivel",
+      "group": "osc1",
+      "cc": 41,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.8
+    },
+    {
+      "id": "pulseWidth",
+      "label": "Ancho de pulso",
+      "group": "osc1",
+      "cc": 42,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "osc2Wave",
+      "label": "Osc 2 · onda",
+      "group": "osc2",
+      "cc": 43,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.6666666666666666,
+      "steps": 4
+    },
+    {
+      "id": "osc2Octave",
+      "label": "Osc 2 · octava",
+      "group": "osc2",
+      "cc": 44,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.5,
+      "steps": 5
+    },
+    {
+      "id": "osc2Semi",
+      "label": "Osc 2 · semitonos",
+      "group": "osc2",
+      "cc": 45,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "osc2Fine",
+      "label": "Osc 2 · afinación",
+      "group": "osc2",
+      "cc": 46,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.56
+    },
+    {
+      "id": "osc2Level",
+      "label": "Osc 2 · nivel",
+      "group": "osc2",
+      "cc": 47,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "subLevel",
+      "label": "Sub",
+      "group": "osc2",
+      "cc": 48,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "noiseLevel",
+      "label": "Ruido",
+      "group": "osc2",
+      "cc": 49,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "unisonVoices",
+      "label": "Unísono · voces",
+      "group": "unison",
+      "cc": 50,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 5
+    },
+    {
+      "id": "unisonDetune",
+      "label": "Unísono · detune",
+      "group": "unison",
+      "cc": 51,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.3
+    },
+    {
+      "id": "unisonStereo",
+      "label": "Unísono · estéreo",
+      "group": "unison",
+      "cc": 52,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "filterType",
+      "label": "Filtro · tipo",
+      "group": "filter",
+      "cc": 53,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 5
+    },
+    {
+      "id": "keyTrack",
+      "label": "Filtro · seguir tecla",
+      "group": "filter",
+      "cc": 54,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.4
+    },
+    {
+      "id": "filterVel",
+      "label": "Filtro · velocity",
+      "group": "filter",
+      "cc": 55,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.3
+    },
+    {
+      "id": "drive",
+      "label": "Filtro · saturación",
+      "group": "filter",
+      "cc": 56,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "ampDecay",
+      "label": "Decay",
+      "group": "ampenv",
+      "cc": 57,
+      "range": {
+        "min": 0.005,
+        "max": 12
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.45
+    },
+    {
+      "id": "filterAttack",
+      "label": "Filtro · attack",
+      "group": "filtenv",
+      "cc": 58,
+      "range": {
+        "min": 0.001,
+        "max": 8
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.15
+    },
+    {
+      "id": "filterSustain",
+      "label": "Filtro · sustain",
+      "group": "filtenv",
+      "cc": 59,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.3
+    },
+    {
+      "id": "filterRelease",
+      "label": "Filtro · release",
+      "group": "filtenv",
+      "cc": 60,
+      "range": {
+        "min": 0.005,
+        "max": 12
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0.4
+    },
+    {
+      "id": "lfoShape",
+      "label": "LFO 1 · forma",
+      "group": "lfo1",
+      "cc": 61,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 5
+    },
+    {
+      "id": "lfoPitch",
+      "label": "LFO 1 → tono",
+      "group": "lfo1",
+      "cc": 62,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "lfoPwm",
+      "label": "LFO 1 → pulso",
+      "group": "lfo1",
+      "cc": 63,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "lfo2Rate",
+      "label": "LFO 2 · velocidad",
+      "group": "lfo2",
+      "cc": 70,
+      "range": {
+        "min": 0.05,
+        "max": 25
+      },
+      "unit": "Hz",
+      "curve": "exp",
+      "defaultValue": 0.35
+    },
+    {
+      "id": "lfo2Shape",
+      "label": "LFO 2 · forma",
+      "group": "lfo2",
+      "cc": 71,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 5
+    },
+    {
+      "id": "lfo2Amp",
+      "label": "LFO 2 → volumen",
+      "group": "lfo2",
+      "cc": 72,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "lfo2Filter",
+      "label": "LFO 2 → filtro",
+      "group": "lfo2",
+      "cc": 73,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "glide",
+      "label": "Glide",
+      "group": "voice",
+      "cc": 74,
+      "range": {
+        "min": 0,
+        "max": 2
+      },
+      "unit": "s",
+      "curve": "exp",
+      "defaultValue": 0
+    },
+    {
+      "id": "mono",
+      "label": "Monofónico",
+      "group": "voice",
+      "cc": 75,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "velSens",
+      "label": "Sensibilidad a velocity",
+      "group": "voice",
+      "cc": 76,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.6
+    },
+    {
+      "id": "bendRange",
+      "label": "Rango del pitch bend",
+      "group": "voice",
+      "cc": 77,
+      "range": {
+        "min": 1,
+        "max": 12
+      },
+      "unit": "semitones",
+      "curve": "linear",
+      "defaultValue": 0.09090909090909091
+    },
+    {
+      "id": "chorusMix",
+      "label": "Chorus · mezcla",
+      "group": "fx",
+      "cc": 78,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "chorusRate",
+      "label": "Chorus · velocidad",
+      "group": "fx",
+      "cc": 79,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.3
+    },
+    {
+      "id": "chorusDepth",
+      "label": "Chorus · profundidad",
+      "group": "fx",
+      "cc": 80,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "reverbTone",
+      "label": "Reverb · tono",
+      "group": "fx",
+      "cc": 81,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.55
+    },
+    {
+      "id": "unisonOn",
+      "label": "Unísono ON",
+      "group": "unison",
+      "cc": 82,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 1
+    },
+    {
+      "id": "reverbOn",
+      "label": "Reverb ON",
+      "group": "fx",
+      "cc": 83,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 1
+    },
+    {
+      "id": "delayOn",
+      "label": "Delay ON",
+      "group": "fx",
+      "cc": 84,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 1
+    },
+    {
+      "id": "tempoSync",
+      "label": "Delay sincronizado",
+      "group": "fx",
+      "cc": 85,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "crushOn",
+      "label": "Crush ON",
+      "group": "crush",
+      "cc": 86,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "crushPunk",
+      "label": "Crush · intensidad",
+      "group": "crush",
+      "cc": 87,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.4
+    },
+    {
+      "id": "autoPanOn",
+      "label": "Auto-pan ON",
+      "group": "crush",
+      "cc": 88,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "autoPanRate",
+      "label": "Auto-pan · velocidad",
+      "group": "crush",
+      "cc": 89,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.35
+    },
+    {
+      "id": "autoPanDepth",
+      "label": "Auto-pan · profundidad",
+      "group": "crush",
+      "cc": 90,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.6
+    },
+    {
+      "id": "widen",
+      "label": "Widen",
+      "group": "fx",
+      "cc": 94,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "legato",
+      "label": "Legato (mono)",
+      "group": "voice",
+      "cc": 95,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 1
+    },
+    {
+      "id": "lfoDelay",
+      "label": "LFO · entrada",
+      "group": "lfo1",
+      "cc": 96,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "osc1Semi",
+      "label": "Osc 1 · semitonos",
+      "group": "osc1",
+      "cc": 97,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.5
+    },
+    {
+      "id": "panic",
+      "label": "Pánico",
+      "group": "global",
+      "cc": 98,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "arpOn",
+      "label": "Arpegiador ON",
+      "group": "arp",
+      "cc": 99,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "arpRate",
+      "label": "Arpegiador · velocidad",
+      "group": "arp",
+      "cc": 100,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.55
+    },
+    {
+      "id": "arpGate",
+      "label": "Arpegiador · gate",
+      "group": "arp",
+      "cc": 101,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.55
+    },
+    {
+      "id": "arpInterval",
+      "label": "Arpegiador · intervalo",
+      "group": "arp",
+      "cc": 102,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.4782608695652174
+    },
+    {
+      "id": "arpRange",
+      "label": "Arpegiador · rango",
+      "group": "arp",
+      "cc": 103,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 4
+    },
+    {
+      "id": "arpStyle",
+      "label": "Arpegiador · estilo",
+      "group": "arp",
+      "cc": 104,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 4
+    },
+    {
+      "id": "drift",
+      "label": "Deriva analógica",
+      "group": "voice",
+      "cc": 105,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "reverbAlgo",
+      "label": "Reverb · nueva",
+      "group": "fx",
+      "cc": 106,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "reverbShimmer",
+      "label": "Reverb · shimmer",
+      "group": "fx",
+      "cc": 107,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "reverbMod",
+      "label": "Reverb · movimiento",
+      "group": "fx",
+      "cc": 108,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0.35
+    },
+    {
+      "id": "delayDrive",
+      "label": "Delay · saturación",
+      "group": "fx",
+      "cc": 109,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "delayWobble",
+      "label": "Delay · cinta",
+      "group": "fx",
+      "cc": 110,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "fmAmount",
+      "label": "FM · cantidad",
+      "group": "osc1",
+      "cc": 111,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "fmRatio",
+      "label": "FM · razón",
+      "group": "osc1",
+      "cc": 112,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.14285714285714285,
+      "steps": 8
+    },
+    {
+      "id": "lfoSync",
+      "label": "LFO 1 sincronizado",
+      "group": "lfo1",
+      "cc": 113,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "filterSat",
+      "label": "Filtro · resonancia viva",
+      "group": "filter",
+      "cc": 114,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "linear",
+      "defaultValue": 0
+    },
+    {
+      "id": "arpSync",
+      "label": "Arpegiador · sincronizado",
+      "group": "arp",
+      "cc": 117,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "osc1Table",
+      "label": "Osc 1 · instrumento",
+      "group": "osc1",
+      "cc": 12,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 24
+    },
+    {
+      "id": "osc2Table",
+      "label": "Osc 2 · instrumento",
+      "group": "osc2",
+      "cc": 13,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 24
+    },
+    {
+      "id": "osc1Sample",
+      "label": "Osc 1 · grabado",
+      "group": "osc1",
+      "cc": 2,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 32
+    },
+    {
+      "id": "pianoModel",
+      "label": "Osc 1 · piano",
+      "group": "osc1",
+      "cc": 92,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0,
+      "steps": 3
+    },
+    {
+      "id": "ampFade",
+      "label": "Sustain · se apaga solo",
+      "group": "ampenv",
+      "cc": 8,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "osc2Sync",
+      "label": "Osc 2 · sync",
+      "group": "osc2",
+      "cc": 4,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0
+    },
+    {
+      "id": "arpDivision",
+      "label": "Arpegiador · figura",
+      "group": "arp",
+      "cc": 118,
+      "range": {
+        "min": 0,
+        "max": 1
+      },
+      "unit": "normalized",
+      "curve": "stepped",
+      "defaultValue": 0.14285714285714285,
+      "steps": 8
+    }
+  ],
+  "commands": [
+    {
+      "id": "transport.play",
+      "summary": "Start playback.",
+      "permission": "control.playback",
+      "params": {},
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "transport.pause",
+      "summary": "Pause playback.",
+      "permission": "control.playback",
+      "params": {},
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "transport.stop",
+      "summary": "Stop playback and silence everything.",
+      "permission": "control.playback",
+      "params": {},
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "transport.seek",
+      "summary": "Move the play position (loops are cyclic, so this lands in the song’s Línea).",
+      "permission": "control.playback",
+      "params": {
+        "tick": "Position in protocol ticks (960 per quarter), 0 or more."
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "transport.loop",
+      "summary": "Turn the looping of a region of the Línea on or off.",
+      "permission": "control.playback",
+      "params": {
+        "enabled": "boolean",
+        "startTick": "region start in protocol ticks",
+        "endTick": "region end in protocol ticks"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "layer.solo",
+      "summary": "Solo or unsolo a layer (a live monitoring choice).",
+      "permission": "control.playback",
+      "params": {
+        "layerId": "layer id",
+        "on": "boolean"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "layer.mute",
+      "summary": "Mute or unmute a layer (a live monitoring choice).",
+      "permission": "control.playback",
+      "params": {
+        "layerId": "layer id",
+        "on": "boolean"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "layer.setGain",
+      "summary": "Set a layer’s volume (0..1). Limited to 1: it never boosts above the app’s own ceiling.",
+      "permission": "control.playback",
+      "params": {
+        "layerId": "layer id",
+        "gain": "0..1"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "layer.select",
+      "summary": "Select a layer in the UI.",
+      "permission": "control.playback",
+      "params": {
+        "layerId": "layer id"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "loop.audition",
+      "summary": "Listen to one loop or clip on its own.",
+      "permission": "control.playback",
+      "params": {
+        "loopId": "loop or clip id"
+      },
+      "permanent": false,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "scene.audition",
+      "summary": "Listen to a scene without changing the stage.",
+      "permission": "control.playback",
+      "params": {
+        "sceneId": "scene id"
+      },
+      "permanent": false,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "patch.audition",
+      "summary": "Hear a layer’s sound on a short phrase.",
+      "permission": "control.playback",
+      "params": {
+        "layerId": "layer id",
+        "notes": "optional MIDI pitches (default: a short scale)"
+      },
+      "permanent": false,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "audio.render",
+      "summary": "Render audio of the project, a scene or some layers and announce it as assets.",
+      "permission": "capture.audio",
+      "params": {
+        "scope": "a Scope object",
+        "profile": "standard | deep",
+        "horizonBars": "bars to render when the project has no length"
+      },
+      "permanent": false,
+      "timeoutMs": 600000
+    },
+    {
+      "id": "experiment.preview",
+      "summary": "Hear a variant of the project built from an ExperimentSpec, without touching the original.",
+      "permission": "experiment.temporary",
+      "params": {
+        "experiment": "an ExperimentSpec"
+      },
+      "permanent": false,
+      "timeoutMs": 30000
+    },
+    {
+      "id": "experiment.cancel",
+      "summary": "Drop a variant and go back to the original.",
+      "permission": "experiment.temporary",
+      "params": {
+        "experimentId": "experiment id"
+      },
+      "permanent": false,
+      "timeoutMs": 5000
+    },
+    {
+      "id": "experiment.commit",
+      "summary": "Make a variant real. The user is asked first, every time.",
+      "permission": "apply.changes",
+      "params": {
+        "experimentId": "experiment id",
+        "as": "apply | new-scene"
+      },
+      "permanent": true,
+      "timeoutMs": 120000
+    },
+    {
+      "id": "annotation.show",
+      "summary": "Show a short note from MusicLens attached to a layer, a loop or a scene (the user can hide all of them).",
+      "permission": "read.structure",
+      "params": {
+        "targetKind": "layer | loop | scene",
+        "targetId": "id of the target",
+        "text": "a sentence or two",
+        "suggestion": "optional: an experiment id the note refers to"
+      },
+      "permanent": false,
+      "timeoutMs": 3000
+    },
+    {
+      "id": "state.restore",
+      "summary": "Go back to the state before this session’s first command (mix choices and temporary variants).",
+      "permission": "experiment.temporary",
+      "params": {},
+      "permanent": false,
+      "timeoutMs": 10000
+    }
+  ],
+  "experimentKinds": [
+    {
+      "id": "transpose-layer",
+      "description": "Move the notes of a layer by semitones.",
+      "safeRange": "±24 semitones"
+    },
+    {
+      "id": "set-register",
+      "description": "Fold the notes of a layer into a pitch range, keeping pitch classes.",
+      "safeRange": "at least an octave wide"
+    },
+    {
+      "id": "reduce-density",
+      "description": "Keep only the strongest fraction of the notes.",
+      "safeRange": "keep 0.1..1"
+    },
+    {
+      "id": "simplify-pattern",
+      "description": "Snap notes to a coarser grid and drop duplicates."
+    },
+    {
+      "id": "shift-rhythm",
+      "description": "Rotate the rhythm inside each clip.",
+      "safeRange": "±1920 engine ticks"
+    },
+    {
+      "id": "vary-notes",
+      "description": "Change a share of the notes by small intervals (deterministic per experiment).",
+      "safeRange": "amount 0..0.5"
+    },
+    {
+      "id": "change-sound",
+      "description": "Give a layer another preset."
+    },
+    {
+      "id": "set-params",
+      "description": "Set controls of a layer’s sound (filter, envelope, FM operators, effects) to 0..1 values."
+    },
+    {
+      "id": "set-volume",
+      "description": "Change a layer’s volume.",
+      "safeRange": "0..1"
+    },
+    {
+      "id": "mute-layers",
+      "description": "Silence layers to hear the others."
+    },
+    {
+      "id": "change-voicing",
+      "description": "NOT SUPPORTED: there is no chord model in the project to revoice: use transpose-layer or vary-notes"
+    },
+    {
+      "id": "compare-scenes",
+      "description": "NOT SUPPORTED: comparing scenes is the A/B of two experiments, not a change"
+    },
+    {
+      "id": "reorder-entries",
+      "description": "NOT SUPPORTED: the Línea order is not part of a preview variant yet"
+    },
+    {
+      "id": "change-effects",
+      "description": "NOT SUPPORTED: effects are controls of the sound: use set-params with the effect’s control ids"
+    }
+  ],
+  "limits": [
+    {
+      "id": "volume",
+      "description": "No volume goes above 1 (the app’s own ceiling).",
+      "value": 1
+    },
+    {
+      "id": "experiment-changes",
+      "description": "Changes per experiment.",
+      "value": 24
+    },
+    {
+      "id": "instances",
+      "description": "Appearances listed per loop in a snapshot.",
+      "value": 256
+    }
+  ],
+  "relations": [
+    {
+      "from": "scene",
+      "to": "clip",
+      "description": "a scene plays one clip per track"
+    },
+    {
+      "from": "layer",
+      "to": "loop",
+      "description": "a layer holds at most one live loop"
+    },
+    {
+      "from": "layer",
+      "to": "instrument",
+      "description": "a layer has one sound (a preset number plus its control values)"
+    },
+    {
+      "from": "instrument",
+      "to": "effect",
+      "description": "effects (reverb, delay, chorus, crush, auto-pan, widen) are controls of the sound itself, not shared buses"
+    }
+  ],
+  "manifestVersion": "f445e91b"
+}

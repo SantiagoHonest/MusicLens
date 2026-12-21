@@ -10,8 +10,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from musiclens_engine.audio import AudioError
 
 from .config import get_settings
+from .connect import routes as connect_routes
+from .connect.security import ConnectMiddleware
 from .database import migrate
-from .routes import jobs, mentor, projects, results, workbench
+from .routes import jobs, mentor, projects, results, studio, workbench
 from .security import TOKEN_HEADER, LocalOnlyMiddleware
 from .services.library import NotFound
 from .services.storage import StorageError, access_token
@@ -30,13 +32,13 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="MusicLens",
-        version="1.0.0",
+        version="2.0.0",
         lifespan=lifespan,
         docs_url=f"{PREFIX}/docs",
         openapi_url=f"{PREFIX}/openapi.json",
     )
     api = APIRouter(prefix=PREFIX)
-    for module in (jobs, projects, results, workbench, mentor):
+    for module in (jobs, projects, results, workbench, mentor, studio):
         api.include_router(module.router)
 
     @api.get("/token", tags=["system"])
@@ -45,6 +47,8 @@ def create_app() -> FastAPI:
         return {"token": access_token()}
 
     app.include_router(api)
+    app.include_router(connect_routes.gateway)
+    app.include_router(connect_routes.manage)
     _add_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,
@@ -54,6 +58,7 @@ def create_app() -> FastAPI:
         expose_headers=["content-disposition", "content-range"],
     )
     app.add_middleware(LocalOnlyMiddleware)
+    app.add_middleware(ConnectMiddleware)  # outermost: answers the gateway's own preflights and origins
     _serve_web(app)
     return app
 

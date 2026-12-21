@@ -5,6 +5,11 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Chord, Section } from '@/api/types'
 import ResizeHandle from '@/components/common/ResizeHandle.vue'
+import LiveLayers from '@/components/connect/LiveLayers.vue'
+import LiveStudioBar from '@/components/connect/LiveStudioBar.vue'
+import LabHost from '@/components/studio/LabHost.vue'
+import WorkspaceRail from '@/components/studio/WorkspaceRail.vue'
+import OverviewMap from '@/components/timeline/OverviewMap.vue'
 import DetailPanel from '@/components/detail/DetailPanel.vue'
 import SidePanel from '@/components/side/SidePanel.vue'
 import TimelineView from '@/components/timeline/TimelineView.vue'
@@ -15,10 +20,14 @@ import ReferenceDialog from '@/components/workspace/ReferenceDialog.vue'
 import TransportBar from '@/components/workspace/TransportBar.vue'
 import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
 import { useShortcuts } from '@/composables/useShortcuts'
+import { useWidth } from '@/studio/useLab'
 import { useUiBridge } from '@/composables/useUiBridge'
+import { useExperimentsStore } from '@/stores/experiments'
 import { useLibraryStore } from '@/stores/library'
+import { useListeningStore } from '@/stores/listening'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
+import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore, type View } from '@/stores/workspace'
 import { formatRange } from '@/utils/time'
 
@@ -27,6 +36,9 @@ const song = useSongStore()
 const player = usePlayerStore()
 const workspace = useWorkspaceStore()
 const library = useLibraryStore()
+const studio = useStudioStore()
+const experiments = useExperimentsStore()
+const listening = useListeningStore()
 const router = useRouter()
 const { t } = useI18n()
 
@@ -36,10 +48,14 @@ const analysing = ref(false)
 const loadError = ref<string | null>(null)
 const loaded = ref(false)
 const compact = ref(window.innerWidth < 900)
+const overviewHost = ref<HTMLElement>()
+const overviewWidth = useWidth(overviewHost)
 
 const job = computed(() => library.jobFor(props.id))
 const stageSignature = computed(() => JSON.stringify(Object.entries(job.value?.stages ?? {}).map(([name, stage]) => [name, stage.status])))
 const views = computed<View[]>(() => ['audio', 'midi', 'composition'])
+/** Live Studio workspaces add the SynthMate bar and the live layers beside the labs. */
+const isLive = computed(() => studio.currentWorkspace?.kind === 'live' && song.project?.sourceType === 'synthmate')
 
 useUiBridge()
 
@@ -49,8 +65,9 @@ async function load(): Promise<void> {
   player.resetForSong()
   workspace.resetForSong()
   try {
-    await song.open(props.id)
+    await Promise.all([song.open(props.id), studio.openProject(props.id)])
     loaded.value = true
+    experiments.load(props.id).catch((error: Error) => console.warn('Experiments were not loaded', error.message))
   } catch (error) {
     loadError.value = (error as Error).message
   }
@@ -58,7 +75,7 @@ async function load(): Promise<void> {
 
 function pickSection(section: Section): void {
   workspace.select({ start: section.start, end: section.end })
-  workspace.sideTab = 'inspector'
+  studio.inspectorTab = 'element'
 }
 
 function pickChord(chord: Chord): void {
@@ -99,9 +116,16 @@ async function history(direction: 'undo' | 'redo'): Promise<void> {
 }
 
 useShortcuts({
-  ' ': () => void player.toggle(),
+  ' ': () => {
+    listening.cancel()
+    void player.toggle()
+  },
   l: () => void loopSelection(),
-  escape: () => workspace.select(null),
+  escape: () => {
+    workspace.select(null)
+    studio.clearHighlights()
+    studio.focus = null
+  },
   '+': () => workspace.zoom(1.5, undefined, song.duration),
   '=': () => workspace.zoom(1.5, undefined, song.duration),
   '-': () => workspace.zoom(1 / 1.5, undefined, song.duration),
@@ -118,7 +142,11 @@ useShortcuts({
   'mod+shift+z': () => void history('redo'),
 })
 
-onBeforeUnmount(() => player.pause())
+onBeforeUnmount(() => {
+  listening.clear()
+  experiments.close()
+  player.pause()
+})
 
 watch(() => props.id, load, { immediate: true })
 // A stage that finishes brings its partial result into view without waiting for the whole analysis.
@@ -144,7 +172,26 @@ watch(() => job.value?.status, (status, previous) => {
     <AnalysisBanner @retry="retry" @analyse="analysing = true" />
 
     <div class="body">
-      <div class="center">
+      <WorkspaceRail v-if="!compact" />
+      <div v-if="!studio.isTimelineWorkspace" class="center studio">
+        <div class="viewbar">
+          <strong class="panel-title">{{ t(`studio.workspaces.${studio.workspaceId}`) }}</strong>
+          <span v-if="studio.currentScene" class="chip">{{ studio.currentScene.title }}</span>
+          <span class="spacer" />
+          <span v-if="studio.focus" class="num meta nowrap">{{ t('studio.focus', { range: formatRange(studio.focus) }) }}</span>
+          <button v-if="studio.focus" class="btn quiet small" @click="studio.focus = null">{{ t('studio.clearFocus') }}</button>
+          <template v-else-if="workspace.selection">
+            <span class="num meta nowrap">{{ t('workspace.selection', { range: formatRange(workspace.selection) }) }}</span>
+            <button class="btn quiet small" @click="workspace.select(null)">{{ t('workspace.clearSelection') }}</button>
+          </template>
+          <button class="btn quiet small" :disabled="!studio.sceneStack.length" @click="studio.restoreScene()">{{ t('studio.scene.restore') }}</button>
+        </div>
+        <LiveStudioBar v-if="isLive" />
+        <div ref="overviewHost" class="overview"><OverviewMap :width="overviewWidth" mode="select" /></div>
+        <div v-if="isLive" class="labs live-row"><LiveLayers /><LabHost /></div>
+        <div v-else class="labs"><LabHost /></div>
+      </div>
+      <div v-else class="center">
         <div class="viewbar">
           <div class="segmented" role="tablist" :aria-label="t('workspace.views.audio')">
             <button v-for="(view, index) in views" :key="view" role="tab" :aria-selected="workspace.view === view" :title="`${index + 1}`" @click="workspace.view = view">
@@ -254,6 +301,26 @@ watch(() => job.value?.status, (status, previous) => {
 .timeline-area {
   flex: 1;
   min-height: 160px;
+}
+
+.studio {
+  background: var(--ws);
+}
+
+.overview {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.labs {
+  flex: 1;
+  min-height: 0;
+}
+
+.live-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  min-width: 0;
 }
 
 .detail-area {

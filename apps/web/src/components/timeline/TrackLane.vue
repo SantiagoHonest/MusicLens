@@ -6,7 +6,7 @@ import { useCanvas } from '@/composables/useCanvas'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore, type View } from '@/stores/workspace'
 import { cssColor } from '@/utils/canvas'
-import { mainRole, roleColor } from '@/utils/music'
+import { trackColor } from '@/utils/music'
 
 const props = defineProps<{ track: Track; height: number; view: View; dimmed: boolean }>()
 const song = useSongStore()
@@ -98,7 +98,7 @@ function drawRange(context: CanvasRenderingContext2D, h: number, token: string, 
 }
 
 useCanvas(canvas, width, computed(() => props.height), (context, w, h) => {
-  const color = cssColor(roleColor(mainRole(props.track)))
+  const color = cssColor(trackColor(props.track))
   drawGrid(context, h)
   drawActivity(context, h, color)
   context.globalAlpha = props.dimmed ? 0.35 : 1

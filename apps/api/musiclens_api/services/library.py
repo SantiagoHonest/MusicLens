@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 
 import numpy as np
-from musiclens_engine import rhythm
+from musiclens_engine import functions, rhythm
 from musiclens_engine.types import Beat
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..models import AnalysisRun, Artifact, Job, Note, Project, Track
+from ..models import AnalysisRun, Artifact, Job, NativeProject, Note, Project, Track
 from . import overlay, storage
 
 ROLE_LABELS = {
@@ -96,8 +97,31 @@ class Song:
                 if self.run_id
                 else []
             )
-            self._tracks = [overlay.apply_to_track(track_view(row), self.corrections) for row in rows]
+            tracks = [track_view(row) for row in rows]
+            self._tracks = [overlay.apply_to_track(track, self.corrections) for track in self._with_functions(tracks)]
         return self._tracks
+
+    def _with_functions(self, tracks: list[dict]) -> list[dict]:
+        """Estimated functions and colour family. User corrections replace them later, in the overlay."""
+        estimated = functions.estimate_functions(
+            tracks, self.motifs(), self.artifact("sections", []), self.project.duration or 0
+        )
+        configured = self._native_functions()
+        for track in tracks:
+            track["functions"] = functions.with_native(configured.get(track["key"]), estimated.get(track["key"], []))
+            track["family"] = functions.track_family(track, track["functions"])
+            track["color"] = None
+        return tracks
+
+    def _native_functions(self) -> dict[str, str | None]:
+        """Functions SynthMate configured per layer (only for native projects), from the analysed timeline."""
+        if self.project.source_type != "synthmate":
+            return {}
+        frozen = storage.cache_folder(self.project.audio_sha256) / "native.json"
+        if not frozen.is_file():
+            return {}
+        timeline = json.loads(frozen.read_text())
+        return {track["key"]: track.get("function") for track in timeline["tracks"]}
 
     def track(self, key: str) -> dict:
         found = next((track for track in self.tracks() if track["key"] == key), None)
@@ -218,6 +242,23 @@ def project_view(session: Session, project: Project) -> dict:
         "profile": run.profile if run else None,
         "stages": run.stages if run else {},
         "latestJob": job_view(latest) if latest else None,
+        "native": native_view(session, project),
+    }
+
+
+def native_view(session: Session, project: Project) -> dict | None:
+    """For projects that come from an instrument: which revision exists and which one the analysis describes."""
+    if project.source_type != "synthmate":
+        return None
+    item = session.scalar(select(NativeProject).where(NativeProject.project_id == project.id))
+    if item is None:
+        return None
+    return {
+        "source": item.source,
+        "nativeId": item.native_id,
+        "latestRevision": item.latest_revision,
+        "analysedRevision": item.analysed_revision,
+        "updatedAt": item.updated_at,
     }
 
 

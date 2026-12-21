@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -32,7 +32,7 @@ class Project(Base):
     title: Mapped[str] = mapped_column(String(300))
     artist: Mapped[str | None] = mapped_column(String(300))
     tags: Mapped[list] = mapped_column(JSON, default=list)
-    source_type: Mapped[str] = mapped_column(String(20))  # audio | recording | midi
+    source_type: Mapped[str] = mapped_column(String(20))  # audio | recording | midi | synthmate
     original_name: Mapped[str] = mapped_column(String(300))
     original_file: Mapped[str] = mapped_column(String(60))  # file name inside the project folder
     audio_sha256: Mapped[str] = mapped_column(String(64), index=True)
@@ -182,3 +182,235 @@ class Preference(Base):
 
     key: Mapped[str] = mapped_column(String(60), primary_key=True)
     value: Mapped[dict | list | str | int | float | bool | None] = mapped_column(JSON)
+
+
+# --- Studio -------------------------------------------------------------------------------
+
+
+class DerivedResult(Base):
+    """Cached output of an on-demand analyzer. The key covers run, analyzer version, parameters and corrections."""
+
+    __tablename__ = "derived_results"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("analysis_runs.id", ondelete="CASCADE"), index=True)
+    analyzer: Mapped[str] = mapped_column(String(40))
+    version: Mapped[str] = mapped_column(String(20))
+    payload: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Finding(Base):
+    """A saved discovery: an analysis result, a mentor explanation or a note of the Learning Notebook."""
+
+    __tablename__ = "findings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    # measurement | detection | inference | interpretation | correction
+    kind: Mapped[str] = mapped_column(String(20))
+    dimension: Mapped[str | None] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    concept: Mapped[str | None] = mapped_column(String(200))
+    application: Mapped[str | None] = mapped_column(Text)  # how to use it in an original composition
+    start: Mapped[float | None] = mapped_column(Float)
+    end: Mapped[float | None] = mapped_column(Float)
+    elements: Mapped[list] = mapped_column(JSON, default=list)
+    evidence: Mapped[dict] = mapped_column(JSON, default=dict)
+    confidence: Mapped[str | None] = mapped_column(String(10))
+    limitations: Mapped[list] = mapped_column(JSON, default=list)
+    visualization: Mapped[str | None] = mapped_column(String(40))
+    presentation_id: Mapped[str | None] = mapped_column(String(36))
+    experiment_id: Mapped[str | None] = mapped_column(String(36))
+    learning_session_id: Mapped[str | None] = mapped_column(String(36))
+    author: Mapped[str] = mapped_column(String(20), default="user")  # user | mentor | learning
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Presentation(Base):
+    """A validated AnalysisPresentation: a scene the interface can apply again later."""
+
+    __tablename__ = "presentations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    payload: Mapped[dict] = mapped_column(JSON)
+    author: Mapped[str] = mapped_column(String(20), default="mentor")
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)  # False: only the last one sent, kept for recovery
+    presented_at: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class Experiment(Base):
+    """A non-destructive experiment configuration (snapshot). Originals are never modified."""
+
+    __tablename__ = "experiments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    type: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    config: Mapped[dict] = mapped_column(JSON)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)
+    author: Mapped[str] = mapped_column(String(20), default="user")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class LearningSession(Base):
+    """A guided study: a predefined path or steps created by the mentor."""
+
+    __tablename__ = "learning_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    path_id: Mapped[str | None] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    objective: Mapped[str] = mapped_column(Text, default="")
+    steps: Mapped[list] = mapped_column(JSON, default=list)
+    current: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | finished
+    summary: Mapped[str | None] = mapped_column(Text)
+    author: Mapped[str] = mapped_column(String(20), default="user")
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+# --- MusicLens Connect (native instruments, SynthMate first) --------------------------------------------------------
+
+
+class ConnectClient(Base):
+    """A paired instrument. Only the SHA-256 of its token is stored; revoking it closes its sessions."""
+
+    __tablename__ = "connect_clients"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    client_id: Mapped[str] = mapped_column(String(120), index=True)
+    app_name: Mapped[str] = mapped_column(String(80))
+    app_version: Mapped[str] = mapped_column(String(40))
+    origin: Mapped[str] = mapped_column(String(300))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    permissions: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    expires_at: Mapped[str] = mapped_column(String(40))
+    revoked_at: Mapped[str | None] = mapped_column(String(40))
+    last_seen_at: Mapped[str | None] = mapped_column(String(40))
+
+
+class NativeProject(Base):
+    """An instrument project known to MusicLens: one per native id, never duplicated by new snapshots."""
+
+    __tablename__ = "native_projects"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    source: Mapped[str] = mapped_column(String(20))  # synthmate
+    native_id: Mapped[str] = mapped_column(String(200))
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(300))
+    latest_revision: Mapped[int] = mapped_column(Integer, default=0)
+    analysed_revision: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class ConnectSession(Base):
+    __tablename__ = "connect_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    client_row: Mapped[str] = mapped_column(ForeignKey("connect_clients.id", ondelete="CASCADE"), index=True)
+    native_project_row: Mapped[str | None] = mapped_column(ForeignKey("native_projects.id", ondelete="SET NULL"))
+    native_id: Mapped[str] = mapped_column(String(200))
+    project_name: Mapped[str] = mapped_column(String(300))
+    mode: Mapped[str] = mapped_column(String(20))  # snapshot | live | capture
+    profile: Mapped[str] = mapped_column(String(20))  # symbolic | standard | deep
+    state: Mapped[str] = mapped_column(String(20), default="connecting")
+    started_at: Mapped[str] = mapped_column(String(40), default=now)
+    finalized_at: Mapped[str | None] = mapped_column(String(40))
+    last_event_sequence: Mapped[int] = mapped_column(Integer, default=0)
+    events_received: Mapped[int] = mapped_column(Integer, default=0)
+    events_dropped: Mapped[int] = mapped_column(Integer, default=0)
+    assets_received: Mapped[int] = mapped_column(Integer, default=0)
+    manifest_version: Mapped[str | None] = mapped_column(String(80))
+    transport: Mapped[dict | None] = mapped_column(JSON)
+    peer_capabilities: Mapped[dict | None] = mapped_column(JSON)
+    last_error: Mapped[str | None] = mapped_column(Text)
+
+
+class NativeRevision(Base):
+    """A full snapshot of the project at one revision, kept exactly as received (the original data)."""
+
+    __tablename__ = "native_revisions"
+    __table_args__ = (UniqueConstraint("native_project_row", "revision"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    native_project_row: Mapped[str] = mapped_column(ForeignKey("native_projects.id", ondelete="CASCADE"), index=True)
+    session_id: Mapped[str | None] = mapped_column(String(36))
+    revision: Mapped[int] = mapped_column(Integer)
+    snapshot_id: Mapped[str] = mapped_column(String(36))
+    scope: Mapped[dict] = mapped_column(JSON)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    received_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class NativeEvent(Base):
+    """One musical event of a session. (session, sequence) is unique: repeats are ignored."""
+
+    __tablename__ = "native_events"
+    __table_args__ = (UniqueConstraint("session_id", "sequence"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("connect_sessions.id", ondelete="CASCADE"), index=True)
+    sequence: Mapped[int] = mapped_column(Integer)
+    event_id: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(20))
+    audio_time_ms: Mapped[float] = mapped_column(Float)
+    revision: Mapped[int | None] = mapped_column(Integer)
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class NativeAsset(Base):
+    """An audio file sent by the instrument, stored under the project folder with a name MusicLens chooses."""
+
+    __tablename__ = "native_assets"
+
+    asset_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    native_project_row: Mapped[str | None] = mapped_column(ForeignKey("native_projects.id", ondelete="CASCADE"))
+    session_id: Mapped[str] = mapped_column(String(36), index=True)
+    layer_id: Mapped[str | None] = mapped_column(String(120))
+    capture_point: Mapped[str] = mapped_column(String(30))
+    descriptor: Mapped[dict] = mapped_column(JSON)
+    file_name: Mapped[str] = mapped_column(String(80))
+    sha256: Mapped[str] = mapped_column(String(64))
+    bytes: Mapped[int] = mapped_column(Integer)
+    received_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class NativeManifest(Base):
+    """SynthMateSemanticManifest by version: what the instrument says about itself."""
+
+    __tablename__ = "native_manifests"
+
+    manifest_version: Mapped[str] = mapped_column(String(80), primary_key=True)
+    source: Mapped[str] = mapped_column(String(20))
+    app_version: Mapped[str] = mapped_column(String(40))
+    manifest: Mapped[dict] = mapped_column(JSON)
+    received_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class ConnectCommand(Base):
+    """A command sent to the instrument and what really happened to it."""
+
+    __tablename__ = "connect_commands"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    session_id: Mapped[str] = mapped_column(String(36), index=True)
+    command: Mapped[str] = mapped_column(String(40))
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(20))  # requested|pending|done|rejected|failed|cancelled|timeout|disconnected
+    result: Mapped[dict | None] = mapped_column(JSON)
+    error: Mapped[str | None] = mapped_column(Text)
+    requested_by: Mapped[str] = mapped_column(String(20), default="mentor")
+    requested_at: Mapped[str] = mapped_column(String(40), default=now)
+    updated_at: Mapped[str] = mapped_column(String(40), default=now)

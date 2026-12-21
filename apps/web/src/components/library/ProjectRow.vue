@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ellipsis, FileAudio, Mic, Music } from '@lucide/vue'
+import { Ellipsis, FileAudio, Mic, Music, Radio } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -15,7 +15,9 @@ const router = useRouter()
 
 const running = computed(() => props.job && ['queued', 'running'].includes(props.job.status))
 const status = computed(() => (running.value ? props.job!.status : props.project.analysisStatus))
-const icon = computed(() => ({ midi: Music, recording: Mic, audio: FileAudio })[props.project.sourceType])
+const icon = computed(() => ({ midi: Music, recording: Mic, audio: FileAudio, synthmate: Radio })[props.project.sourceType])
+const native = computed(() => props.project.native ?? null)
+const staleRevision = computed(() => native.value && native.value.analysedRevision !== native.value.latestRevision)
 const stageLabel = computed(() => (props.job?.stage && running.value ? t(`stages.${props.job.stage}`) : null))
 
 function open(): void {
@@ -29,7 +31,11 @@ function open(): void {
       <component :is="icon" :size="16" class="kind" aria-hidden="true" />
       <span>
         <strong class="music">{{ project.title }}</strong>
-        <span class="meta">{{ project.artist || t('library.noArtist') }}</span>
+        <span v-if="native" class="meta">
+          <span class="chip">{{ t('connect.library.badge', { revision: native.latestRevision }) }}</span>
+          <span v-if="staleRevision && native.analysedRevision !== null"> {{ t('connect.library.stale', { revision: native.analysedRevision }) }}</span>
+        </span>
+        <span v-else class="meta">{{ project.artist || t('library.noArtist') }}</span>
       </span>
     </span>
     <span role="cell" class="form"><FormStrip :form="project.form" :duration="project.duration" /></span>

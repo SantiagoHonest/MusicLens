@@ -42,6 +42,8 @@ interface Segment {
 export class AudioEngine {
   private readonly master: GainNode
   private readonly metronome: GainNode
+  /** Listening filter (a scene may ask to hear only the lows, the highs or a band). Allpass = no filter. */
+  private readonly filter: BiquadFilterNode
   private layers = new Map<string, Layer>()
   private segments: Segment[] = []
   private timer: ReturnType<typeof setInterval> | null = null
@@ -59,8 +61,15 @@ export class AudioEngine {
     this.metronome = new GainNode(context, { gain: 0 })
     // Protects against clipping when several layers add up. It is transparent below -3 dB.
     const limiter = new DynamicsCompressorNode(context, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.12 })
-    this.master.connect(limiter).connect(context.destination)
+    this.filter = new BiquadFilterNode(context, { type: 'allpass', frequency: 1000 })
+    this.master.connect(this.filter).connect(limiter).connect(context.destination)
     this.metronome.connect(limiter)
+  }
+
+  setFilter(filter: { type: 'lowpass' | 'highpass' | 'bandpass'; frequency: number; q?: number } | null): void {
+    this.filter.type = filter ? filter.type : 'allpass'
+    this.filter.frequency.setTargetAtTime(filter?.frequency ?? 1000, this.context.currentTime, 0.02)
+    this.filter.Q.setTargetAtTime(filter?.q ?? 0.707, this.context.currentTime, 0.02)
   }
 
   // --- Layers -------------------------------------------------------------------------
