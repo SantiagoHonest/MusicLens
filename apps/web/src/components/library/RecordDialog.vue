@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { AppWindow, Circle, Mic, Square } from '@lucide/vue'
+import { AppWindow, Circle, ExternalLink, Mic, Square } from '@lucide/vue'
 import { Notify } from 'quasar'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import type { Profile } from '@/api/types'
 import { PcmRecorder, SILENCE_PEAK } from '@/audio/pcmRecorder'
+import { toEmbedSource, toHttpsUrl } from '@/utils/embed'
 import { useLibraryStore } from '@/stores/library'
 import { formatTime } from '@/utils/time'
+import EmbeddedSource from './EmbeddedSource.vue'
 import ProfilePicker from './ProfilePicker.vue'
 
 type Phase = 'idle' | 'ready' | 'recording' | 'review' | 'saving' | 'denied' | 'unavailable' | 'noAudio'
@@ -21,6 +23,7 @@ const { t } = useI18n()
 const phase = ref<Phase>('idle')
 const source = ref<Source>('microphone')
 const silentTake = ref(false)
+const sourceUrl = ref('')
 const level = ref(0)
 const elapsed = ref(0)
 const take = ref<Blob | null>(null)
@@ -36,6 +39,9 @@ let startedAt = 0
 let chunks: Blob[] = []
 
 const canCaptureTab = computed(() => typeof navigator.mediaDevices?.getDisplayMedia === 'function')
+const embed = computed(() => toEmbedSource(sourceUrl.value))
+const openableUrl = computed(() => toHttpsUrl(sourceUrl.value)?.href ?? null)
+const showsPlayer = computed(() => embed.value !== null && ['idle', 'ready', 'recording'].includes(phase.value))
 const deniedMessage = computed(() => t(source.value === 'tab' ? 'record.tabDenied' : 'record.denied'))
 const mimeType = computed(() => ['audio/webm;codecs=opus', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type)) ?? '')
 
@@ -72,10 +78,13 @@ async function requestTab(): Promise<void> {
   source.value = 'tab'
   try {
     // Chrome requires a video request; only the audio track is kept.
+    // With an embedded player the tab to capture is MusicLens itself, so the picker preselects it.
+    const capturesThisTab = embed.value !== null
     stream = await navigator.mediaDevices.getDisplayMedia({
       video: true,
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      selfBrowserSurface: 'exclude',
+      preferCurrentTab: capturesThisTab,
+      selfBrowserSurface: capturesThisTab ? 'include' : 'exclude',
     } as DisplayMediaStreamOptions)
   } catch (error) {
     phase.value = (error as DOMException).name === 'NotAllowedError' ? 'denied' : 'unavailable'
@@ -99,6 +108,11 @@ async function requestTab(): Promise<void> {
     return
   }
   phase.value = 'ready'
+}
+
+/** Opens the link in a regular Chrome window of this profile, which then shows up in the capture picker. */
+function openSourceWindow(): void {
+  if (openableUrl.value) window.open(openableUrl.value, '_blank', 'noopener,noreferrer')
 }
 
 /** The user pressed "Stop sharing" in the browser bar. */
@@ -202,9 +216,19 @@ onBeforeUnmount(release)
     <div class="dialog" role="dialog" aria-labelledby="record-title">
       <h2 id="record-title">{{ t('record.title') }}</h2>
 
+      <EmbeddedSource v-if="showsPlayer && embed" :embed="embed" />
+
       <template v-if="phase === 'idle'">
         <p class="muted">{{ t('record.permission') }}</p>
-        <p v-if="canCaptureTab" class="muted">{{ t('record.tabHint') }}</p>
+        <template v-if="canCaptureTab">
+          <p class="muted">{{ t('record.tabHint') }}</p>
+          <label class="field">
+            <span>{{ t('record.sourceUrl') }}</span>
+            <input v-model="sourceUrl" class="input" type="url" :placeholder="t('record.sourcePlaceholder')" data-testid="source-url" />
+          </label>
+          <p v-if="sourceUrl && !embed" class="muted">{{ t(openableUrl ? 'record.notEmbeddable' : 'record.invalidUrl') }}</p>
+          <button v-if="openableUrl" class="btn quiet" @click="openSourceWindow"><ExternalLink :size="14" />{{ t('record.openWindow') }}</button>
+        </template>
         <div class="actions">
           <button v-if="canCaptureTab" class="btn" @click="requestTab"><AppWindow :size="16" />{{ t('record.tab') }}</button>
           <button class="btn primary" @click="requestMicrophone"><Mic :size="16" />{{ t('record.allow') }}</button>

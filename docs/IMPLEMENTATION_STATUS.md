@@ -13,6 +13,7 @@ Leyenda:
 | Importar MP3, WAV, FLAC y M4A | Probado | `test_audio.py`: alineación de los cuatro formatos; E2E de importación |
 | Importar MIDI (proyecto sintetizado) | Probado | E2E MIDI; aviso «Audio sintetizado…» |
 | Grabación con micrófono (sin procesado, escuchar, guardar o descartar) | Implementado | `RecordDialog.vue`; sin prueba con micrófono real |
+| Captura de audio de una pestaña (WAV PCM, sin ruido exterior), con reproductor embebido de YouTube, Spotify, SoundCloud o Internet Archive y apertura en ventana aparte | Implementado | `RecordDialog.vue`, `audio/pcmRecorder.ts`, `utils/embed.ts`; unitarias de WAV y enlaces. Sin prueba manual con una pestaña real |
 | Biblioteca persistente con búsqueda, filtros, orden y edición | Probado | `test_library.py` y E2E; persiste tras reiniciar el servidor |
 | Límites de tamaño, duración y disco; archivo corrupto; nombre malicioso | Probado | `test_library.py` |
 | **Análisis** | | |
