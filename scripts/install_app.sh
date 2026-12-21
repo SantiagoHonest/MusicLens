@@ -23,9 +23,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 
+# The launcher runs detached and this executable ends at once. If the long-running launcher were the app process,
+# macOS could not deliver «open again» events to a bash script and would report that MusicLens "is not responding".
+# A second opening starts a short launcher that finds the services healthy, shows the window and exits.
 cat > "$APP/Contents/MacOS/MusicLens" <<SCRIPT
 #!/bin/bash
-exec "$ROOT/scripts/launcher.sh"
+nohup "$ROOT/scripts/launcher.sh" >/dev/null 2>&1 &
 SCRIPT
 chmod +x "$APP/Contents/MacOS/MusicLens"
 
