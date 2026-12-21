@@ -2063,7 +2063,7 @@ export interface components {
              * Basis
              * @enum {string}
              */
-            basis: "rules" | "user";
+            basis: "rules" | "user" | "native";
             /** Reasons */
             reasons: string[];
         } & {
@@ -2376,6 +2376,8 @@ export interface components {
             mcpEnabled?: boolean | null;
             /** Defaultprofile */
             defaultProfile?: ("light" | "standard" | "deep") | null;
+            /** Connectmentorplayback */
+            connectMentorPlayback?: boolean | null;
         };
         /** PresentationSave */
         PresentationSave: {

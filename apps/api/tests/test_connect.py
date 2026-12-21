@@ -298,3 +298,104 @@ def test_socket_refuses_without_token(anonymous):
     with pytest.raises(WebSocketDisconnect):
         with anonymous.websocket_connect(f"ws://127.0.0.1:8765{BASE}/ws", subprotocols=[contract.SOCKET_SUBPROTOCOL]) as ws:
             ws.receive_json()
+
+
+# --- Native analyzers --------------------------------------------------------------------------------
+
+
+def native_song(anonymous, run_queued_job) -> str:
+    token = paired(anonymous)
+    session_id = open_session(anonymous, token)
+    for revision, sequence in ((40, 1), (41, 2)):
+        message = snapshot_envelope(session_id, revision, sequence)
+        if revision == 41:
+            message["payload"]["snapshot"]["layers"].append({**message["payload"]["snapshot"]["layers"][0],
+                                                             "id": "extra", "name": "Extra"})
+        anonymous.post(f"{BASE}/sessions/{session_id}/snapshot", json=message, headers=auth(token))
+    with session_scope() as db:
+        project_id = db.query(NativeProject).filter_by(native_id="proj-demo").one().project_id
+        queued = db.query(Job).filter_by(project_id=project_id, status="queued").all()
+    for job in queued:
+        run_queued_job(job.id)
+    return project_id
+
+
+def test_native_analyzers_explain_the_instrument(anonymous, run_queued_job, song):
+    project_id = native_song(anonymous, run_queued_job)
+    api = f"/api/v1/projects/{project_id}/analyses"
+    headers = local_token(anonymous)
+
+    def analyse(name: str, params: dict | None = None) -> dict:
+        response = anonymous.post(f"{api}/{name}", json={"params": params or {}}, headers=headers)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    ecology = analyse("layer-ecology")["data"]
+    bass = next(layer for layer in ecology["layers"] if layer["layerId"] == "base")
+    assert bass["configuredFunction"] == {"value": "bass", "provenance": "native-configured"}
+    assert analyse("loop-evolution")["data"]["loops"]
+    assert analyse("scene-architecture")["data"]["scenes"][0]["name"] == "Intro"
+    anatomy = analyse("synth-anatomy", {"layerId": "sm:colchon"})["data"]
+    assert anatomy["instrument"]["engine"] == "subtractive" and anatomy["groups"]
+    history = analyse("composition-history")["data"]
+    assert any("extra" in step["layersAdded"] for step in history["steps"])
+    bridge = analyse("reference-bridge", {"referenceId": song["id"]})["data"]
+    assert bridge["families"] and bridge["referenceTitle"] == "Forma ABA"
+    tracks = anonymous.get(f"/api/v1/projects/{project_id}/tracks").json()
+    base = next(track for track in tracks if track["key"] == "sm:base")
+    assert base["functions"][0]["basis"] == "native"
+
+
+def test_native_analyzers_refuse_audio_projects(anonymous, song):
+    response = anonymous.post(f"/api/v1/projects/{song['id']}/analyses/layer-ecology", json={"params": {}},
+                              headers=local_token(anonymous))
+    assert response.status_code == 422 and "SynthMate" in response.text
+
+
+# --- Tools, learning and mentor permission ----------------------------------------------------------------
+
+
+def tool(anonymous, name: str, arguments: dict) -> dict:
+    response = anonymous.post(f"/api/v1/tools/{name}", json={"arguments": arguments}, headers=local_token(anonymous))
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_native_tools_read_what_synthmate_sent(anonymous, run_queued_job):
+    project_id = native_song(anonymous, run_queued_job)
+    assert any(p["projectId"] == project_id for p in tool(anonymous, "list_native_projects", {})["projects"])
+    info = tool(anonymous, "get_native_project", {"projectId": project_id})
+    assert info["stale"] is False and info["counts"]["layers"] >= 9
+    layers = tool(anonymous, "get_native_snapshot", {"projectId": project_id, "section": "layers"})["data"]
+    assert {layer["id"] for layer in layers} >= {"base", "extra"}
+    steps = tool(anonymous, "compare_native_revisions", {"projectId": project_id, "revisionA": 40, "revisionB": 41})
+    assert steps["steps"][0]["layersAdded"] == ["extra"]
+    path = tool(anonymous, "start_learning_path", {"projectId": project_id, "pathId": "sm-anatomy"})
+    assert path["session"]["title"].startswith("Ruta N1")
+    assert path["presented"] is False  # no window open: never reported as shown
+
+
+def test_mentor_playback_in_synthmate_needs_permission(anonymous):
+    token = paired(anonymous)
+    session_id = open_session(anonymous, token)
+    protocols = [contract.SOCKET_SUBPROTOCOL, f"bearer.{token}"]
+    with anonymous.websocket_connect(f"ws://127.0.0.1:8765{BASE}/ws", subprotocols=protocols,
+                                     headers={"origin": ORIGIN}) as ws:
+        hello = example("envelope.hello")
+        hello.update(sessionId=session_id, sequence=1, messageId=str(uuid.uuid4()))
+        ws.send_json(hello)
+        ws.receive_json()
+        refused = tool(anonymous, "synthmate_transport", {"action": "play", "sessionId": session_id})
+        assert refused["status"] == "rejected" and "ajustes" in refused["reason"]
+        anonymous.patch("/api/v1/preferences", json={"connectMentorPlayback": True}, headers=local_token(anonymous))
+        outcome = {}
+        thread = threading.Thread(target=lambda: outcome.update(
+            tool(anonymous, "synthmate_transport", {"action": "play", "sessionId": session_id})))
+        thread.start()
+        request = ws.receive_json()
+        assert request["payload"]["command"] == "transport.play" and "expectedRevision" not in request["payload"]
+        ws.send_json(envelope("command.result", {"commandId": request["payload"]["commandId"], "status": "rejected",
+                                                 "error": {"code": "busy", "message": "Recording"}}, session_id, 2))
+        thread.join(10)
+        assert outcome["status"] == "rejected" and outcome["executed"] is False and outcome["reason"] == "Recording"
+        anonymous.patch("/api/v1/preferences", json={"connectMentorPlayback": False}, headers=local_token(anonymous))

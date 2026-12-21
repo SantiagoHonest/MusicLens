@@ -99,7 +99,7 @@ class FunctionOut(Out):
     label: str
     family: Family
     confidence: Confidence
-    basis: Literal["rules", "user"]
+    basis: Literal["rules", "user", "native"]
     reasons: list[str]
 
 
@@ -625,3 +625,4 @@ class PreferencesPatch(In):
     mentorModel: str | None = Field(None, max_length=100)
     mcpEnabled: bool | None = None
     defaultProfile: Profile | None = None
+    connectMentorPlayback: bool | None = None

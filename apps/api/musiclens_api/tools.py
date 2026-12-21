@@ -6,9 +6,9 @@ Read tools query the database. Interface tools go through the event bus of the r
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from musiclens_engine.compare import spectral_changes
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -138,6 +138,8 @@ class ToolContext:
     send_ui: Callable[[str, str, dict], dict]
     get_ui_state: Callable[[str | None], dict]
     get_command: Callable[[str], dict | None] | None = None
+    # Runs a coroutine on the API event loop (live links). None outside the API process.
+    run_async: Callable[[Coroutine], Any] | None = None
 
 
 def respond(song: Song, data: dict, warnings: list[str] | None = None, evidence: list[str] | None = None) -> dict:
@@ -524,10 +526,11 @@ TOOLS: dict[str, Tool] = {
 
 def _register_studio_tools() -> None:
     """Studio tools live in their own modules; they import helpers from this one, hence the late import."""
+    from .connect.tools import CONNECT_TOOLS
     from .studio.tools_direction import DIRECTION_TOOLS
     from .studio.tools_query import QUERY_TOOLS
 
-    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS):
+    for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *CONNECT_TOOLS):
         if tool.name in TOOLS:
             raise RuntimeError(f"Duplicated tool {tool.name}")
         TOOLS[tool.name] = tool

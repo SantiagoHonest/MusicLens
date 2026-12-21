@@ -177,6 +177,46 @@ VISUALIZATIONS: dict[str, dict] = {
     },
 }
 
+
+def _native(title: str, label: str, description: str, analyzers: list[str], modes: list[str], params: dict,
+            actions: list[str]) -> dict:
+    """A lab that needs a native project (SynthMate): what the instrument configured, next to what sounded."""
+    return {"title": title, "label": label, "description": description, "dimensions": ["native"],
+            "analyzers": analyzers, "modes": modes, "params": params, "actions": actions, "requires": "native",
+            "comparison": False, "playback": True, "export": False}
+
+
+VISUALIZATIONS.update({
+    "composition-blueprint": _native(
+        "Composition Blueprint", "Plano de la composición",
+        "Escenas por capas: qué está configurado en cada escena y qué sonó de verdad, con su procedencia.",
+        ["scene-architecture", "layer-ecology"], ["matrix", "timeline"], {}, ["select_region", "audition_scene"]),
+    "layer-ecology": _native(
+        "Layer Ecology", "Ecología de capas",
+        "El nicho de cada capa: función configurada frente a la estimada, registro, presencia y choques.",
+        ["layer-ecology"], ["niches", "collisions"], {}, ["solo", "mute", "audition_layer"]),
+    "loop-evolution": _native(
+        "Loop Evolution", "Evolución de loops",
+        "Cada loop desde su toma original: overdubs, transformaciones, variaciones y apariciones.",
+        ["loop-evolution"], ["loops", "appearances"], {}, ["audition_loop"]),
+    "scene-architecture": _native(
+        "Scene Architecture", "Arquitectura de escenas",
+        "Escenas guardadas en orden, qué capas entran y salen en cada paso y cuáles se tocaron.",
+        ["scene-architecture"], ["sequence", "contrast"], {}, ["audition_scene"]),
+    "synth-anatomy": _native(
+        "Synth Anatomy", "Anatomía del sonido",
+        "El sonido de una capa como lo construyó SynthMate: bloques, parámetros con unidades y efectos.",
+        ["synth-anatomy"], ["blocks", "changed"], {"layerId": {"type": "string", "max": 120}}, ["audition_patch"]),
+    "composition-history": _native(
+        "Composition History", "Historia de la composición",
+        "Lo que cambió entre revisiones: capas, loops y escenas añadidas, tempo y tonalidad.",
+        ["composition-history"], ["steps"], {}, ["open_revision"]),
+    "reference-bridge": _native(
+        "Reference Bridge", "Puente con una referencia",
+        "Tu pieza junto a una canción analizada: las mismas medidas, lado a lado, y las mayores diferencias.",
+        ["reference-bridge"], ["families", "form"], {"referenceId": {"type": "string", "max": 36}}, ["open_lab"]),
+})
+
 PANELS = {
     "library": "Biblioteca", "tracks": "Pistas y capas", "sections": "Secciones", "motifs": "Motivos",
     "experiments": "Experimentos", "learning": "Aprendizaje", "notebook": "Cuaderno", "findings": "Hallazgos",
@@ -207,6 +247,19 @@ WORKSPACES: dict[str, dict] = {
     "energy": {"label": "Energy", "kind": "tool", "split": "horizontal", "panes": ["energy", "transition"],
                "left": "sections"},
     "notes": {"label": "Notes", "kind": "tool", "split": "single", "panes": ["piano-roll"], "left": "tracks"},
+    # Live Studio: one workspace per mode, for projects connected from SynthMate.
+    "live": {"label": "Live Studio · Monitor", "kind": "live", "split": "single", "panes": ["composition-blueprint"],
+             "left": "tracks"},
+    "live-composition": {"label": "Live Studio · Composición", "kind": "live", "split": "horizontal",
+                         "panes": ["composition-blueprint", "harmony"], "left": "tracks"},
+    "live-performance": {"label": "Live Studio · Interpretación", "kind": "live", "split": "horizontal",
+                         "panes": ["loop-evolution", "rhythm"], "left": "tracks"},
+    "live-sound": {"label": "Live Studio · Diseño de sonido", "kind": "live", "split": "horizontal",
+                   "panes": ["synth-anatomy", "frequency-habitat"], "left": "tracks"},
+    "live-scenes": {"label": "Live Studio · Escenas", "kind": "live", "split": "horizontal",
+                    "panes": ["scene-architecture", "transition"], "left": "sections"},
+    "live-learning": {"label": "Live Studio · Aprendizaje", "kind": "live", "split": "horizontal",
+                      "panes": ["layer-ecology", "composition-history"], "left": "learning"},
 }
 
 SPLITS = ("single", "horizontal", "vertical")
@@ -274,8 +327,52 @@ EXPERIMENT_TYPES: dict[str, dict] = {
                                                                         "default": 8}}},
 }
 
+
+def _instrument(label: str, kind: str, hypothesis: str, variables: list[str], params: dict) -> dict:
+    """An experiment SynthMate builds on a copy of the project and renders with its own synth (experiment.preview)."""
+    return {"label": label, "sources": ["synthmate"], "targets": "layers", "changeKind": kind,
+            "hypothesis": hypothesis, "variables": variables, "params": params}
+
+
+# Layers are named by their MusicLens track key (sm:<layerId>), so they are validated against the project.
+LAYER = {"trackKeys": {"type": "trackKeys", "max": 1}}
+
+# Native experiments: one per change kind SynthMate declares in its manifest (`experimentKinds`).
+EXPERIMENT_TYPES.update({
+    "sm_transpose_layer": _instrument("Transportar una capa (en SynthMate)", "transpose-layer",
+                                      "Si la capa sube o baja, cambia su relación con las demás.", ["registro"],
+                                      {**LAYER, "semitones": {"type": "int", "min": -24, "max": 24, "default": 12}}),
+    "sm_set_register": _instrument("Encerrar una capa en un registro", "set-register",
+                                   "Un registro más estrecho deja espacio a otras capas.", ["registro"],
+                                   {**LAYER, "low": {"type": "int", "min": 0, "max": 127, "default": 48},
+                                    "high": {"type": "int", "min": 0, "max": 127, "default": 72}}),
+    "sm_reduce_density": _instrument("Reducir la densidad de una capa", "reduce-density",
+                                     "Menos notas hacen más audibles las que quedan.", ["densidad"],
+                                     {**LAYER, "keep": {"type": "number", "min": 0.1, "max": 1, "default": 0.5}}),
+    "sm_simplify_pattern": _instrument("Simplificar un patrón", "simplify-pattern",
+                                       "Un patrón en una rejilla más gruesa se vuelve más estable.", ["ritmo"],
+                                       {**LAYER, "gridTicks": {"type": "int", "min": 120, "max": 3840,
+                                                               "default": 960}}),
+    "sm_shift_rhythm": _instrument("Desplazar el ritmo", "shift-rhythm",
+                                   "Desplazar una figura cambia dónde cae el acento.", ["ritmo", "acento"],
+                                   {**LAYER, "ticks": {"type": "int", "min": -1920, "max": 1920, "default": 240}}),
+    "sm_vary_notes": _instrument("Variar algunas notas", "vary-notes",
+                                 "Pequeñas variaciones mantienen la identidad de una idea.", ["melodía"],
+                                 {**LAYER, "amount": {"type": "number", "min": 0, "max": 0.5, "default": 0.2}}),
+    "sm_change_sound": _instrument("Cambiar el sonido de una capa", "change-sound",
+                                   "El mismo material con otro timbre cambia su función percibida.", ["timbre"],
+                                   {**LAYER, "program": {"type": "string", "max": 80}}),
+    "sm_set_volume": _instrument("Cambiar el volumen de una capa", "set-volume",
+                                 "El protagonismo depende también del nivel.", ["mezcla"],
+                                 {**LAYER, "volume": {"type": "number", "min": 0, "max": 1, "default": 0.5}}),
+    "sm_mute_layers": _instrument("Quitar capas en SynthMate", "mute-layers",
+                                  "Lo que falta revela lo que aportaba.", ["textura"],
+                                  {"trackKeys": {"type": "trackKeys", "max": 8}}),
+})
+
 PLAYBACK = {
-    "sources": {"original": "Audio original", "stems": "Audio separado (stems)", "midi": "Reconstrucción MIDI"},
+    "sources": {"original": "Audio original", "stems": "Audio separado (stems)", "midi": "Reconstrucción MIDI",
+                "synthmate": "Variante renderizada por SynthMate"},
     "rates": [0.5, 0.6, 0.75, 0.9, 1.0],
     "filters": ["lowpass", "highpass", "bandpass"],
     "autoplay": "Nada suena sin una acción del usuario. Una orden de reproducción del mentor prepara la escucha y "

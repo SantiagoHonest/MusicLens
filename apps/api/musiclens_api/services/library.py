@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from functools import lru_cache
 
 import numpy as np
@@ -105,11 +106,22 @@ class Song:
         estimated = functions.estimate_functions(
             tracks, self.motifs(), self.artifact("sections", []), self.project.duration or 0
         )
+        configured = self._native_functions()
         for track in tracks:
-            track["functions"] = estimated.get(track["key"], [])
+            track["functions"] = functions.with_native(configured.get(track["key"]), estimated.get(track["key"], []))
             track["family"] = functions.track_family(track, track["functions"])
             track["color"] = None
         return tracks
+
+    def _native_functions(self) -> dict[str, str | None]:
+        """Functions SynthMate configured per layer (only for native projects), from the analysed timeline."""
+        if self.project.source_type != "synthmate":
+            return {}
+        frozen = storage.cache_folder(self.project.audio_sha256) / "native.json"
+        if not frozen.is_file():
+            return {}
+        timeline = json.loads(frozen.read_text())
+        return {track["key"]: track.get("function") for track in timeline["tracks"]}
 
     def track(self, key: str) -> dict:
         found = next((track for track in self.tracks() if track["key"] == key), None)

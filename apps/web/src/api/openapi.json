@@ -6132,7 +6132,8 @@
       "type": "string",
       "enum": [
        "rules",
-       "user"
+       "user",
+       "native"
       ],
       "title": "Basis"
      },
@@ -7081,6 +7082,17 @@
        }
       ],
       "title": "Defaultprofile"
+     },
+     "connectMentorPlayback": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Connectmentorplayback"
      }
     },
     "additionalProperties": false,

@@ -5,7 +5,8 @@ from musiclens_api.database import session_scope
 from musiclens_api.services.library import Song
 from musiclens_api.studio import analyzers
 
-STUDIO = [a.id for a in analyzers.ANALYZERS.values() if a.kind == "studio"]
+# Native analyzers need a SynthMate project: they are tested in test_connect.py.
+STUDIO = [a.id for a in analyzers.ANALYZERS.values() if a.kind == "studio" and a.dimension != "native"]
 
 
 def run(song_id: str, analyzer: str, params: dict | None = None) -> dict:

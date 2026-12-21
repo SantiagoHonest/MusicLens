@@ -66,6 +66,8 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
     """uri -> (name, content). Content is JSON-serialisable or Markdown text."""
     from musiclens_engine.taxonomy import catalog as taxonomy
 
+    from ..connect.resources import static_resources as connect_resources
+
     return {
         "musiclens://schema/project": ("Esquema del proyecto", {"version": RESOURCE_VERSION, "entities": ENTITIES,
                                                                 "units": {"time": "s", "pitch": "MIDI"}}),
@@ -105,6 +107,7 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
             ],
         }),
         "musiclens://schema/presentation": ("Esquema AnalysisPresentation", presentation_schema()),
+        **connect_resources(),
     }
 
 

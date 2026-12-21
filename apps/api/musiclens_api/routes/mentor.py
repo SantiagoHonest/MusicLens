@@ -41,9 +41,12 @@ async def execute_tool(name: str, arguments: dict, force: dict | None = None) ->
     def get_state(project_id: str | None) -> dict:
         return asyncio.run_coroutine_threadsafe(read_state(project_id), loop).result()
 
+    def run_async(coroutine):
+        return asyncio.run_coroutine_threadsafe(coroutine, loop).result()
+
     def run() -> dict:
         with session_scope() as session:
-            context = ToolContext(session, send_ui, get_state, bus.status)
+            context = ToolContext(session, send_ui, get_state, bus.status, run_async)
             return call_tool(context, name, {**arguments, **(force or {})})
 
     return await run_in_threadpool(run)

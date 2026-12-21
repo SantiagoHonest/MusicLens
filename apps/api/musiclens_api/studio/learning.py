@@ -220,10 +220,117 @@ PATHS: dict[str, dict] = {
 }
 
 
+def _native_path(number: int, title: str, objective: str, concepts: list[str], analyzers_used: list[str],
+                 criteria: str, steps: list[dict]) -> dict:
+    """A path for projects made in SynthMate: it starts from what the person configured and played."""
+    return {"letter": f"N{number}", "title": title, "objective": objective, "concepts": concepts,
+            "analyzers": analyzers_used, "criteria": criteria, "steps": steps, "requires": "native"}
+
+
+PATHS.update({
+    "sm-anatomy": _native_path(
+        1, "Cómo está hecha tu pieza", "Ver tu proyecto como un todo: capas, loops y escenas, y qué hace cada uno.",
+        ["capa", "loop", "escena"], ["layer-ecology", "scene-architecture"],
+        "Sabes nombrar la función de cada capa activa.",
+        [step("question", "¿Qué capas suenan en tu pieza y para qué pusiste cada una?", "live"),
+         step("observation", "Mira el plano: escenas por capas.", "live", analyzer="scene-architecture"),
+         step("explanation", "Qué dice el análisis de cada capa.", "live-learning", analyzer="layer-ecology"),
+         step("transfer", "Elige una capa que podrías quitar sin perder nada y explica por qué.", "live",
+              completion="answered")]),
+    "sm-function": _native_path(
+        2, "Función configurada y función real", "Comparar el papel que diste a cada capa con lo que de verdad hace.",
+        ["función musical", "intención", "resultado"], ["layer-ecology"],
+        "Has encontrado una capa cuyo papel real difiere del configurado, o confirmado que todas cumplen el suyo.",
+        [step("question", "¿Hace cada capa lo que le pediste?", "live-learning"),
+         step("comparison", "Función configurada frente a la estimada, capa por capa.", "live-learning",
+              analyzer="layer-ecology"),
+         step("listening", "Escucha cada capa sola.", "live-learning", sequence="each_layer", completion="listened"),
+         step("transfer", "Decide si cambias la función o las notas de la capa que no encaja.", "live-learning",
+              completion="answered")]),
+    "sm-loop-to-scene": _native_path(
+        3, "Del loop a la escena", "Cómo un loop se convierte en parte de una forma.", ["loop", "repetición", "escena"],
+        ["loop-evolution", "scene-architecture"], "Sabes en qué escenas aparece tu loop principal y cómo cambió.",
+        [step("question", "¿Qué loop sostiene tu pieza?", "live-performance"),
+         step("observation", "Cada loop: toma original, overdubs y apariciones.", "live-performance",
+              analyzer="loop-evolution"),
+         step("explanation", "En qué escenas vive cada loop.", "live-scenes", analyzer="scene-architecture"),
+         step("transfer", "Planifica una escena nueva que reutilice ese loop transformado.", "live-scenes",
+              completion="answered")]),
+    "sm-scenes": _native_path(
+        4, "Arquitectura de escenas", "Entender la forma como una sucesión de escenas y sus contrastes.",
+        ["forma", "contraste", "transición"], ["scene-architecture", "transitions"],
+        "Has identificado el cambio de escena más fuerte y lo has escuchado.",
+        [step("question", "¿Dónde cambia más tu pieza?", "live-scenes"),
+         step("observation", "Qué capas entran y salen en cada paso.", "live-scenes", analyzer="scene-architecture"),
+         step("listening", "Escucha la transición más marcada.", "live-scenes", focus="first_transition",
+              sequence="before_after", completion="listened"),
+         step("transfer", "Diseña una transición más suave o más brusca para ese punto.", "live-scenes",
+              completion="answered")]),
+    "sm-space": _native_path(
+        5, "Registro y espacio entre capas", "Ver qué capas comparten espacio y cuándo se tapan.",
+        ["registro", "enmascaramiento", "espacio"], ["layer-ecology", "register"],
+        "Has escuchado un par de capas que comparten registro y decidido qué hacer.",
+        [step("question", "¿Se oye todo lo que tocas?", "live-learning"),
+         step("observation", "Choques de registro y tiempo entre capas.", "live-learning", analyzer="layer-ecology"),
+         step("experiment", "Prueba a reducir la densidad de la capa más presente, en SynthMate.", "live-learning",
+              focus="densest", experiment={"type": "sm_reduce_density", "target": "most_prominent"},
+              completion="experimented"),
+         step("transfer", "Reparte el registro: decide la franja de cada capa.", "live-learning",
+              completion="answered")]),
+    "sm-sound": _native_path(
+        6, "Anatomía de un sonido", "Leer cómo está construido un sonido de SynthMate y qué lo hace único.",
+        ["oscilador", "filtro", "envolvente", "modulación"], ["synth-anatomy", "sonority"],
+        "Sabes qué parámetros distinguen tu sonido de su punto de partida.",
+        [step("question", "¿Qué hace que tu sonido suene así?", "live-sound"),
+         step("dismantle", "Bloques y parámetros del instrumento, con sus unidades.", "live-sound",
+              analyzer="synth-anatomy"),
+         step("explanation", "Lo que se mide en el audio de esa capa.", "live-sound", analyzer="sonority"),
+         step("transfer", "Cambia un solo parámetro de la firma y describe la diferencia.", "live-sound",
+              completion="answered")]),
+    "sm-performance": _native_path(
+        7, "La interpretación en directo", "Ver lo que añadiste tocando: overdubs, variaciones y microtiempo.",
+        ["interpretación", "overdub", "microtiempo"], ["loop-evolution", "rhythm"],
+        "Has comparado una toma original con su versión final.",
+        [step("question", "¿Qué cambió en tus loops mientras tocabas?", "live-performance"),
+         step("observation", "Overdubs y transformaciones de cada loop.", "live-performance",
+              analyzer="loop-evolution"),
+         step("explanation", "Acentos y desplazamientos del ritmo tocado.", "live-performance", analyzer="rhythm"),
+         step("transfer", "Graba una variación de un loop y compárala con la original.", "live-performance",
+              completion="answered")]),
+    "sm-history": _native_path(
+        8, "Historia de tu composición", "Recorrer las revisiones para ver el camino que tomó la pieza.",
+        ["proceso", "revisión", "decisión"], ["composition-history"],
+        "Has identificado la decisión que más cambió la pieza.",
+        [step("question", "¿Cuándo empezó a ser la pieza que es?", "live-learning"),
+         step("observation", "Lo que cambió entre revisiones.", "live-learning", analyzer="composition-history"),
+         step("transfer", "Anota qué decisión repetirías en tu próxima pieza.", "live-learning",
+              completion="answered")]),
+    "sm-reference": _native_path(
+        9, "Tu pieza y una referencia", "Comparar tu pieza con una canción que admiras, con las mismas medidas.",
+        ["referencia", "comparación", "estilo"], ["reference-bridge"],
+        "Has elegido una diferencia con la referencia que quieres trabajar.",
+        [step("question", "¿Qué tiene la referencia que tu pieza aún no tiene?", "live-composition"),
+         step("comparison", "Familias, registros, tempo y forma, lado a lado (elige la referencia en el lab).",
+              "live-composition", analyzer="reference-bridge"),
+         step("transfer", "Elige una diferencia y pruébala en una escena nueva.", "live-composition",
+              completion="answered")]),
+    "sm-experiment": _native_path(
+        10, "Experimentar en el instrumento", "Probar hipótesis con variantes que SynthMate construye sin tocar el "
+        "original.", ["hipótesis", "variable", "variante"], ["layer-ecology"],
+        "Has escuchado una variante y decidido si quedártela.",
+        [step("question", "¿Qué pasaría si una capa tocara la mitad de notas?", "live"),
+         step("experiment", "Escucha la variante construida por SynthMate.", "live", focus="densest",
+              experiment={"type": "sm_reduce_density", "target": "most_prominent", "params": {"keep": 0.5}},
+              completion="experimented"),
+         step("transfer", "Si te convence, guárdala como escena nueva desde SynthMate.", "live",
+              completion="answered")]),
+})
+
+
 def list_paths() -> list[dict]:
     return [
         {"id": key, "letter": p["letter"], "title": p["title"], "objective": p["objective"], "concepts": p["concepts"],
-         "analyzers": p["analyzers"], "criteria": p["criteria"],
+         "analyzers": p["analyzers"], "criteria": p["criteria"], "requires": p.get("requires"),
          "steps": [{"phase": s["phase"], "title": s["title"], "prompt": s["prompt"]} for s in p["steps"]]}
         for key, p in PATHS.items()
     ]
@@ -434,5 +541,7 @@ def build_path(song: Song, path_id: str) -> dict:
     if path is None:
         raise analyzers.AnalyzerError(f"No existe la ruta «{path_id[:40]}».")
     analyzers.require_analysis(song)
+    if path.get("requires") == "native" and song.project.source_type != "synthmate":
+        raise analyzers.AnalyzerError("Esta ruta es para proyectos hechos en SynthMate.")
     steps = [build_step(song, path_id, s, i, len(path["steps"])) for i, s in enumerate(path["steps"])]
     return {"title": f"Ruta {path['letter']} · {path['title']}", "objective": path["objective"], "steps": steps}

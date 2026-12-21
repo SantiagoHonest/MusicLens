@@ -72,7 +72,7 @@ def test_presentation_is_saved_and_listed(api, song):
     assert any(p["id"] == saved["id"] for p in listed)
 
 
-@pytest.mark.parametrize("path_id", list(learning.PATHS))
+@pytest.mark.parametrize("path_id", [k for k, p in learning.PATHS.items() if p.get("requires") != "native"])
 def test_every_learning_path_builds_valid_scenes(api, song, path_id):
     started = api.post(f"projects/{song['id']}/learning", json={"pathId": path_id})
     assert started.status_code == 201, started.text
@@ -134,3 +134,10 @@ def test_mentor_can_be_disabled(api):
     session = api.get("sessions", params={"projectId": "x"})
     assert session.status_code in (200, 404, 422)
     api.patch("preferences", json={"mentorEnabled": True})
+
+
+def test_native_paths_refuse_audio_projects(api, song):
+    native = [k for k, p in learning.PATHS.items() if p.get("requires") == "native"]
+    assert len(native) == 10
+    response = api.post(f"projects/{song['id']}/learning", json={"pathId": native[0]})
+    assert response.status_code == 422 and "SynthMate" in response.text

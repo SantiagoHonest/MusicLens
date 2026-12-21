@@ -137,3 +137,11 @@ def track_family(track: dict, functions: list[dict]) -> str:
 
 def user_functions(function_ids: list[str]) -> list[dict]:
     return [_entry(f, "alta", ["Asignado por ti"], basis="user") for f in function_ids if f in FUNCTIONS]
+
+
+def with_native(configured: str | None, estimated: list[dict]) -> list[dict]:
+    """A function set in the instrument comes first, as a fact; the estimates stay after it to compare."""
+    if configured not in FUNCTIONS:
+        return estimated
+    native = _entry(configured, "alta", ["Configurada en SynthMate"], basis="native")
+    return [native, *(entry for entry in estimated if entry["function"] != configured)]

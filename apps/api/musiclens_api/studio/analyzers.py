@@ -548,6 +548,16 @@ ANALYZERS: dict[str, Analyzer] = {
     )
 }
 
+def _register_native() -> None:
+    """Native analyzers import helpers from this module, hence the late import."""
+    from .native_analyzers import NATIVE_ANALYZERS
+
+    for analyzer in NATIVE_ANALYZERS:
+        ANALYZERS[analyzer.id] = analyzer
+
+
+_register_native()
+
 # Dimensions named in the specification that are served by an analyzer with another id.
 DIMENSION_ALIASES = {"tension": "energy", "density": "layers", "sound": "sonority", "anatomy": "anatomy"}
 

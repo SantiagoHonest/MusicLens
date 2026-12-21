@@ -117,7 +117,8 @@ async def test_access_can_be_disabled(song, api):
 async def test_prompts_and_resources(song):
     async with connect() as client:
         prompts = {p.name for p in (await client.list_prompts()).prompts}
-        assert "escucha_guiada" in prompts and len(prompts) == 14
+        # 4 general + 10 learning paths + 10 native paths + 8 SynthMate prompts
+        assert "escucha_guiada" in prompts and "sm_experimento" in prompts and len(prompts) == 32
         prompt = await client.get_prompt("escucha_guiada", {"projectId": song["id"]})
         assert song["id"] in prompt.messages[0].content.text
         resources = (await client.list_resources()).resources
@@ -126,7 +127,8 @@ async def test_prompts_and_resources(song):
         assert json.loads(content.contents[0].text)["projectId"] == song["id"]
         uris = {str(r.uri) for r in resources}
         for static in ("musiclens://guide/mentor", "musiclens://schema/presentation", "musiclens://catalog/dimensions",
-                       "musiclens://taxonomy/functions", "musiclens://workspace/current"):
+                       "musiclens://taxonomy/functions", "musiclens://workspace/current",
+                       "musiclens://guide/synthmate-mentor", "musiclens://connect/protocol"):
             assert static in uris
         guide = await client.read_resource("musiclens://guide/mentor")
         assert "evidencias" in guide.contents[0].text
