@@ -8,6 +8,7 @@ from musiclens_engine.studio import (
     layers,
     motifs_lab,
     negative_space,
+    register,
     rhythm_lab,
     spectrum,
     transitions,
@@ -210,3 +211,13 @@ def test_sound_evolution_covers_the_whole_region_with_bounded_cost(tmp_path):
     assert result["windows"][-1]["end"] == seconds
     assert result["coverage"]["sampledSeconds"] <= spectrum.MAX_WINDOWS * spectrum.SAMPLE_SECONDS
     assert 0 < result["coverage"]["share"] <= 1
+
+
+def test_register_names_a_stem_that_has_a_spectrum_but_no_pitch_reading():
+    """Drums are measured spectrally only: their label must not be missing when masking is reported."""
+    loud = np.full((20, len(spectrum.BAND_CENTERS)), -20.0)
+    spectra = {"stem:bass": loud, "stem:drums": loud}
+    bass = {"key": "stem:bass", "label": "Bajo", "family": "bass", "notes": line([36, 38, 40])}
+    result = register.analyze_register([bass], spectra, 0.1, 0.0, None, {"stem:bass": "Bajo", "stem:drums": "Batería"})
+    assert result["spectral"]["masking"][0]["labels"] == ["Bajo", "Batería"]
+    assert list(result["pitch"]["tracks"]) == ["stem:bass"]

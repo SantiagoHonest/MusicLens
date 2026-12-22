@@ -350,9 +350,11 @@ def band_spectra(song: Song) -> dict[str, np.ndarray]:
 def run_register(song: Song, params: dict) -> dict:
     require_analysis(song)
     start, end = region(song, params)
-    tracks = [t for t in track_inputs(song, start, end) if not t["isDrum"]]
+    every_track = track_inputs(song, start, end)
+    tracks = [t for t in every_track if not t["isDrum"]]  # drums have no pitch register, only a spectrum
+    labels = {t["key"]: t["label"] for t in every_track}
     return {
-        **register.analyze_register(tracks, band_spectra(song), spectrum.FRAME_SECONDS, start, end),
+        **register.analyze_register(tracks, band_spectra(song), spectrum.FRAME_SECONDS, start, end, labels),
         "start": start,
         "end": end,
     }

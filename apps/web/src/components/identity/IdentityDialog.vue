@@ -26,6 +26,7 @@ const TEXT_FIELDS = ['workTitle', 'artist', 'composer', 'album', 'version', 'not
 const PROVENANCE_KEY: Record<string, string> = { workTitle: 'work_title', references: 'external_refs' }
 
 const loaded = ref<Identity | null>(null)
+const loadError = ref('')
 const form = reactive<Form>({
   projectName: '', workTitle: '', artist: '', composer: '', album: '', year: '', version: '', authorship: 'unknown',
   tags: '', notes: '', references: [],
@@ -36,7 +37,13 @@ const observed = computed(() => loaded.value?.observed)
 
 watch(() => props.project?.id, async (id) => {
   loaded.value = null
-  if (id) fillForm(await identity.load(id))
+  loadError.value = ''
+  if (!id) return
+  try {
+    fillForm(await identity.load(id))
+  } catch (error) {
+    loadError.value = (error as Error).message
+  }
 }, { immediate: true })
 
 function fillForm(data: Identity): void {
@@ -112,6 +119,8 @@ function addReference(): void {
       <form @submit.prevent="save">
         <h2 id="identity-title">{{ t('identity.title') }}</h2>
         <p class="muted intro">{{ t('identity.subtitle') }}</p>
+
+        <p v-if="loadError" class="load-error" role="alert">{{ t('identity.loadFailed', { reason: loadError }) }}</p>
 
         <div v-if="loaded" class="body">
           <IdentityProposals :proposals="loaded.proposals" @resolve="resolveProposal" />
@@ -195,6 +204,18 @@ function addReference(): void {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* The heading sits inside the form, so the shared `.dialog > h2` rule does not reach it. */
+h2 {
+  margin-bottom: 16px;
+  font-size: var(--text-tool);
+  font-weight: 600;
+}
+
+.load-error {
+  margin-bottom: 14px;
+  color: var(--danger);
 }
 
 form {

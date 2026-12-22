@@ -10,13 +10,15 @@ import { formatRange } from '@/utils/time'
 
 type Dimension = 'register' | 'rhythm' | 'function' | 'harmony' | 'dynamics' | 'sonority'
 interface Change { dimension: Dimension; text: string }
+/** One thing that stays, enters or leaves between two regions: a layer, a chord or a motif. */
+interface RegionItem { kind: 'track' | 'chord' | 'motif' | 'measure'; ref: string; label: string; detail: string }
 interface Step {
   from: [number, number]
   to: [number, number]
-  common: string[]
-  added: string[]
-  removed: string[]
-  modified: string[]
+  common: RegionItem[]
+  added: RegionItem[]
+  removed: RegionItem[]
+  modified: RegionItem[]
   changes: Change[]
   byDimension: Record<Dimension, Change[]>
 }
@@ -35,8 +37,15 @@ const params = computed(() => {
 const development = useAnalysis<DevelopmentData>('development', params)
 const steps = computed(() => development.data.value?.steps ?? [])
 
-function name(key: string): string {
-  return development.data.value?.labels[key] ?? lab.label(key)
+/** Human-readable name of an item; raw motif ids such as "mix:basic-pitch#m3" become "Motivo 3". */
+function itemName(item: RegionItem): string {
+  if (item.kind === 'track') return development.data.value?.labels[item.ref] ?? lab.label(item.ref)
+  if (item.kind === 'motif') return t('studio.evolution.motif', { n: item.ref.split('#m').pop() })
+  return item.label
+}
+
+function names(items: RegionItem[]): string {
+  return [...new Set(items.map(itemName))].join(', ') || '—'
 }
 
 function range(span: [number, number]): string {
@@ -68,9 +77,9 @@ function compare(step: Step): void {
           <button class="btn quiet small" @click="lab.listen({ start: Math.max(step.to[0] - 4, 0), end: step.to[0] + 4 })">{{ t('studio.evolution.listenChange') }}</button>
         </header>
         <div class="groups">
-          <p><span class="label">{{ t('studio.evolution.common') }}</span> {{ step.common.map(name).join(', ') || '—' }}</p>
-          <p class="added"><span class="label">{{ t('studio.evolution.added') }}</span> {{ step.added.map(name).join(', ') || '—' }}</p>
-          <p class="removed"><span class="label">{{ t('studio.evolution.removed') }}</span> {{ step.removed.map(name).join(', ') || '—' }}</p>
+          <p><span class="label">{{ t('studio.evolution.common') }}</span> {{ names(step.common) }}</p>
+          <p class="added"><span class="label">{{ t('studio.evolution.added') }}</span> {{ names(step.added) }}</p>
+          <p class="removed"><span class="label">{{ t('studio.evolution.removed') }}</span> {{ names(step.removed) }}</p>
         </div>
         <ul class="changes">
           <li v-for="change in step.changes" :key="change.text"><span class="chip">{{ t(`studio.evolution.dims.${change.dimension}`) }}</span> {{ change.text }}</li>

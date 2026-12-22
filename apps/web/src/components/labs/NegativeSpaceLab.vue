@@ -6,6 +6,7 @@ import LabFrame from './LabFrame.vue'
 import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { timeScale, useLab, useWidth } from '@/studio/useLab'
+import { shorten } from '@/utils/text'
 
 interface Span { start: number; end: number }
 interface NegativeData {
@@ -17,7 +18,6 @@ interface NegativeData {
   sections: { id: string; label: string; silenceShare: number; meanLayers: number }[]
 }
 
-const ROW = 16
 defineProps<{ pane: PaneState; index: number }>()
 const lab = useLab()
 const { t } = useI18n()
@@ -28,6 +28,12 @@ const space = useAnalysis<NegativeData>('negative-space', lab.regionParams)
 const x = computed(() => timeScale(lab.region.value, Math.max(width.value - 130, 10)))
 const gapRows = computed(() => Object.entries(space.data.value?.layerGaps ?? {}))
 const restRows = computed(() => Object.entries(space.data.value?.melodicRests ?? {}))
+const BASE_ROW = 16
+/** Rows grow with the free height; the sections table below keeps its room. */
+const ROW = computed(() => {
+  const base = BASE_ROW * 2 + 12 + (gapRows.value.length + restRows.value.length) * (BASE_ROW + 4) + 4
+  return BASE_ROW * lab.fit(base, 2, 150)
+})
 
 function spanWidth(span: Span): number {
   return Math.max(1, x.value(span.end) - x.value(span.start))
@@ -45,8 +51,8 @@ function spanWidth(span: Span): number {
         {{ t('studio.negative.share', { n: Math.round(space.data.value.silenceShare * 100) }) }}
       </p>
       <svg v-if="width && pane.mode !== 'layers'" :width="width" :height="ROW * 2 + 12" role="img" :aria-label="t('studio.negative.aria')">
-        <text x="0" y="12" class="name">{{ t('studio.negative.silence') }}</text>
-        <text x="0" :y="ROW + 18" class="name">{{ t('studio.negative.valleys') }}</text>
+        <text x="0" :y="ROW / 2" class="name">{{ t('studio.negative.silence') }}</text>
+        <text x="0" :y="ROW + 6 + ROW / 2" class="name">{{ t('studio.negative.valleys') }}</text>
         <g transform="translate(130 0)">
           <rect x="0" y="0" :width="x(lab.region.value.end)" :height="ROW" class="filled" />
           <rect v-for="span in space.data.value.silences" :key="`s${span.start}`" :x="x(span.start)" y="0" :width="spanWidth(span)" :height="ROW" class="hole hit" @click="lab.listen(span)" />
@@ -56,14 +62,14 @@ function spanWidth(span: Span): number {
       </svg>
       <svg v-if="width" :width="width" :height="(gapRows.length + restRows.length) * (ROW + 4) + 4" role="img" :aria-label="t('studio.negative.gapsAria')">
         <g v-for="([key, gaps], row) in gapRows" :key="key" :transform="`translate(0 ${row * (ROW + 4)})`" :opacity="lab.faded(key) ? 0.25 : 1">
-          <text x="0" y="12" class="name hit" @click="lab.selectTracks([key])">{{ lab.label(key).slice(0, 18) }}</text>
+          <text x="0" :y="ROW / 2" class="name hit" @click="lab.selectTracks([key])">{{ shorten(lab.label(key), 18) }}</text>
           <g transform="translate(130 0)">
             <rect x="0" y="2" :width="x(lab.region.value.end)" :height="ROW - 4" rx="2" :fill="lab.color(key)" fill-opacity="0.55" />
             <rect v-for="gap in gaps" :key="gap.start" :x="x(gap.start)" y="0" :width="spanWidth(gap)" :height="ROW" class="gap hit" @click="lab.listen(gap)" />
           </g>
         </g>
         <g v-for="([key, rests], row) in restRows" :key="`r${key}`" :transform="`translate(0 ${(gapRows.length + row) * (ROW + 4)})`">
-          <text x="0" y="12" class="name">{{ t('studio.negative.rests', { name: lab.label(key).slice(0, 10) }) }}</text>
+          <text x="0" :y="ROW / 2" class="name">{{ t('studio.negative.rests', { name: shorten(lab.label(key), 10) }) }}</text>
           <g transform="translate(130 0)">
             <rect v-for="rest in rests" :key="rest.start" :x="x(rest.start)" y="3" :width="spanWidth(rest)" :height="ROW - 6" class="rest" />
           </g>
@@ -83,7 +89,7 @@ function spanWidth(span: Span): number {
 
 <style scoped lang="scss">
 .space { display: grid; gap: var(--space-2); }
-.name { fill: var(--text-2); font-size: 10.5px; }
+.name { fill: var(--text-2); font-size: calc(10.5px * var(--lab-scale, 1)); dominant-baseline: central; }
 .filled { fill: var(--panel-2); }
 .hole { fill: var(--ws); stroke: var(--text-3); stroke-dasharray: 2 2; }
 .valley { fill: var(--accent-soft); stroke: var(--accent); }

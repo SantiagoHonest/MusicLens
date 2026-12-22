@@ -31,6 +31,13 @@ const bands = computed(() => register.data.value?.spectral.bands ?? [])
 const showMasking = computed(() => props.pane.params?.showMasking !== false)
 const maskedBands = computed(() => new Set((register.data.value?.spectral.masking ?? []).flatMap((item) => item.bands)))
 
+/** Lane and cell heights grow with the free height (capped); the facts below keep their room. */
+const rowScale = computed(() => {
+  const rows = mode.value === 'pitch' ? pitchRows.value.length : spectralRows.value.length
+  return lab.fit(rows * 22 + 30, 2.4, 110)
+})
+const rowStyle = computed(() => ({ '--lane-h': `${14 * rowScale.value}px`, '--cell-h': `${18 * rowScale.value}px` }))
+
 function pitchLeft(pitch: number): string {
   return `${((pitch - PITCH_LOW) / (PITCH_HIGH - PITCH_LOW)) * 100}%`
 }
@@ -55,7 +62,7 @@ function bandLabel(hz: number): string {
     :limitations="register.limitations.value" @retry="register.reload"
   >
     <template v-if="register.data.value">
-      <div v-if="mode === 'pitch'" class="pitch">
+      <div v-if="mode === 'pitch'" class="pitch" :style="rowStyle">
         <div class="octaves meta num"><span v-for="pitch in [24, 36, 48, 60, 72, 84, 96]" :key="pitch" :style="{ left: pitchLeft(pitch) }">{{ pitchName(pitch) }}</span></div>
         <div v-for="[key, range] in pitchRows" :key="key" class="lane" :class="{ faded: lab.faded(key) }" @click="lab.selectTracks([key])">
           <span class="name">{{ lab.label(key) }}</span>
@@ -71,7 +78,7 @@ function bandLabel(hz: number): string {
           </li>
         </ul>
       </div>
-      <div v-else class="spectral">
+      <div v-else class="spectral" :style="rowStyle">
         <div class="head meta num">
           <span />
           <span v-for="hz in bands" :key="hz" :class="{ masked: showMasking && maskedBands.has(hz) }">{{ bandLabel(hz) }}</span>
@@ -96,14 +103,14 @@ function bandLabel(hz: number): string {
 .pitch { position: relative; display: grid; gap: 6px; }
 .octaves { position: relative; height: 14px; margin-left: 140px; span { position: absolute; translate: -50% 0; } }
 .lane { display: grid; grid-template-columns: 132px 1fr; gap: 8px; align-items: center; cursor: pointer; &.faded { opacity: 0.3; } }
-.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.track { position: relative; height: 14px; border-radius: 3px; background: var(--panel-2); }
+.name { font-size: calc(var(--text-body) * var(--lab-scale, 1)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { position: relative; height: var(--lane-h, 14px); border-radius: 3px; background: var(--panel-2); }
 .range { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; opacity: 0.8; }
 .median { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
 .spectral { display: grid; gap: 3px; }
 .head, .row { display: grid; grid-template-columns: 132px repeat(10, 1fr); gap: 3px; align-items: center; }
 .head .masked { color: var(--warning); font-weight: 600; }
 .row.faded { opacity: 0.3; }
-.cell { height: 18px; border-radius: 2px; }
+.cell { height: var(--cell-h, 18px); border-radius: 2px; }
 .facts { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 </style>

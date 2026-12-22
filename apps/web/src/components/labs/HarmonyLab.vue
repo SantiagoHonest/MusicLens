@@ -6,6 +6,7 @@ import LabFrame from './LabFrame.vue'
 import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { timeScale, useLab, useWidth } from '@/studio/useLab'
+import { fitSquare } from '@/utils/fit'
 import { prettyChord } from '@/utils/music'
 
 interface HarmonyData {
@@ -13,7 +14,7 @@ interface HarmonyData {
   pitchClasses: Record<string, number>
   scales: { label: string; tonic: string; coverage: number; score: number; outside: string[] }[]
   commonTones: { from: string; to: string; time: number; common: string[]; share: number }[]
-  pedals: { pitch: string; start: number; end: number }[]
+  pedals: { pitchClass: string; start: number; end: number }[]
   rhythm: { meanSeconds: number; meanBeats: number; changes: number; longest: number }
   ambiguous: { id: string; label: string; alternative: string }[]
   chords: { id: string; start: number; end: number; label: string; score: number | null }[]
@@ -53,6 +54,14 @@ const wheel = computed(() => {
   })
 })
 
+/** The chord strip (authored at 96 px) grows with the free height; the notes under it keep their room. */
+const stripScale = computed(() => lab.fit(96, 2.2, 100 + (showAlternatives.value ? alternatives.value.length * 22 : 0)))
+const wheelSize = computed(() => fitSquare(220, width.value, lab.paneSize.value.height - 120))
+
+function u(value: number): number {
+  return value * stripScale.value
+}
+
 function pickChord(chord: HarmonyData['chords'][number]): void {
   lab.workspace.selectedChordId = chord.id
   lab.selectRange({ start: chord.start, end: chord.end })
@@ -72,24 +81,24 @@ function pickChord(chord: HarmonyData['chords'][number]): void {
         <span class="meta num">· {{ t('studio.harmony.rhythm', { n: harmony.data.value.rhythm.changes, s: harmony.data.value.rhythm.meanSeconds.toFixed(1) }) }}</span>
       </p>
 
-      <svg v-if="mode === 'chords' && width" :width="width" height="96" role="img" :aria-label="t('studio.harmony.aria')">
+      <svg v-if="mode === 'chords' && width" :width="width" :height="u(96)" role="img" :aria-label="t('studio.harmony.aria')">
         <g v-for="(chord, i) in chords" :key="chord.id" class="hit" @click="pickChord(chord)">
           <rect
-            :x="x(chord.start)" y="30" :width="Math.max(2, x(chord.end) - x(chord.start) - 2)" height="30" rx="3"
+            :x="x(chord.start)" :y="u(30)" :width="Math.max(2, x(chord.end) - x(chord.start) - 2)" :height="u(30)" rx="3"
             class="chord" :class="{ ambiguous: ambiguousIds.has(chord.id), selected: lab.workspace.selectedChordId === chord.id }"
           />
-          <text v-if="x(chord.end) - x(chord.start) > 22" :x="x(chord.start) + 4" y="50" class="chord-label">{{ prettyChord(chord.label) }}</text>
-          <path v-if="i > 0 && harmony.data.value.commonTones[i - 1]" :d="`M${x(chord.start) - 8},28 Q${x(chord.start)},${28 - 20 * harmony.data.value.commonTones[i - 1]!.share} ${x(chord.start) + 8},28`" class="link">
+          <text v-if="x(chord.end) - x(chord.start) > 22" :x="x(chord.start) + 4" :y="u(45)" class="chord-label">{{ prettyChord(chord.label) }}</text>
+          <path v-if="i > 0 && harmony.data.value.commonTones[i - 1]" :d="`M${x(chord.start) - 8},${u(28)} Q${x(chord.start)},${u(28) - u(20) * harmony.data.value.commonTones[i - 1]!.share} ${x(chord.start) + 8},${u(28)}`" class="link">
             <title>{{ t('studio.harmony.common', { notes: harmony.data.value.commonTones[i - 1]!.common.join(' ') }) }}</title>
           </path>
         </g>
-        <g v-for="pedal in harmony.data.value.pedals" :key="`${pedal.pitch}-${pedal.start}`">
-          <rect :x="x(pedal.start)" y="70" :width="x(pedal.end) - x(pedal.start)" height="8" class="pedal" />
-          <text :x="x(pedal.start)" y="92" class="meta-text">{{ t('studio.harmony.pedal', { note: pedal.pitch }) }}</text>
+        <g v-for="pedal in harmony.data.value.pedals" :key="`${pedal.pitchClass}-${pedal.start}`">
+          <rect :x="x(pedal.start)" :y="u(70)" :width="x(pedal.end) - x(pedal.start)" :height="u(8)" class="pedal" />
+          <text :x="x(pedal.start)" :y="u(92)" class="meta-text">{{ t('studio.harmony.pedal', { note: pedal.pitchClass }) }}</text>
         </g>
       </svg>
 
-      <svg v-else-if="mode === 'voicings'" width="220" height="220" role="img" :aria-label="t('studio.harmony.wheel')">
+      <svg v-else-if="mode === 'voicings'" :width="wheelSize" :height="wheelSize" viewBox="0 0 220 220" role="img" :aria-label="t('studio.harmony.wheel')">
         <circle cx="110" cy="110" r="82" class="ring" />
         <g v-for="item in wheel" :key="item.name">
           <circle :cx="item.x" :cy="item.y" :r="6 + item.weight * 14" class="pc" :fill-opacity="0.15 + item.weight * 0.8" />
@@ -123,10 +132,10 @@ function pickChord(chord: HarmonyData['chords'][number]): void {
 .atlas { display: grid; gap: var(--space-3); }
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chord { fill: var(--panel-2); stroke: var(--family-harmony); &.ambiguous { stroke-dasharray: 3 2; } &.selected { fill: var(--accent-soft); } }
-.chord-label { fill: var(--text); font: 600 11px var(--font-mono); pointer-events: none; }
+.chord-label { fill: var(--text); font: 600 calc(11px * var(--lab-scale, 1)) var(--font-mono); pointer-events: none; }
 .link { fill: none; stroke: var(--family-harmony); stroke-width: 1.5; }
 .pedal { fill: var(--family-bass); opacity: 0.6; }
-.meta-text { fill: var(--text-2); font-size: 10px; }
+.meta-text { fill: var(--text-2); font-size: calc(10px * var(--lab-scale, 1)); }
 .ring { fill: none; stroke: var(--grid-strong); }
 .pc { fill: var(--family-harmony); }
 .pc-label { fill: var(--text); font: 600 10.5px var(--font-mono); pointer-events: none; }

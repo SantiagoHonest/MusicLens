@@ -64,7 +64,7 @@ function open(): void {
 <style scoped lang="scss">
 .row {
   display: grid;
-  grid-template-columns: minmax(220px, 2.2fr) minmax(120px, 1.6fr) 72px 130px 130px 40px;
+  grid-template-columns: minmax(170px, 2.2fr) minmax(90px, 1.6fr) 64px 120px 120px 40px;
   gap: 16px;
   align-items: center;
   min-height: 56px;

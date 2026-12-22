@@ -9,7 +9,7 @@ defineProps<{ pane: PaneState; index: number }>()
 
 <template>
   <LabFrame :pane="pane" :index="index">
-    <div class="roll"><PianoRoll /></div>
+    <div class="roll"><PianoRoll :aligned="false" /></div>
   </LabFrame>
 </template>
 

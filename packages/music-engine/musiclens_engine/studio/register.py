@@ -58,13 +58,16 @@ def masking_candidates(profiles: dict[str, list[float]], labels: dict[str, str])
             and max(x, y) >= max(max(profiles[a]), max(profiles[b])) - 18
         ]
         if bands:
-            found.append({"tracks": [a, b], "labels": [labels[a], labels[b]], "bands": bands})
+            found.append({"tracks": [a, b], "labels": [labels.get(a, a), labels.get(b, b)], "bands": bands})
     return sorted(found, key=lambda f: -len(f["bands"]))
 
 
 def analyze_register(tracks: list[dict], spectra: dict[str, np.ndarray], frame_seconds: float,
-                     start: float, end: float | None) -> dict:
-    """`tracks`: key, label, family, notes. `spectra`: band dB matrices (frames, bands) per audio track."""
+                     start: float, end: float | None, extra_labels: dict[str, str] | None = None) -> dict:
+    """`tracks`: key, label, family, notes. `spectra`: band dB matrices (frames, bands) per audio track.
+
+    `extra_labels` names the spectra of tracks that have no pitch reading (drums have a spectrum, not a register).
+    """
     pitch = {}
     for track in tracks:
         reading = pitch_register(track["notes"])
@@ -78,7 +81,7 @@ def analyze_register(tracks: list[dict], spectra: dict[str, np.ndarray], frame_s
     first = int(start / frame_seconds)
     last = None if end is None else int(np.ceil(end / frame_seconds))
     profiles = {key: spectral_profile(db, slice(first, last)) for key, db in spectra.items()}
-    labels = {t["key"]: t["label"] for t in tracks}
+    labels = {**(extra_labels or {}), **{t["key"]: t["label"] for t in tracks}}
     ordered = sorted(pitch.items(), key=lambda item: item[1]["median"])
     separation = [
         {"lower": a, "upper": b, "semitones": round(pb["median"] - pa["median"], 1)}
