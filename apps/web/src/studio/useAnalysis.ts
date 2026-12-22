@@ -37,7 +37,8 @@ export function fetchAnalysis<T>(projectId: string, analyzer: string, params: Re
   return cached as Promise<AnalysisEnvelope<T>>
 }
 
-export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unknown>> = ref({})) {
+/** `enabled` lets a caller wait until its parameters are complete instead of sending a request that must fail. */
+export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unknown>> = ref({}), enabled: Ref<boolean> = ref(true)) {
   const song = useSongStore()
   const envelope = ref<AnalysisEnvelope<T> | null>(null) as Ref<AnalysisEnvelope<T> | null>
   const loading = ref(false)
@@ -49,7 +50,7 @@ export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unkn
   const limitations = computed(() => envelope.value?.limitations ?? [])
 
   async function load(): Promise<void> {
-    if (!song.id) return
+    if (!song.id || !enabled.value) return
     const current = ++request
     loading.value = true
     error.value = null
@@ -64,7 +65,7 @@ export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unkn
   }
 
   // Params are a small flat object rebuilt by the caller's computed: comparing its JSON avoids a deep watcher.
-  watch(() => [song.id, song.history.active, JSON.stringify(params.value)], load, { immediate: true })
+  watch(() => [song.id, song.history.active, JSON.stringify(params.value), enabled.value], load, { immediate: true })
 
   return { envelope, data, findings, limitations, loading, error, reload: load }
 }

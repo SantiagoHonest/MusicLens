@@ -213,3 +213,76 @@ def test_compare_statuses_and_measured_change():
     assert rows["gone"]["status"] == "disappears"
     # Without notes the content cannot be compared: it is undetermined, not "stays".
     assert rows["drums"]["status"] == "undetermined"
+
+
+def test_texture_gaps_are_minor_and_absence_scales_with_duration():
+    from musiclens_engine.semantic import events as ev
+    assert ev.absence_for(100) == 8.0 and ev.absence_for(600) == 18.0
+    # Comes and goes every 20 s for ten minutes: a texture, so its exits and returns are minor.
+    appearances = [{"start": i * 40.0, "end": i * 40.0 + 20, "punctual": False} for i in range(15)]
+    found = ev.element_events({"name": "X", "anchor": "x", "appearances": appearances}, 600)
+    assert found[0]["type"] == "entry" and found[0]["significance"] == "major"
+    inner = [e for e in found if e["type"] in ("exit", "return") and e["time"] < 580]  # the final exit is real
+    assert inner and all(e["significance"] == "minor" for e in inner)
+    # One long absence in a sparse element stays major.
+    sparse = [{"start": 0, "end": 100, "punctual": False}, {"start": 200, "end": 300, "punctual": False}]
+    kinds = {(e["type"], e["significance"]) for e in ev.element_events({"name": "Y", "anchor": "y", "appearances": sparse}, 600)}
+    assert ("return", "major") in kinds and ("exit", "major") in kinds
+
+
+def test_vertical_coexistence_register_and_figure():
+    from musiclens_engine.semantic import vertical
+    melody = [{"start": i * 0.5, "end": i * 0.5 + 0.4, "pitch": 76 + (i % 4)} for i in range(40)]
+    bass = [{"start": i * 1.0, "end": i * 1.0 + 0.9, "pitch": 40 + (i % 3)} for i in range(20)]
+    chords = [{"start": t, "end": t + 1.8, "pitch": p} for t in range(0, 20, 2) for p in (60, 64, 67)]
+    answer = [{"start": 10 + i * 0.5, "end": 10 + i * 0.5 + 0.4, "pitch": 62} for i in range(20)]
+    elements = [
+        {"id": "m", "notesKey": "m", "visibility": "main", "appearances": [{"start": 0, "end": 20}]},
+        {"id": "b", "notesKey": "b", "visibility": "main", "appearances": [{"start": 0, "end": 20}]},
+        {"id": "c", "notesKey": "c", "visibility": "main", "appearances": [{"start": 0, "end": 10}]},
+        {"id": "a", "notesKey": "a", "visibility": "main", "appearances": [{"start": 10, "end": 20}]},
+    ]
+    result = vertical.analyze_vertical(elements, {"m": melody, "b": bass, "c": chords, "a": answer}, 0, 20)
+    pairs = {tuple(sorted(p["elements"])): p for p in result["pairs"]}
+    assert pairs[("b", "m")]["together"] == 1.0 and pairs[("b", "m")]["register"]["kind"] == "separate"
+    assert pairs[("a", "c")]["together"] == 0.0 and "releva" in pairs[("a", "c")]["sentence"]
+    assert result["figure"]["element"] == "m" and result["figure"]["kind"] == "interpretation"
+    rows = {r["element"]: r for r in result["elements"]}
+    assert rows["c"]["polyphony"] == 3.0 and rows["c"]["activeShare"] == 0.5
+
+
+def test_sound_comparison_thresholds_and_wording():
+    from musiclens_engine.semantic import sound
+    base = {"measurements": {"centroidHz": 1100, "rmsDb": -20.0, "sideToMidDb": -12.0, "flatness": 0.1},
+            "bands": [{"hz": 100, "db": -30.0}, {"hz": 2000, "db": -40.0}]}
+    same = {"measurements": {"centroidHz": 1040, "rmsDb": -21.0, "sideToMidDb": -11.0, "flatness": 0.11},
+            "bands": [{"hz": 100, "db": -31.0}, {"hz": 2000, "db": -41.0}]}
+    assert sound.compare_sound(base, same) == []
+    assert "no descarta" in sound.verdict([])  # no measured change is not "no transformation"
+    quiet = {"measurements": {**base["measurements"], "rmsDb": -86.8}, "bands": base["bands"]}
+    assert sound.silent_side(quiet, base).startswith("En A") and sound.verdict([], "x").startswith("Indeterminado")
+    brighter = {"measurements": {**base["measurements"], "centroidHz": 1600}, "bands": [{"hz": 100, "db": -30.0},
+                                                                                        {"hz": 2000, "db": -33.0}]}
+    kinds = {c["descriptor"] for c in sound.compare_sound(base, brighter)}
+    assert kinds == {"centroid", "band:2000"}
+
+
+def test_language_views_blocks_and_real_idea_notes():
+    from musiclens_engine.semantic import language
+    # Many short Ds, few long Gs that end phrases: frequent is not the same as important.
+    notes = [{"start": i * 0.25, "end": i * 0.25 + 0.1, "pitch": 62} for i in range(12)]
+    notes += [{"start": 3.5 + i * 2, "end": 3.5 + i * 2 + 1.0, "pitch": 67} for i in range(3)]
+    views = language.pitch_class_views(notes)
+    assert views["count"][2] > views["count"][7]
+    assert views["duration"][7] > views["duration"][2]
+    assert views["phraseEnd"][7] > views["phraseEnd"][2] and views["accentBasis"] == "length"
+    chords = [{"label": "C", "start": 0, "end": 2}, {"label": "C", "start": 2, "end": 4}, {"label": "N", "start": 4, "end": 6},
+              {"label": "C", "start": 6, "end": 8}, {"label": "G", "start": 10, "end": 12}]
+    blocks = language.harmony_blocks(chords)
+    assert [b["label"] for b in blocks] == ["C", "N", "C", "N", "G"]  # never merged across an unknown stretch
+    assert blocks[0]["chords"] == 2 and blocks[3]["unknown"]
+    idea = {"intervals": [2, 2], "appearances": [{"element": "e", "start": 0, "end": 1.5, "detectedBy": ["k"]}]}
+    line = [{"start": 0, "end": 0.4, "pitch": 60}, {"start": 0, "end": 0.4, "pitch": 48},
+            {"start": 0.5, "end": 0.9, "pitch": 62}, {"start": 1.0, "end": 1.4, "pitch": 65}]
+    found = language.ideas_with_notes([idea], {"k": line})[0]["appearances"][0]
+    assert [n["pitch"] for n in found["notes"]] == [60, 62, 65] and found["keepsShape"] is False

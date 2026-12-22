@@ -24,7 +24,7 @@ def _inside(notes: list[dict], span: dict) -> list[dict]:
     return [n for n in notes if span["start"] <= n["start"] < span["end"]]
 
 
-def _median(values: list[float]) -> float:
+def median(values: list[float]) -> float:
     ordered = sorted(values)
     middle = len(ordered) // 2
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
@@ -50,7 +50,7 @@ def describe_notes(notes: list[dict], span: dict) -> dict | None:
     return {
         "notes": len(inside),
         "density": round(len(inside) / max(span["end"] - span["start"], 1e-6), 2),
-        "medianPitch": _median([n["pitch"] for n in inside]),
+        "medianPitch": median([n["pitch"] for n in inside]),
         "low": min(n["pitch"] for n in inside),
         "high": max(n["pitch"] for n in inside),
         "pitchClasses": _pitch_classes(inside),

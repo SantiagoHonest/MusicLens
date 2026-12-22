@@ -8,7 +8,7 @@ as a conflict, never applied to something else.
 from __future__ import annotations
 
 from musiclens_engine.features import find_silences
-from musiclens_engine.semantic import compare, events, ideas, regions
+from musiclens_engine.semantic import compare, events, ideas, language, regions, sound, vertical
 from musiclens_engine.semantic import elements as semantic
 
 from ..services import analysis
@@ -268,5 +268,112 @@ def run_composition_compare(song: Song, params: dict) -> dict:
             "«Permanece» significa sin cambios medibles en densidad, registro y alturas; puede cambiar el sonido, "
             "la articulación o la mezcla, que estos descriptores no ven.",
             "Un elemento sin notas suficientes en alguna región queda indeterminado.",
+        ],
+    }
+
+
+# --- Coexistence (Voces) --------------------------------------------------------------------------
+
+
+def run_composition_vertical(song: Song, params: dict) -> dict:
+    """Register, activity, coexistence and motion of the elements in the whole piece or in one span."""
+    reading = analyzers.run_cached(song, "composition", {})["data"]
+    start, end = analyzers.region(song, params)
+    reps, _ = representations(song)
+    notes_by_key = {r["key"]: r["notes"] for r in reps}
+    result = vertical.analyze_vertical(reading["elements"], notes_by_key, start, end)
+    return {**result, "limitations": [
+        "El movimiento entre dos elementos se mide entre ataques de la transcripción: con acordes es aproximado.",
+        "Figura y fondo son una interpretación a partir del registro, la textura y la presencia; no de la mezcla.",
+        "Compartir registro no significa ser el mismo elemento: solo indica que pueden enmascararse.",
+    ]}
+
+
+# --- Sound character ------------------------------------------------------------------------------
+
+SOUND_SECONDS = 20.0
+
+
+def _sound_source(song: Song, reading: dict, element_id: str | None) -> tuple[str, str, str | None]:
+    """(track key, source kind, why the element itself could not be measured)."""
+    if not element_id:
+        return "original", "mix", None
+    element = next((e for e in reading["elements"] if e["id"] == element_id), None)
+    if element is None:
+        raise analyzers.AnalyzerError("Ese elemento no existe en la lectura actual.")
+    if element["audioKey"] and element["audioKind"] in ("native", "stem"):
+        return element["audioKey"], element["audioKind"], None
+    return "original", "mix", f"«{element['name']}» no tiene audio propio: se mide la mezcla."
+
+
+def _measure(song: Song, track_key: str, span: dict) -> dict:
+    from musiclens_engine.studio import spectrum
+
+    path = analyzers._audio_file(song, analyzers._audio_track(song, track_key))
+    middle = (span["start"] + span["end"]) / 2
+    start = max(span["start"], middle - SOUND_SECONDS / 2)
+    end = min(span["end"], start + SOUND_SECONDS)
+    stereo, rate = spectrum.read_region(path, start, end)
+    return {**spectrum.describe_sonority(stereo, rate), "measured": {"start": round(start, 2), "end": round(end, 2)}}
+
+
+def run_composition_sound(song: Song, params: dict) -> dict:
+    """Sound character of a source in two spans: what changes beyond each descriptor's threshold."""
+    reading = analyzers.run_cached(song, "composition", {})["data"]
+    duration = reading["duration"]
+    a, b = _span(params, "a", duration), _span(params, "b", duration)
+    track_key, source, fallback = _sound_source(song, reading, params.get("element"))
+    measured_a, measured_b = _measure(song, track_key, a), _measure(song, track_key, b)
+    silent = sound.silent_side(measured_a, measured_b)
+    changes = [] if silent else sound.compare_sound(measured_a, measured_b)
+    limitations = [sound.SOURCE_NOTES[source],
+                   f"Cada tramo se mide en un máximo de {SOUND_SECONDS:.0f} s centrales.",
+                   "El centroide espectral se relaciona con el brillo, pero no es el brillo percibido."]
+    if fallback:
+        limitations.insert(0, fallback)
+    keep = ("centroidHz", "rmsDb", "sideToMidDb", "flatness")
+    return {
+        "a": a, "b": b, "trackKey": track_key, "source": source, "fallback": fallback, "changes": changes,
+        "status": "undetermined" if silent else "changes" if changes else "no-measured-change",
+        "verdict": sound.verdict(changes, silent),
+        "measurements": {"a": {k: measured_a["measurements"][k] for k in keep},
+                         "b": {k: measured_b["measurements"][k] for k in keep}},
+        "measured": {"a": measured_a["measured"], "b": measured_b["measured"]},
+        "limitations": limitations,
+    }
+
+
+# --- Musical material (Lenguaje) ------------------------------------------------------------------
+
+
+def run_composition_language(song: Song, params: dict) -> dict:
+    """Tonal territory in four weightings, local key per region, harmony blocks and ideas with their real notes."""
+    reading = analyzers.run_cached(song, "composition", {})["data"]
+    start, end = analyzers.region(song, params)
+    reps, _ = representations(song)
+    notes_by_key = {r["key"]: r["notes"] for r in reps}
+    main = [e for e in reading["elements"] if e["visibility"] == "main" and not e["isDrum"] and e["notesKey"]]
+    notes_of = {e["id"]: notes_by_key.get(e["notesKey"], []) for e in reading["elements"] if e["notesKey"]}
+    chosen = [e for e in main if not params.get("element") or e["id"] == params["element"]]
+
+    def inside(notes: list[dict]) -> list[dict]:
+        return [n for n in notes if start <= n["start"] < end]
+
+    pooled = [n for e in chosen for n in inside(notes_of[e["id"]])]
+    chords = [c for c in song.chords() if c["end"] > start and c["start"] < end]
+    return {
+        "start": start, "end": end, "element": params.get("element"),
+        "key": reading["key"],
+        "territory": language.pitch_class_views(pooled),
+        "byElement": [{"element": e["id"], "views": language.pitch_class_views(inside(notes_of[e["id"]]))}
+                      for e in chosen],
+        "regionKeys": language.region_keys(reading["regions"], [n for e in main for n in notes_of[e["id"]]]),
+        "harmony": language.harmony_blocks(chords),
+        "ideas": language.ideas_with_notes(reading["ideas"], notes_by_key),
+        "limitations": [
+            "Las alturas vienen de transcripciones: son estimaciones, no la partitura.",
+            "La tonalidad por región se estima con las notas de los elementos principales; la global, con los acordes.",
+            "Los tramos sin acorde detectado (N) quedan como desconocidos: no se rellenan con el acorde vecino.",
+            "El acento se aproxima con la velocidad de ataque si la transcripción la da; si no, con la duración.",
         ],
     }

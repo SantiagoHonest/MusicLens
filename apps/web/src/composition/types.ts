@@ -153,3 +153,81 @@ export interface RegionComparisonData {
   energy: { a: number | null; b: number | null }
   limitations: string[]
 }
+
+/** Contract of the `composition-vertical` analyzer. */
+export interface VerticalElement {
+  element: string
+  activeShare: number
+  notes: number
+  register: { low: number; median: number; high: number; min: number; max: number } | null
+  density: number | null
+  polyphony: number | null
+}
+
+export interface VerticalPair {
+  elements: [string, string]
+  together: number
+  turns: number
+  register: { kind: 'separate' | 'adjacent' | 'shared'; overlap: number; text: string } | null
+  motion: { motion: Record<string, { count: number; share: number; label: string }>; samples: number; rhythmicIndependence: number | null; crossings: number } | null
+  sentence: string
+}
+
+export interface VerticalData {
+  start: number
+  end: number
+  elements: VerticalElement[]
+  pairs: VerticalPair[]
+  figure: { element: string | null; text: string; kind: 'interpretation'; scores: { element: string; score: number; reasons: string[] }[] }
+  limitations: string[]
+}
+
+/** Contract of the `composition-sound` analyzer. */
+export interface SoundComparisonData {
+  a: Span
+  b: Span
+  trackKey: string
+  source: 'mix' | 'stem' | 'native'
+  fallback: string | null
+  status: 'changes' | 'no-measured-change' | 'undetermined'
+  changes: { descriptor: string; text: string }[]
+  verdict: string
+  measurements: { a: Record<string, number | null>; b: Record<string, number | null> }
+  measured: { a: Span; b: Span }
+  limitations: string[]
+}
+
+/** Contract of the `composition-language` analyzer. */
+export type Weighting = 'count' | 'duration' | 'accent' | 'phraseEnd'
+
+export interface PitchClassViews {
+  names: string[]
+  count: number[]
+  duration: number[]
+  accent: number[]
+  phraseEnd: number[]
+  accentBasis: 'velocity' | 'length'
+  notes: number
+  phrases: number
+}
+
+export interface HarmonyBlock extends Span { label: string; unknown: boolean; chords: number }
+
+export interface LanguageIdeaAppearance extends IdeaAppearance {
+  notes: { pitch: number; start: number; end: number }[]
+  notesFrom: string | null
+  keepsShape: boolean
+}
+
+export interface LanguageData {
+  start: number
+  end: number
+  element: string | null
+  key: CompositionMap['key']
+  territory: PitchClassViews | null
+  byElement: { element: string; views: PitchClassViews | null }[]
+  regionKeys: { region: string; label: string | null; ambiguous: boolean; candidates: { label: string; score: number }[] }[]
+  harmony: HarmonyBlock[]
+  ideas: (Omit<MusicalIdea, 'appearances'> & { appearances: LanguageIdeaAppearance[] })[]
+  limitations: string[]
+}

@@ -21,9 +21,9 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 | 1 · Auditoría y propuesta | Hecha | Aprobada |
 | 2 · Flujo vertical | Hecha | Intenciones, mapa SVG, inspector, escucha enfocada, niveles 4–5, URL, «Volver al contexto anterior». Verificado con «20:17» en una instancia aparte sobre una copia de los datos |
 | 3 · Semántica | Núcleo hecho | Motor `semantic/` (17 pruebas), analizador `composition` v2, correcciones `element.*` con conflictos (pruebas de API). Falta: fixture de reanálisis |
-| 4 · Horizontal | En curso | Analizador `composition-compare` y comparación A/B hechos; capas opcionales reales. Falta: ajuste de densidad de acontecimientos |
-| 5 · Vertical | Pendiente | |
-| 6 · Lenguaje y sonido | Pendiente | |
+| 4 · Horizontal | Hecha | `composition-compare` (permanece/cambia/aparece/regresa/desaparece/indeterminado) con escucha A/B; capas reales; zoom; acontecimientos con ausencia adaptativa (65 → 51 en «20:17») y texturas como menores |
+| 5 · Vertical | Hecha | `composition-vertical`: registro, actividad, coincidencia/turnos/relevo, registro compartido ≠ identidad, movimiento entre ataques, figura/fondo como interpretación. Vista Voces |
+| 6 · Lenguaje y sonido | Hecha | `composition-language` (4 ponderaciones, tonalidad por región, bloques sin cruzar N, ideas con notas reales de la representación que las detectó) y `composition-sound` (fuente explícita; silencio → indeterminado). Vista Lenguaje |
 | 7 · Aprendizaje y MCP | Pendiente | |
 | 8 · Laboratorio | Pendiente | |
 | 9 · Consolidación | Pendiente | |
@@ -39,6 +39,10 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 - `listening.remember/restore` y la pila de escenas se unifican en la instantánea de exploración
   (`stores/exploration.ts`). Pendiente: el Focus del companion (fase 7) aún guarda su propia instantánea.
 - Voces y Lenguaje muestran, hasta las fases 5–6, accesos reales a los labs que responden esa pregunta.
+
+- Hallazgo con «20:17»: el tramo central de 0:08–0:48 del stem de piano está casi en silencio (−86.8 dB). La
+  comparación de timbre lo declara indeterminado en vez de afirmar un cambio. Las ideas se leen en la
+  representación que las detectó (YourMT3), no en el stem principal, porque sus notas no coinciden.
 
 ## Bloqueos reales
 

@@ -43,7 +43,7 @@ const majorEvents = computed(() => props.map.events.filter((e) => e.significance
       <ul class="plain">
         <li v-for="idea in map.ideas" :key="idea.id">
           <button class="link" @click="exploration.selectIdea(idea.id)">{{ idea.label }}</button>
-          <span class="meta">{{ t('composition.summary.ideaLine', { count: idea.appearances.length, elements: idea.elements.length }, idea.elements.length) }}</span>
+          <span class="meta">{{ t(idea.elements.length === 1 ? 'composition.summary.ideaLineOne' : 'composition.summary.ideaLine', { count: idea.appearances.length, elements: idea.elements.length }) }}</span>
         </li>
       </ul>
     </template>

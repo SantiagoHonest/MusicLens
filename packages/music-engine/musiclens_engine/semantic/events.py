@@ -7,7 +7,19 @@ moments are not discarded: a short isolated appearance becomes an accent. The ra
 from __future__ import annotations
 
 ABSENCE = 8.0
+ABSENCE_SHARE = 0.03  # long pieces need longer absences to call a return significant
+FREQUENT_GAPS = 6
 SAME_MOMENT = 1.5
+
+
+def absence_for(duration: float) -> float:
+    return max(ABSENCE, ABSENCE_SHARE * duration)
+
+
+def _gap_significance(gaps: list[float], absence: float):
+    """An element that comes and goes often is a texture: its gaps are minor unless clearly longer."""
+    frequent = sum(g >= absence for g in gaps) >= FREQUENT_GAPS
+    return lambda gap: "minor" if frequent and gap < 2 * absence else "major"
 
 
 def _event(kind: str, time: float, title: str, significance: str, elements: list[str], **extra) -> dict:
@@ -18,6 +30,9 @@ def _event(kind: str, time: float, title: str, significance: str, elements: list
 def element_events(element: dict, duration: float) -> list[dict]:
     result = []
     items = element["appearances"]
+    absence = absence_for(duration)
+    gaps = [b["start"] - a["end"] for a, b in zip(items, items[1:], strict=False)]
+    significance = _gap_significance(gaps, absence)
     for index, appearance in enumerate(items):
         before = items[index - 1]["end"] if index else None
         after = items[index + 1]["start"] if index + 1 < len(items) else None
@@ -28,12 +43,13 @@ def element_events(element: dict, duration: float) -> list[dict]:
             continue
         if before is None:
             result.append(_event("entry", appearance["start"], f"Entra {name}", "major", [anchor]))
-        elif appearance["start"] - before >= ABSENCE:
-            result.append(_event("return", appearance["start"], f"Vuelve {name}", "major", [anchor],
+        elif appearance["start"] - before >= absence:
+            result.append(_event("return", appearance["start"], f"Vuelve {name}", significance(appearance["start"] - before), [anchor],
                                  absentFor=round(appearance["start"] - before, 1)))
-        is_last = after is None
-        if (after is not None and after - appearance["end"] >= ABSENCE) or (
-                is_last and duration - appearance["end"] >= ABSENCE):
+        if after is not None and after - appearance["end"] >= absence:
+            result.append(_event("exit", appearance["end"], f"Se retira {name}", significance(after - appearance["end"]),
+                                 [anchor]))
+        elif after is None and duration - appearance["end"] >= absence:
             result.append(_event("exit", appearance["end"], f"Se retira {name}", "major", [anchor]))
     return result
 

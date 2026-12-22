@@ -6,7 +6,8 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Chord, Section } from '@/api/types'
 import ResizeHandle from '@/components/common/ResizeHandle.vue'
 import CompositionView from '@/composition/CompositionView.vue'
-import IntentBridge from '@/composition/IntentBridge.vue'
+import LanguageView from '@/language/LanguageView.vue'
+import VoicesView from '@/voices/VoicesView.vue'
 import IntentNav from '@/components/workspace/IntentNav.vue'
 import LiveLayers from '@/components/connect/LiveLayers.vue'
 import LiveStudioBar from '@/components/connect/LiveStudioBar.vue'
@@ -214,7 +215,8 @@ watch(() => job.value?.status, (status, previous) => {
 
     <div class="body">
       <CompositionView v-if="exploration.intent === 'composition'" />
-      <IntentBridge v-else-if="exploration.intent === 'voices' || exploration.intent === 'language'" :intent="exploration.intent" />
+      <VoicesView v-else-if="exploration.intent === 'voices'" />
+      <LanguageView v-else-if="exploration.intent === 'language'" />
       <WorkspaceRail v-if="!compact && exploration.intent === 'lab'" />
       <template v-if="!showsStudio" />
       <div v-else-if="!studio.isTimelineWorkspace" class="center studio">

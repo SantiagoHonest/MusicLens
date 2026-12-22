@@ -629,7 +629,13 @@ _register_candidate_checks()
 
 def _register_composition() -> None:
     """The semantic reading for the main views. It reads other analyzers, hence the late import."""
-    from .composition import run_composition, run_composition_compare
+    from .composition import (
+        run_composition,
+        run_composition_compare,
+        run_composition_language,
+        run_composition_sound,
+        run_composition_vertical,
+    )
 
     ANALYZERS["composition"] = Analyzer(
         "composition", "development", "¿Cómo está construida la pieza: qué elementos, ideas y regiones la forman?",
@@ -638,7 +644,7 @@ def _register_composition() -> None:
         "técnicos y acontecimientos filtrados",
         ("elements", "relations", "regions", "ideas", "events", "meter"),
         ("Los elementos son una lectura: tus correcciones la ajustan sin tocar el análisis original",),
-        ("composition-map",), "2", dependencies=("energy",), run=run_composition,
+        ("composition-map",), "3", dependencies=("energy",), run=run_composition,
     )
     ANALYZERS["composition-compare"] = Analyzer(
         "composition-compare", "development", "¿Qué permanece, aparece, desaparece, regresa o cambia entre dos regiones?",
@@ -651,6 +657,38 @@ def _register_composition() -> None:
         parameters={"aStart": "Inicio de A (s)", "aEnd": "Fin de A (s)", "bStart": "Inicio de B (s)",
                     "bEnd": "Fin de B (s)"},
         run=run_composition_compare,
+    )
+    ANALYZERS["composition-vertical"] = Analyzer(
+        "composition-vertical", "voices", "¿Cómo conviven los elementos: registro, turnos, movimiento y figura?",
+        ("notes", "activity"),
+        "Registro y densidad por elemento, celdas de actividad de un segundo para coincidencia y turnos, "
+        "solapamiento de registros y tipos de movimiento entre ataques",
+        ("elements", "pairs", "figure"),
+        ("Figura y fondo son una interpretación con sus motivos",),
+        ("composition-voices",), "1", dependencies=("composition",), parameters=REGION,
+        run=run_composition_vertical,
+    )
+    ANALYZERS["composition-sound"] = Analyzer(
+        "composition-sound", "sonority", "¿Cambia el sonido entre dos momentos, y de qué fuente hablamos?",
+        ("audio",),
+        "Descriptores de señal (centroide, nivel, anchura estéreo, planitud y bandas) en dos tramos de la misma fuente: "
+        "pista nativa o stem del elemento, o la mezcla si no tiene audio propio",
+        ("changes", "verdict", "measurements"),
+        ("Sin cambio medible no significa sin transformación",),
+        ("composition-sound",), "1", dependencies=("composition",),
+        parameters={"aStart": "Inicio de A (s)", "aEnd": "Fin de A (s)", "bStart": "Inicio de B (s)",
+                    "bEnd": "Fin de B (s)", "element": "Elemento (opcional; sin él, la mezcla)"},
+        run=run_composition_sound,
+    )
+    ANALYZERS["composition-language"] = Analyzer(
+        "composition-language", "harmony", "¿Con qué material está hecha: alturas, tonalidad, armonía e ideas?",
+        ("notes", "chords", "motifs"),
+        "Clases de altura por número, duración, acento y final de frase; tonalidad por región (Krumhansl); bloques "
+        "armónicos sin cruzar huecos N; apariciones de cada idea con sus notas reales",
+        ("territory", "regionKeys", "harmony", "ideas"),
+        ("Las alturas son transcripciones", "Una nota frecuente no es necesariamente importante"),
+        ("composition-language",), "1", dependencies=("composition",),
+        parameters={**REGION, "element": "Elemento (opcional)"}, run=run_composition_language,
     )
 
 
