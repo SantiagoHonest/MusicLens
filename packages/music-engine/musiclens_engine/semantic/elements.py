@@ -193,9 +193,16 @@ def appearances(regions: list[dict], gap: float = MERGE_GAP) -> list[dict]:
     return [{"start": round(s, 2), "end": round(e, 2), "punctual": e - s < PUNCTUAL} for s, e in merged]
 
 
+def _activity(rep: dict) -> list[dict]:
+    """Measured activity, or the notes themselves when there is no audio to measure (a MIDI track)."""
+    if rep["regions"]:
+        return rep["regions"]
+    return [{"start": n["start"], "end": n["end"]} for n in rep["notes"]]
+
+
 def _union_regions(reps: list[dict]) -> list[dict]:
     instrument = [r for r in reps if r["scope"] == "instrument"] or reps
-    regions = [region for rep in instrument for region in rep["regions"]]
+    regions = [region for rep in instrument for region in _activity(rep)]
     return sorted(regions, key=lambda r: r["start"])
 
 

@@ -109,3 +109,21 @@ def test_external_mentor_flow_on_the_map(song):
     result = tool("present_analysis", {"presentation": presentation})
     assert result["persisted"] is True
     assert result.get("presented") is not True  # no window in the test: the scene is stored, not shown
+
+
+def test_reanalysis_identity_change_keeps_or_rejects_a_correction():
+    from musiclens_api.studio.composition import _matches
+
+    ref_ = {"anchor": "stem:piano", "keys": ["stem:piano", "mix:yourmt3:0"]}
+
+    def element(*keys):
+        return {"representations": [{"key": key} for key in keys]}
+
+    # Same material, one more transcription after the reanalysis: the correction still applies.
+    assert _matches(element("stem:piano", "mix:yourmt3:0", "mix:basic-pitch"), ref_)
+    # The transcription moved to another element: the anchor still holds half the material.
+    assert _matches(element("stem:piano"), ref_)
+    # The anchor now belongs to other material: never applied to something else (it becomes a conflict).
+    assert not _matches(element("mix:yourmt3:0", "stem:other"), ref_)
+    assert not _matches(element("stem:piano", "stem:a", "stem:b"), {"anchor": "stem:piano",
+                                                                    "keys": ["stem:piano", "stem:x", "stem:y"]})

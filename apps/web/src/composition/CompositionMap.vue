@@ -178,11 +178,11 @@ function onRulerClick(event: MouseEvent): void {
 /** Arrow keys walk the appearances of the focused lane. */
 function onLaneKey(event: KeyboardEvent, lane: Lane): void {
   const count = lane.element.appearances.length
-  if (!count) return
   const current = exploration.elementId === lane.element.id ? exploration.appearance ?? -1 : -1
-  if (event.key === 'ArrowRight') emit('selectElement', lane.element.id, Math.min(count - 1, current + 1))
+  if (event.key === 'Enter' || event.key === ' ') emit('selectElement', lane.element.id, null)
+  else if (!count) return
+  else if (event.key === 'ArrowRight') emit('selectElement', lane.element.id, Math.min(count - 1, current + 1))
   else if (event.key === 'ArrowLeft') emit('selectElement', lane.element.id, Math.max(0, current - 1))
-  else if (event.key === 'Enter' || event.key === ' ') emit('selectElement', lane.element.id, null)
   else return
   event.preventDefault()
 }
