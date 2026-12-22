@@ -14,7 +14,7 @@
   --border-strong: #4a5260;
   --text: #edf0f5;
   --text-2: #9ba5b5;
-  --text-3: #687383;
+  --text-3: #8893a3; /* ≥ 4.6:1 on every panel (WCAG AA for small text) */
 
   /* Interaction */
   --accent: #9b87f5;
@@ -124,7 +124,7 @@
   --border-strong: #a9b0bc;
   --text: #171a20;
   --text-2: #4d5664;
-  --text-3: #7a8494;
+  --text-3: #626c7c; /* ≥ 4.6:1 on white and on the workspace */
   --accent: #6f57e8;
   --accent-strong: #5a43d6;
   --accent-soft: rgb(111 87 232 / 12%);

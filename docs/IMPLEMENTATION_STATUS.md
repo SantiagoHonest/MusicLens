@@ -58,7 +58,7 @@ Leyenda:
 | Modo estudio en 6 pasos con explicación oculta | Implementado | Explicación basada solo en la comparación medida |
 | Acciones Escuchar, Aislar, Comparar y Crear ejercicio | Implementado | En Contexto y Estudio; el chat del mentor no las repite |
 | **MCP** | | |
-| 151 herramientas, 49 prompts y recursos versionados por stdio | Probado | `test_mcp.py` con el cliente del SDK |
+| 174 herramientas y 53 prompts (por introspección), recursos versionados por stdio | Probado | `test_mcp.py` con el cliente del SDK |
 | Streamable HTTP solo en loopback con Bearer | Probado | 401 sin token |
 | Bus de interfaz con sessionId, caducidad y ack; app cerrada → no disponible | Probado | |
 | Conexión manual desde Claude Code | Implementado | `make mcp-config`; no ejecutado para no tocar tu configuración |
@@ -104,6 +104,21 @@ Leyenda:
 | Ejercicio SynthMate desde un descubrimiento y análisis del resultado con la app real | No verificado | Sin un SynthMate real; la compatibilidad del formato `SynthMateExercise` no está verificada |
 | El mentor percibe audio directo | No verificable | Depende del cliente; MusicLens no envía audio por MCP, por eso el acceso por defecto es `unknown` |
 | Cliente MCP real de terceros (Claude Desktop, etc.) recorriendo el flujo completo | No verificado | Se probó con el cliente oficial del SDK por stdio, no con un modelo real |
+| **Rediseño: comprensión musical** | | Detalle en [contratos semánticos](SEMANTIC_CONTRACTS.md) y `docs/redesign/PROGRESS.md` |
+| Navegación por intención (Composición, Voces, Lenguaje, Escucha, Laboratorio) y cinco niveles de detalle | Probado | `composition.spec.ts`; la canción abre en el mapa sin notas |
+| Elementos ≠ pistas: agrupación conservadora, relaciones (unísono, octava, fuga, contenido en mezcla) y certeza | Probado | `test_semantic.py` (caso E), `test_semantic_cases.py` (B, D y límites) |
+| Correcciones de elementos reversibles, persistentes y reconciliadas tras reanálisis, con conflictos | Probado | `test_composition.py` (incluye cambio de identidad) y E2E renombrar + ⌘Z |
+| Mapa de composición con capas opcionales, zoom, teclado y cursor aislado | Probado | E2E (teclado: Intro y flechas sin mover el cursor de reproducción) |
+| Comparación de regiones con escucha A/B y estados con «indeterminado» | Probado | `test_semantic.py`, `test_composition.py`, E2E |
+| Voces: registro, actividad, coexistencia, figura/fondo como interpretación, carácter sonoro | Probado | `test_semantic.py`; vista verificada con «20:17» |
+| Lenguaje: territorio tonal en 4 ponderaciones, armonía sin cruzar N, ideas con notas reales | Probado | `test_semantic.py`; vista verificada con «20:17» |
+| Escucha contextual con una sola instantánea, «Volver al contexto anterior» y «Quedarme aquí» | Probado | E2E (mapa, escena del bus, companion) |
+| Estado ligero en la URL y restauración tras recargar o con Atrás | Probado | `composition.spec.ts` |
+| Escenas del mentor con `view` validado y herramientas MCP semánticas | Probado | `test_composition.py` (flujo de mentor externo), `orchestrator.test.ts` |
+| Laboratorio por pregunta musical con encabezado de contexto y «Volver al mapa» | Probado | E2E `studio.spec.ts`, `composition.spec.ts` |
+| Caso C («20:17») y grabación de 7:07 sin identificar | Implementado | Revisión manual sobre una copia de los datos; la de 7:07 no se renombró ni se tocaron sus metadatos |
+| Validación con SynthMate nativo (caso A) | Bloqueado | No hay proyecto nativo real; fixture conforme al contrato. [Procedimiento](SYNTHMATE_VALIDATION.md) |
+| Contraste WCAG AA del texto terciario en ambos temas | Probado | Medido: ≥ 4,6 : 1 sobre todos los paneles ([sistema de diseño](DESIGN_SYSTEM.md)) |
 
 ## Notas para reanudar
 
