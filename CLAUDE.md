@@ -34,6 +34,8 @@ Especificación completa: [MusicLens_Documento_Maestro.md](MusicLens_Documento_M
   watchers. Sin lógica de negocio en plantillas. Evita `deep: true` salvo justificación comentada.
 - Colores, espacios y radios solo desde `apps/web/src/styles/tokens.scss`.
 - Canvas para timeline, piano roll y mapa; DOM solo para lo visible (bandas de secciones y acordes).
+- Los labs aprovechan el espacio libre del panel: `useLab().fit(alturaBase, max, reservado)` devuelve un multiplicador
+  (≥ 1, con tope) y `--lab-scale` agranda el texto en pantallas grandes. Nunca reduce: en paneles pequeños se hace scroll.
 - Python: funciones pequeñas, `ruff` (línea de 120). Mensajes al usuario en español; errores internos en inglés.
 - Contratos: los modelos Pydantic de `schemas.py` generan `apps/web/src/api/schema.d.ts` (`make types`).
   Regenera los tipos tras cambiar un esquema.

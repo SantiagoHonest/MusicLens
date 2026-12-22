@@ -31,6 +31,7 @@ interface SonorityData {
 interface EvolutionWindow { start: number; end: number; centroidHz: number | null; flatness: number | null; rmsDb: number }
 
 const STRIP_HEIGHT = 56
+const BASE_CANVAS = 220
 const props = defineProps<{ pane: PaneState; index: number }>()
 const lab = useLab()
 const { t } = useI18n()
@@ -96,7 +97,10 @@ function hex(color: string): [number, number, number] {
   return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) || 0) as [number, number, number]
 }
 
-useCanvas(canvas, width, 220, (context, w, h) => {
+/** The detailed reading grows with the free height; the evolution strip and the measurements keep their room. */
+const canvasHeight = computed(() => Math.round(BASE_CANVAS * lab.fit(BASE_CANVAS, 2.2, 340)))
+
+useCanvas(canvas, width, canvasHeight, (context, w, h) => {
   const data = sonority.data.value
   if (!data) return
   if (mode.value === 'spectrogram') drawSpectrogram(context, w, h, data)
@@ -195,7 +199,7 @@ function windowTitle(window: EvolutionWindow): string {
       <p v-if="detail && sonority.data.value && (detail.start > sonority.data.value.start || detail.end < sonority.data.value.end)" class="meta">
         {{ t('studio.sound.detail', { start: detail.start.toFixed(1), end: detail.end.toFixed(1) }) }}
       </p>
-      <canvas ref="canvas" :style="{ width: `${width}px`, height: '220px' }" role="img" :aria-label="t(`studio.modes.${mode}`)" />
+      <canvas ref="canvas" :style="{ width: `${width}px`, height: `${canvasHeight}px` }" role="img" :aria-label="t(`studio.modes.${mode}`)" />
       <p v-if="mode === 'spectrogram' && sonority.data.value" class="meta num axis">
         {{ Math.round(sonority.data.value.spectrogram.minHz) }} Hz – {{ Math.round(sonority.data.value.spectrogram.maxHz) }} Hz · {{ t('studio.sound.logAxis') }}
       </p>

@@ -42,8 +42,10 @@ const voiceLabel = computed(() => {
   return new Map(all.map((voice) => [voice.id, severalLayers ? `${lab.label(voice.trackKey)} · ${voice.label}` : voice.label]))
 })
 const motionKinds = ['parallel', 'similar', 'contrary', 'oblique'] as const
+/** The trajectories grow with the free height; the legend and the pair table keep their room. */
+const canvasHeight = computed(() => Math.round(240 * lab.fit(240, 2, 230)))
 
-useCanvas(canvas, width, 240, (context, w, h) => {
+useCanvas(canvas, width, canvasHeight, (context, w, h) => {
   const all = shownVoices.value.flatMap((voice) => [voice.register.low, voice.register.high])
   if (!all.length) return
   const low = Math.min(...all) - 1
@@ -83,7 +85,7 @@ function pairKey(r: Relationship): string {
     :empty="voices.data.value && !voices.data.value.voices.length ? t('studio.voices.none') : null" @retry="voices.reload"
   >
     <div ref="host" class="flow">
-      <canvas v-show="pane.mode !== 'intervals'" ref="canvas" :style="{ width: `${width}px`, height: '240px' }" role="img" :aria-label="t('studio.voices.aria')" />
+      <canvas v-show="pane.mode !== 'intervals'" ref="canvas" :style="{ width: `${width}px`, height: `${canvasHeight}px` }" role="img" :aria-label="t('studio.voices.aria')" />
       <p class="meta">
         <span class="kind inference">{{ t('studio.kinds.inference') }}</span> {{ t('studio.voices.inferred') }}
         <span class="legend-mark danger" /> {{ t('studio.voices.parallels') }} <span class="legend-mark warning" /> {{ t('studio.voices.crossings') }}

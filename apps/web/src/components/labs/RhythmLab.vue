@@ -6,6 +6,7 @@ import LabFrame from './LabFrame.vue'
 import type { PaneState } from '@/studio/types'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { useLab } from '@/studio/useLab'
+import { fitSquare } from '@/utils/fit'
 
 interface Pattern {
   beatsPerBar: number
@@ -35,6 +36,11 @@ const legend = computed(() => {
   const kinds = subdivisionKinds.value.map((n) => t(n === 3 ? 'studio.rhythm.ternary' : 'studio.rhythm.binary'))
   return t('studio.rhythm.legend', { kind: kinds.join(' / ') || t('studio.rhythm.binary') })
 })
+
+const BASE_STEP = 18
+/** Step cells grow with the free height (capped); the legend and the notice keep their room. */
+const stepHeight = computed(() => BASE_STEP * lab.fit(layers.value.length * (BASE_STEP + 6), 3, 90))
+const circleSize = computed(() => fitSquare(240, lab.paneSize.value.width, lab.paneSize.value.height - 70))
 
 function stepStyle(layer: RhythmLayer, step: number): Record<string, string> {
   const strength = layer.pattern!.strength[step] ?? 0
@@ -90,7 +96,7 @@ function timingOffset(ms: number | null): string {
           </button>
           <div class="steps" :style="{ gridTemplateColumns: `repeat(${layer.pattern!.strength.length}, 1fr)` }">
             <span
-              v-for="(_, step) in layer.pattern!.strength" :key="step" class="step" :class="{ beat: step % layer.pattern!.subdivisions === 0, synco: isSyncopated(layer, step) }"
+              v-for="(_, step) in layer.pattern!.strength" :key="step" class="step" :style="{ height: `${stepHeight}px` }" :class="{ beat: step % layer.pattern!.subdivisions === 0, synco: isSyncopated(layer, step) }"
               :title="stepTitle(layer, step)"
             >
               <i :style="{ ...stepStyle(layer, step), translate: showTiming ? `${timingOffset(layer.pattern!.microtimingMs[step] ?? null)} 0` : '0' }" />
@@ -106,7 +112,7 @@ function timingOffset(ms: number | null): string {
           </span>
         </div>
       </div>
-      <svg v-else width="240" height="240" role="img" :aria-label="t('studio.rhythm.circle')">
+      <svg v-else :width="circleSize" :height="circleSize" viewBox="0 0 240 240" role="img" :aria-label="t('studio.rhythm.circle')">
         <g v-for="(layer, ring) in layers.slice(0, 5)" :key="layer.key" :opacity="lab.faded(layer.key) ? 0.25 : 1">
           <circle v-for="(dot, i) in circleDots(layer, ring)" :key="i" :cx="dot.x" :cy="dot.y" :r="dot.r" :fill="lab.color(layer.key, layer.family)" :fill-opacity="0.2 + dot.on * 0.8" />
         </g>
@@ -119,8 +125,8 @@ function timingOffset(ms: number | null): string {
 <style scoped lang="scss">
 .grid { display: grid; gap: 6px; }
 .row { display: grid; grid-template-columns: 140px 1fr auto; gap: var(--space-2); align-items: center; &.faded { opacity: 0.3; } &.emph .name { color: var(--accent); } }
-.name { display: flex; align-items: center; gap: 6px; overflow: hidden; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; }
+.name { font-size: calc(var(--text-body) * var(--lab-scale, 1)); display: flex; align-items: center; gap: 6px; overflow: hidden; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; cursor: pointer; }
 .steps { display: grid; gap: 2px; }
-.step { position: relative; height: 18px; border-radius: 2px; background: var(--panel-2); &.beat { box-shadow: inset 1px 0 0 var(--border-strong); } i { position: absolute; inset: 3px; border-radius: 2px; } &.synco { outline: 1px dashed var(--accent); outline-offset: -1px; } }
+.step { position: relative; border-radius: 2px; background: var(--panel-2); &.beat { box-shadow: inset 1px 0 0 var(--border-strong); } i { position: absolute; inset: 3px; border-radius: 2px; } &.synco { outline: 1px dashed var(--accent); outline-offset: -1px; } }
 .stats { display: flex; gap: 6px; align-items: center; }
 </style>

@@ -13,7 +13,7 @@ import { timeScale, useLab, useWidth } from '@/studio/useLab'
 import { formatRange, formatTime } from '@/utils/time'
 
 const SCALES = ['macro', 'meso', 'micro'] as const
-const ROW = 22
+const BASE_ROW = 22
 const LABEL_WIDTH = 70
 
 const props = defineProps<{ pane: PaneState; index: number }>()
@@ -32,6 +32,8 @@ const rows = computed(() =>
   visibleScales.value.map((scale) => ({ scale, events: (story.data.value?.events ?? []).filter((e) => e.scale === scale) })),
 )
 const answers = computed(() => story.data.value?.answers ?? null)
+/** Lanes grow a little with the free height; the answers and the event list below keep their room. */
+const ROW = computed(() => BASE_ROW * lab.fit(rows.value.length * (BASE_ROW + 6), 1.6, 380))
 
 function eventWidth(event: StoryEvent): number {
   return event.end === null ? 0 : Math.max(2, x.value(event.end) - x.value(event.time))
@@ -68,7 +70,7 @@ function list(items: string[]): string {
       <template v-if="pane.mode !== 'sections'">
         <svg v-if="width" :width="width" :height="rows.length * (ROW + 6)" role="img" :aria-label="t('story.aria')">
           <g v-for="(row, r) in rows" :key="row.scale" :transform="`translate(0 ${r * (ROW + 6)})`">
-            <text x="0" :y="ROW / 2 + 4" class="name">{{ t(`story.scales.${row.scale}`) }}</text>
+            <text x="0" :y="ROW / 2" class="name">{{ t(`story.scales.${row.scale}`) }}</text>
             <g :transform="`translate(${LABEL_WIDTH} 0)`">
               <rect x="0" y="0" :width="x(wholeSong.end)" :height="ROW" class="lane" />
               <g v-for="event in row.events" :key="event.id" class="hit" @click="choose(event)">
@@ -130,7 +132,7 @@ function list(items: string[]): string {
 .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-2); margin: 0; }
 .answers dt { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .answers dd { margin: 0; }
-.name { fill: var(--text-2); font-size: 10.5px; }
+.name { fill: var(--text-2); font-size: calc(10.5px * var(--lab-scale, 1)); dominant-baseline: central; }
 .lane { fill: var(--panel-2); }
 .span { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 0.5; }
 .span.silence { fill: var(--ws); stroke: var(--text-3); stroke-dasharray: 2 2; }

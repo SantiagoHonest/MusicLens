@@ -28,7 +28,9 @@ const { t } = useI18n()
 const host = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
 const width = useWidth(host)
-const height = 320
+const BASE_HEIGHT = 320
+/** The weave uses the free height of the pane (up to twice its authored height). */
+const height = computed(() => Math.round(BASE_HEIGHT * lab.fit(BASE_HEIGHT, 2, 90)))
 const GUTTER = 44
 
 const voices = useAnalysis<VoicesData>('voices', lab.regionParams)

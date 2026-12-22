@@ -2,12 +2,13 @@
  * What every lab needs: the region it studies, track names and colours, the highlights of the current scene,
  * and user-initiated actions (select, listen, open another lab). Labs stay small by sharing this.
  */
-import { computed, onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch, type InjectionKey, type Ref } from 'vue'
 import type { Range, Track } from '@/api/types'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { fitScale, type PaneSize } from '@/utils/fit'
 import { familyColor, trackColor } from '@/utils/music'
 
 /** Width of an element, kept current with a ResizeObserver (also when the element appears later). */
@@ -22,7 +23,13 @@ export function useWidth(element: Ref<HTMLElement | undefined>): Ref<number> {
   return width
 }
 
+/** Free size of the body of a lab pane: written by LabFrame, provided by LabPane, read by the lab through `fit`. */
+export const LAB_SIZE: InjectionKey<Ref<PaneSize>> = Symbol('labSize')
+const SAFETY_MARGIN = 8
+
 export function useLab() {
+  const paneSize = inject(LAB_SIZE, ref<PaneSize>({ width: 0, height: 0 }))
+
   const song = useSongStore()
   const player = usePlayerStore()
   const workspace = useWorkspaceStore()
@@ -34,6 +41,14 @@ export function useLab() {
   const tracksByKey = computed(() => new Map(song.tracks.map((track) => [track.key, track])))
   const highlightedKeys = computed(() => new Set(studio.highlights.flatMap((item) => item.trackKeys ?? [])))
   const selectedKeys = computed(() => new Set(workspace.selectedTrackKeys))
+
+  /**
+   * Multiplier (1 to `max`) that grows a drawing of `baseHeight` px to the free height of the pane. `reserved` is the
+   * height of everything else in the lab (legends, notes) that must still fit. Never below 1: small panes scroll.
+   */
+  function fit(baseHeight: number, max = 2, reserved = 0): number {
+    return fitScale(baseHeight, paneSize.value.height - reserved - SAFETY_MARGIN, max)
+  }
 
   function round(value: number): number {
     return Math.round(value * 100) / 100
@@ -82,7 +97,7 @@ export function useLab() {
   }
 
   return {
-    song, player, workspace, studio, region, regionParams, label, color, faded, emphasised,
+    song, player, workspace, studio, paneSize, fit, region, regionParams, label, color, faded, emphasised,
     selectTracks, selectRange, listen, openLab,
   }
 }

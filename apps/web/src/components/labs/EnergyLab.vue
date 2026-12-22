@@ -20,7 +20,8 @@ const COLORS: Record<string, string> = {
   harmonicInstability: 'var(--family-harmony)', roughness: 'var(--danger)', registerSpan: 'var(--family-bass)',
   novelty: 'var(--family-counterpoint)', expectation: 'var(--family-voice)',
 }
-const ROW = 34
+const BASE_ROW = 34
+const BASE_COMPOSITE = 140
 const props = defineProps<{ pane: PaneState; index: number }>()
 const lab = useLab()
 const { t } = useI18n()
@@ -34,6 +35,10 @@ const chosen = computed(() => new Set((props.pane.params?.factors as string[] | 
 const factors = computed(() => (energy.data.value?.factors ?? []).filter((f) => !chosen.value.size || chosen.value.has(f.id)))
 const x = computed(() => timeScale(lab.region.value, Math.max(width.value - 130, 10)))
 const effectiveWeights = computed(() => ({ ...(energy.data.value?.composite.weights ?? {}), ...weights.value }))
+
+/** Factor rows and the composite curve grow with the free height; the note and the weights keep their room. */
+const ROW = computed(() => BASE_ROW * lab.fit(factors.value.length * BASE_ROW, 1.8, 70))
+const compositeHeight = computed(() => BASE_COMPOSITE * lab.fit(BASE_COMPOSITE, 3, 110))
 
 function path(values: number[], height: number): string {
   const windows = energy.data.value?.windows ?? []
@@ -54,11 +59,11 @@ function setWeight(id: string, event: Event): void {
     :limitations="energy.limitations.value" @retry="energy.reload"
   >
     <div v-if="energy.data.value" ref="host" class="energy">
-      <svg v-if="width" :width="width" :height="pane.mode === 'composite' ? 140 : factors.length * ROW" role="img" :aria-label="t('studio.energy.aria')">
+      <svg v-if="width" :width="width" :height="pane.mode === 'composite' ? compositeHeight : factors.length * ROW" role="img" :aria-label="t('studio.energy.aria')">
         <template v-if="pane.mode !== 'composite'">
           <g v-for="(factor, row) in factors" :key="factor.id" :transform="`translate(0 ${row * ROW})`">
-            <text x="0" y="14" class="name">{{ factor.label }}</text>
-            <text x="0" y="26" class="kind-text">{{ t(`studio.kinds.${factor.kind}`) }}</text>
+            <text x="0" :y="ROW * 0.42" class="name">{{ factor.label }}</text>
+            <text x="0" :y="ROW * 0.78" class="kind-text">{{ t(`studio.kinds.${factor.kind}`) }}</text>
             <g transform="translate(130 2)">
               <rect x="0" y="0" :width="x(lab.region.value.end)" :height="ROW - 6" class="bg" />
               <rect v-for="item in lab.studio.highlights" :key="`${row}-${item.start}`" :x="x(item.start)" y="0" :width="Math.max(2, x(item.end) - x(item.start))" :height="ROW - 6" class="peak" />
@@ -67,9 +72,9 @@ function setWeight(id: string, event: Event): void {
           </g>
         </template>
         <g v-else transform="translate(130 4)">
-          <rect v-for="item in lab.studio.highlights" :key="`h${item.start}`" :x="x(item.start)" y="0" :width="Math.max(2, x(item.end) - x(item.start))" height="128" class="mark" />
-          <rect v-for="peak in energy.data.value.peaks" :key="peak.start" :x="x(peak.start)" y="0" :width="Math.max(2, x(peak.end) - x(peak.start))" height="128" class="peak" />
-          <path :d="path(energy.data.value.composite.values, 128)" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <rect v-for="item in lab.studio.highlights" :key="`h${item.start}`" :x="x(item.start)" y="0" :width="Math.max(2, x(item.end) - x(item.start))" :height="compositeHeight - 12" class="mark" />
+          <rect v-for="peak in energy.data.value.peaks" :key="peak.start" :x="x(peak.start)" y="0" :width="Math.max(2, x(peak.end) - x(peak.start))" :height="compositeHeight - 12" class="peak" />
+          <path :d="path(energy.data.value.composite.values, compositeHeight - 12)" fill="none" stroke="var(--accent)" stroke-width="2" />
         </g>
       </svg>
       <p class="meta">{{ energy.data.value.composite.note }}</p>
@@ -87,8 +92,8 @@ function setWeight(id: string, event: Event): void {
 
 <style scoped lang="scss">
 .energy { display: grid; gap: var(--space-2); }
-.name { fill: var(--text); font-size: 11px; }
-.kind-text { fill: var(--text-3); font-size: 9.5px; }
+.name { fill: var(--text); font-size: calc(11px * var(--lab-scale, 1)); }
+.kind-text { fill: var(--text-3); font-size: calc(9.5px * var(--lab-scale, 1)); }
 .bg { fill: var(--panel-2); }
 .peak { fill: var(--highlight); }
 .mark { fill: none; stroke: var(--accent); stroke-dasharray: 3 2; }

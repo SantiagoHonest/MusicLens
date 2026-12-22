@@ -20,7 +20,8 @@ import { formatRange, formatTime, snapToBeat } from '@/utils/time'
 const props = withDefaults(defineProps<{ aligned?: boolean }>(), { aligned: true })
 
 const KEYS_WIDTH = 44
-const ROW = 9
+const BASE_ROW = 9
+const MAX_ROW = 22
 const EDGE = 5
 const song = useSongStore()
 const workspace = useWorkspaceStore()
@@ -32,6 +33,9 @@ const editing = ref(false)
 const quantized = ref(false)
 const selectedId = ref<string | null>(null)
 const hoveredId = ref<string | null>(null)
+/** Row height: fixed under the timeline; inside a lab the rows grow to fill the free height. */
+const rowHeight = ref(BASE_ROW)
+const extraRows = ref(0)
 const drag = ref<{ note: Note; start: number; end: number; pitch: number } | null>(null)
 
 const tracksWithNotes = computed(() => song.tracks.filter((track) => song.notes.get(track.key)?.length || track.kind !== 'audio'))
@@ -39,13 +43,19 @@ const track = computed(() =>
   song.tracks.find((item) => item.key === workspace.detailTrackKey && song.notes.has(item.key)) ?? tracksWithNotes.value.find((item) => !item.isDrum && song.notes.get(item.key)?.length) ?? tracksWithNotes.value[0] ?? null,
 )
 const notes = computed(() => (track.value ? song.notes.get(track.value.key) ?? [] : []))
-const range = computed(() => {
+/** Pitches the track uses, with a margin; when the lab is taller than that, `extraRows` shows more keys around it. */
+const usedRange = computed(() => {
   if (!notes.value.length) return { low: 48, high: 84 }
   const pitches = notes.value.map((note) => note.pitch)
   return { low: Math.max(0, Math.min(...pitches) - 4), high: Math.min(127, Math.max(...pitches) + 4) }
 })
+const usedRows = computed(() => usedRange.value.high - usedRange.value.low + 1)
+const range = computed(() => ({
+  low: Math.max(0, usedRange.value.low - Math.floor(extraRows.value / 2)),
+  high: Math.min(127, usedRange.value.high + Math.ceil(extraRows.value / 2)),
+}))
 const rows = computed(() => range.value.high - range.value.low + 1)
-const height = computed(() => rows.value * ROW)
+const height = computed(() => rows.value * rowHeight.value)
 const laneWidth = computed(() => workspace.laneWidth)
 const width = computed(() => laneWidth.value + KEYS_WIDTH)
 const visibleNotes = computed(() => notes.value.filter((note) => note.end > workspace.viewStart && note.start < workspace.viewEnd))
@@ -67,7 +77,7 @@ const tableRows = computed(() =>
 )
 
 function yOf(pitch: number): number {
-  return (range.value.high - pitch) * ROW
+  return (range.value.high - pitch) * rowHeight.value
 }
 
 function xOf(time: number): number {
@@ -86,12 +96,12 @@ function drawKeys(context: CanvasRenderingContext2D, w: number): void {
   for (let pitch = range.value.low; pitch <= range.value.high; pitch++) {
     const y = yOf(pitch)
     context.fillStyle = cssColor(isBlackKey(pitch) ? '--panel' : '--surface')
-    context.fillRect(0, y, w, ROW)
+    context.fillRect(0, y, w, rowHeight.value)
     if (pitch % 12 === 0) {
       context.fillStyle = cssColor('--grid-strong')
-      context.fillRect(0, y + ROW - 1, w, 1)
+      context.fillRect(0, y + rowHeight.value - 1, w, 1)
       context.fillStyle = cssColor('--text-2')
-      context.fillText(pitchName(pitch), 4, y + ROW - 1)
+      context.fillText(pitchName(pitch), 4, y + rowHeight.value - 1)
     }
   }
   context.fillStyle = cssColor('--border')
@@ -107,7 +117,7 @@ function drawBeats(context: CanvasRenderingContext2D, h: number): void {
 }
 
 useCanvas(canvas, width, height, (context, w, h) => {
-  context.font = '9px -apple-system, system-ui, sans-serif'
+  context.font = `${Math.max(9, Math.min(12, rowHeight.value - 1))}px -apple-system, system-ui, sans-serif`
   drawKeys(context, w)
   drawBeats(context, h)
   const color = cssColor(track.value ? trackColor(track.value) : familyColor(null))
@@ -116,12 +126,12 @@ useCanvas(canvas, width, height, (context, w, h) => {
     const x = xOf(view.start)
     context.globalAlpha = note.confidence == null ? 0.9 : 0.4 + 0.55 * note.confidence
     context.fillStyle = note.corrected ? cssColor('--accent') : color
-    context.fillRect(x, yOf(view.pitch) + 1, Math.max(2, xOf(view.end) - x - 1), ROW - 2)
+    context.fillRect(x, yOf(view.pitch) + 1, Math.max(2, xOf(view.end) - x - 1), rowHeight.value - 2)
     if (note.id === selectedId.value) {
       context.globalAlpha = 1
       context.strokeStyle = cssColor('--focus')
       context.lineWidth = 2
-      context.strokeRect(x - 1, yOf(view.pitch), Math.max(2, xOf(view.end) - x) + 1, ROW)
+      context.strokeRect(x - 1, yOf(view.pitch), Math.max(2, xOf(view.end) - x) + 1, rowHeight.value)
     }
   }
   context.globalAlpha = 1
@@ -137,7 +147,7 @@ useCanvas(canvas, width, height, (context, w, h) => {
 function pointerPosition(event: MouseEvent): { time: number; pitch: number; x: number } {
   const box = canvas.value!.getBoundingClientRect()
   const x = event.clientX - box.left - KEYS_WIDTH
-  const pitch = range.value.high - Math.floor((event.clientY - box.top) / ROW)
+  const pitch = range.value.high - Math.floor((event.clientY - box.top) / rowHeight.value)
   return { time: workspace.xToTime(x), pitch, x }
 }
 
@@ -237,7 +247,12 @@ async function centreRegister(): Promise<void> {
 let observer: ResizeObserver | null = null
 
 function measureOwnWidth(): void {
-  if (scroller.value) workspace.laneWidth = Math.max(200, scroller.value.clientWidth - KEYS_WIDTH)
+  if (!scroller.value) return
+  workspace.laneWidth = Math.max(200, scroller.value.clientWidth - KEYS_WIDTH)
+  // Taller lab than the register needs: first make the rows taller (capped), then show more keys instead of empty space.
+  const height = scroller.value.clientHeight
+  rowHeight.value = Math.max(BASE_ROW, Math.min(MAX_ROW, Math.floor(height / usedRows.value)))
+  extraRows.value = Math.max(0, Math.floor(height / rowHeight.value) - usedRows.value)
 }
 
 onMounted(centreRegister)
@@ -251,6 +266,10 @@ watch(scroller, (element) => {
   measureOwnWidth()
 })
 watch(() => track.value?.key, centreRegister)
+// A track with another register needs another row height.
+watch(usedRows, () => {
+  if (!props.aligned) measureOwnWidth()
+})
 </script>
 
 <template>

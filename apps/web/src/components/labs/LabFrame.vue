@@ -1,11 +1,13 @@
 <script setup lang="ts">
 /** Common frame of a lab: title, question, modes, loading/error states, findings and limitations. */
-import { computed, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Finding, PaneState } from '@/studio/types'
 import { isUnmetRequirement } from '@/studio/useAnalysis'
+import { LAB_SIZE } from '@/studio/useLab'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { textScale, type PaneSize } from '@/utils/fit'
 import { formatRange } from '@/utils/time'
 
 const props = defineProps<{
@@ -23,11 +25,25 @@ const workspace = useWorkspaceStore()
 const { t } = useI18n()
 
 const showNotes = ref(false)
+const bodyElement = ref<HTMLElement>()
+// Free size of the body, shared with the lab so its drawing can use the space; text grows on big panes.
+const paneSize = inject(LAB_SIZE, ref<PaneSize>({ width: 0, height: 0 }))
+const bodyStyle = computed(() => ({ '--lab-scale': String(textScale(paneSize.value)) }))
 
 const spec = computed(() => studio.visualization(props.pane.visualization))
 const modes = computed(() => spec.value?.modes ?? [])
 const findingList = computed(() => props.findings ?? [])
 const limitationList = computed(() => props.limitations ?? [])
+
+const sizeObserver = new ResizeObserver(([entry]) => {
+  if (!entry) return
+  paneSize.value = { width: Math.floor(entry.contentRect.width), height: Math.floor(entry.contentRect.height) }
+})
+watch(bodyElement, (current, previous) => {
+  if (previous) sizeObserver.unobserve(previous)
+  if (current) sizeObserver.observe(current)
+}, { immediate: true, flush: 'post' })
+onBeforeUnmount(() => sizeObserver.disconnect())
 
 function setMode(mode: string): void {
   studio.updatePane(props.index, { mode })
@@ -63,7 +79,7 @@ function findingRange(finding: Finding): string {
       </div>
     </header>
 
-    <div class="body scroll">
+    <div ref="bodyElement" class="body scroll" :style="bodyStyle">
       <div v-if="error && isUnmetRequirement(error)" class="empty-state">
         <p class="meta" role="status">{{ error }}</p>
       </div>

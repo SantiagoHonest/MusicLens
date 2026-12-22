@@ -26,7 +26,7 @@ const { t } = useI18n()
 
 const host = ref<HTMLElement>()
 const width = useWidth(host)
-const LANE = 18
+const BASE_LANE = 18
 const ALL_LANES = ['sections', 'harmony', 'activity', 'density', 'energy', 'novelty', 'events']
 
 const layers = useAnalysis<LayersData>('layers', lab.regionParams)
@@ -34,7 +34,7 @@ const energy = useAnalysis<EnergyData>('energy', lab.regionParams)
 
 const lanes = computed(() => {
   const chosen = props.pane.params?.lanes as string[] | undefined
-  return chosen?.length ? ALL_LANES.filter((lane) => chosen.includes(lane)) : ALL_LANES
+  return chosen?.length ? ALL_LANES.filter((name) => chosen.includes(name)) : ALL_LANES
 })
 const x = computed(() => timeScale(lab.region.value, Math.max(width.value - 120, 10)))
 const sections = computed(() => lab.song.sections.filter((s) => s.end > lab.region.value.start && s.start < lab.region.value.end))
@@ -58,11 +58,21 @@ function curve(values: number[], windows: [number, number][], height: number, ma
   }).join(' ')
 }
 
-function laneTop(name: string): number {
+/** Top of a lane for a given lane height: the activity lane holds one tighter row per layer. */
+function laneTopFor(name: string, size: number): number {
   const fixed = lanes.value.indexOf(name)
   const activityIndex = lanes.value.indexOf('activity')
   const layerRows = layers.data.value?.layers.length ?? 0
-  return fixed * (LANE + 6) + (activityIndex >= 0 && fixed > activityIndex ? (layerRows - 1) * (LANE - 4) : 0)
+  return fixed * (size + 6) + (activityIndex >= 0 && fixed > activityIndex ? (layerRows - 1) * (size - 4) : 0)
+}
+
+/** The lanes grow together to use the pane's free height (capped), so detail stays proportional. */
+const lane = computed(() => BASE_LANE * lab.fit(laneTopFor('events', BASE_LANE) + BASE_LANE * 2 + 8, 2.8))
+const layerStep = computed(() => lane.value - 4)
+const totalHeight = computed(() => laneTop('events') + lane.value * 2 + 8)
+
+function laneTop(name: string): number {
+  return laneTopFor(name, lane.value)
 }
 
 function reload(): void {
@@ -77,66 +87,66 @@ function reload(): void {
     :error="layers.error.value ?? energy.error.value" :findings="findings" :limitations="limitations" @retry="reload"
   >
     <div ref="host" class="xray">
-      <svg v-if="width" :width="width" :height="laneTop('events') + LANE * 2 + 8" role="img" :aria-label="t('studio.xray.aria')">
+      <svg v-if="width" :width="width" :height="totalHeight" role="img" :aria-label="t('studio.xray.aria')">
         <g transform="translate(120 0)">
           <template v-if="lanes.includes('sections')">
             <g :transform="`translate(0 ${laneTop('sections')})`">
               <g v-for="section in sections" :key="section.id" class="hit" @click="lab.selectRange(section)">
-                <rect :x="x(section.start)" :width="Math.max(2, x(section.end) - x(section.start) - 2)" :height="LANE" rx="3" class="section" />
-                <text :x="x(section.start) + 6" :y="13" class="label-text">{{ section.label }}</text>
+                <rect :x="x(section.start)" :width="Math.max(2, x(section.end) - x(section.start) - 2)" :height="lane" rx="3" class="section" />
+                <text :x="x(section.start) + 6" :y="lane / 2" class="label-text">{{ section.label }}</text>
               </g>
             </g>
           </template>
           <template v-if="lanes.includes('harmony')">
             <g :transform="`translate(0 ${laneTop('harmony')})`">
               <g v-for="chord in chords" :key="chord.id">
-                <rect :x="x(chord.start)" :width="Math.max(1, x(chord.end) - x(chord.start) - 1)" :height="LANE" class="chord" />
-                <text v-if="x(chord.end) - x(chord.start) > 26" :x="x(chord.start) + 3" :y="13" class="label-text mono">{{ prettyChord(chord.label) }}</text>
+                <rect :x="x(chord.start)" :width="Math.max(1, x(chord.end) - x(chord.start) - 1)" :height="lane" class="chord" />
+                <text v-if="x(chord.end) - x(chord.start) > 26" :x="x(chord.start) + 3" :y="lane / 2" class="label-text mono">{{ prettyChord(chord.label) }}</text>
               </g>
             </g>
           </template>
           <template v-if="lanes.includes('activity') && layers.data.value">
             <g
-              v-for="(layer, row) in layers.data.value.layers" :key="layer.key" :transform="`translate(0 ${laneTop('activity') + row * (LANE - 4)})`"
+              v-for="(layer, row) in layers.data.value.layers" :key="layer.key" :transform="`translate(0 ${laneTop('activity') + row * layerStep})`"
               class="hit" :opacity="lab.faded(layer.key) ? 0.25 : 1" @click="lab.selectTracks([layer.key])"
             >
               <rect
                 v-for="(value, i) in layer.activity" :key="i" :x="windowRect(layers.data.value.windows[i]!).x" :width="windowRect(layers.data.value.windows[i]!).w"
-                :height="LANE - 6" rx="2" :fill="lab.color(layer.key, layer.family)" :fill-opacity="0.08 + value * 0.85"
+                :height="lane - 6" rx="2" :fill="lab.color(layer.key, layer.family)" :fill-opacity="0.08 + value * 0.85"
               />
-              <rect v-if="lab.emphasised(layer.key)" x="-4" :width="x(lab.region.value.end) + 8" :height="LANE - 5" class="emph" />
+              <rect v-if="lab.emphasised(layer.key)" x="-4" :width="x(lab.region.value.end) + 8" :height="lane - 5" class="emph" />
             </g>
           </template>
           <g v-if="lanes.includes('density') && layers.data.value" :transform="`translate(0 ${laneTop('density')})`">
-            <path :d="curve(layers.data.value.density, layers.data.value.windows, LANE, maxDensity)" class="line density" />
+            <path :d="curve(layers.data.value.density, layers.data.value.windows, lane, maxDensity)" class="line density" />
           </g>
           <g v-if="lanes.includes('energy') && energy.data.value" :transform="`translate(0 ${laneTop('energy')})`">
-            <path :d="curve(energy.data.value.composite.values, energy.data.value.windows, LANE)" class="line energy" />
+            <path :d="curve(energy.data.value.composite.values, energy.data.value.windows, lane)" class="line energy" />
           </g>
           <g v-if="lanes.includes('novelty') && energy.data.value" :transform="`translate(0 ${laneTop('novelty')})`">
-            <path :d="curve(novelty, energy.data.value.windows, LANE)" class="line novelty" />
+            <path :d="curve(novelty, energy.data.value.windows, lane)" class="line novelty" />
           </g>
           <g v-if="lanes.includes('events')" :transform="`translate(0 ${laneTop('events')})`">
             <g v-for="event in events" :key="event.id" class="hit" @click="lab.player.seek(event.time)">
               <title>{{ event.description }}</title>
-              <line :x1="x(event.time)" :x2="x(event.time)" y1="0" :y2="LANE" class="event" :class="event.type" />
+              <line :x1="x(event.time)" :x2="x(event.time)" y1="0" :y2="lane" class="event" :class="event.type" />
             </g>
           </g>
           <g v-for="item in lab.studio.highlights" :key="`${item.start}-${item.label}`">
-            <rect :x="x(item.start)" :width="Math.max(2, x(item.end) - x(item.start))" y="0" :height="laneTop('events') + LANE" class="highlight" />
+            <rect :x="x(item.start)" :width="Math.max(2, x(item.end) - x(item.start))" y="0" :height="laneTop('events') + lane" class="highlight" />
           </g>
-          <line :x1="x(lab.player.position)" :x2="x(lab.player.position)" y1="0" :y2="laneTop('events') + LANE" class="playhead" />
+          <line :x1="x(lab.player.position)" :x2="x(lab.player.position)" y1="0" :y2="laneTop('events') + lane" class="playhead" />
         </g>
         <g class="names">
-          <text v-if="lanes.includes('sections')" x="0" :y="laneTop('sections') + 13">{{ t('studio.xray.sections') }}</text>
-          <text v-if="lanes.includes('harmony')" x="0" :y="laneTop('harmony') + 13">{{ t('studio.xray.harmony') }}</text>
+          <text v-if="lanes.includes('sections')" x="0" :y="laneTop('sections') + lane / 2">{{ t('studio.xray.sections') }}</text>
+          <text v-if="lanes.includes('harmony')" x="0" :y="laneTop('harmony') + lane / 2">{{ t('studio.xray.harmony') }}</text>
           <template v-if="lanes.includes('activity') && layers.data.value">
-            <text v-for="(layer, row) in layers.data.value.layers" :key="layer.key" x="0" :y="laneTop('activity') + row * (LANE - 4) + 10"><title>{{ lab.label(layer.key) }}</title>{{ shorten(lab.label(layer.key), 16) }}</text>
+            <text v-for="(layer, row) in layers.data.value.layers" :key="layer.key" x="0" :y="laneTop('activity') + row * layerStep + (lane - 6) / 2"><title>{{ lab.label(layer.key) }}</title>{{ shorten(lab.label(layer.key), 16) }}</text>
           </template>
-          <text v-if="lanes.includes('density')" x="0" :y="laneTop('density') + 13">{{ t('studio.xray.density') }}</text>
-          <text v-if="lanes.includes('energy')" x="0" :y="laneTop('energy') + 13">{{ t('studio.xray.energy') }}</text>
-          <text v-if="lanes.includes('novelty')" x="0" :y="laneTop('novelty') + 13">{{ t('studio.xray.novelty') }}</text>
-          <text v-if="lanes.includes('events')" x="0" :y="laneTop('events') + 13">{{ t('studio.xray.events') }}</text>
+          <text v-if="lanes.includes('density')" x="0" :y="laneTop('density') + lane / 2">{{ t('studio.xray.density') }}</text>
+          <text v-if="lanes.includes('energy')" x="0" :y="laneTop('energy') + lane / 2">{{ t('studio.xray.energy') }}</text>
+          <text v-if="lanes.includes('novelty')" x="0" :y="laneTop('novelty') + lane / 2">{{ t('studio.xray.novelty') }}</text>
+          <text v-if="lanes.includes('events')" x="0" :y="laneTop('events') + lane / 2">{{ t('studio.xray.events') }}</text>
         </g>
       </svg>
     </div>
@@ -145,7 +155,7 @@ function reload(): void {
 
 <style scoped lang="scss">
 .xray { width: 100%; }
-.names text, .label-text { fill: var(--text-2); font-size: 10.5px; }
+.names text, .label-text { fill: var(--text-2); font-size: calc(10.5px * var(--lab-scale, 1)); dominant-baseline: central; }
 .label-text { fill: var(--text); pointer-events: none; }
 .section { fill: var(--raised); stroke: var(--border); }
 .chord { fill: var(--panel-2); stroke: var(--grid-strong); }

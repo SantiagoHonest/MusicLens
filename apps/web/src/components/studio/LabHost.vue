@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LAB_COMPONENTS } from '@/components/labs/registry'
+import LabPane from '@/components/studio/LabPane.vue'
 import { useStudioStore } from '@/stores/studio'
 
 const studio = useStudioStore()
@@ -17,9 +18,9 @@ const layoutClass = computed(() => (panes.value.length > 1 ? studio.split : 'sin
     <div v-if="!panes.length" class="empty-state">
       <p>{{ t('studio.host.empty') }}</p>
     </div>
-    <div v-for="(pane, index) in panes" :key="`${index}-${pane.visualization}`" class="pane">
+    <LabPane v-for="(pane, index) in panes" :key="`${index}-${pane.visualization}`">
       <component :is="LAB_COMPONENTS[pane.visualization]" :pane="pane" :index="index" />
-    </div>
+    </LabPane>
   </div>
 </template>
 
@@ -28,6 +29,5 @@ const layoutClass = computed(() => (panes.value.length > 1 ? studio.split : 'sin
 .host.single { grid-template: 1fr / 1fr; }
 .host.horizontal { grid-template: 1fr / 1fr 1fr; }
 .host.vertical { grid-template: 1fr 1fr / 1fr; }
-.pane { min-width: 0; min-height: 0; }
 @media (width < 1100px) { .host.horizontal { grid-template: 1fr 1fr / 1fr; } }
 </style>
