@@ -10,7 +10,8 @@ STUDIO = [a.id for a in analyzers.ANALYZERS.values() if a.kind == "studio" and a
 
 
 # Candidate checks need the candidate they are asked about.
-CANDIDATES = {"tempo-check": {"bpm": 110}, "key-check": {"key": "A menor"}}
+CANDIDATES = {"tempo-check": {"bpm": 110}, "key-check": {"key": "A menor"},
+              "composition-compare": {"aStart": 0, "aEnd": 4, "bStart": 4, "bEnd": 8}}
 
 
 def run(song_id: str, analyzer: str, params: dict | None = None) -> dict:

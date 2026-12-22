@@ -5,6 +5,7 @@
  */
 import { api } from '@/api/client'
 import { useExperimentsStore } from '@/stores/experiments'
+import { useExplorationStore } from '@/stores/exploration'
 import { useListeningStore } from '@/stores/listening'
 import { useLearningStore } from '@/stores/learning'
 import { usePlayerStore } from '@/stores/player'
@@ -62,6 +63,7 @@ function applyMix(mix: NonNullable<Presentation['mix']>): Args {
 export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
   const { studio, workspace, player, experiments } = stores()
   const applied: Args = {}
+  useExplorationStore().begin(scene.title, 'scene')
   studio.pushScene(scene.title)
   studio.currentScene = {
     id: scene.id ?? null, title: scene.title, objective: scene.objective ?? '',
@@ -111,7 +113,11 @@ export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
 export function restoreScene(): CommandOutcome {
   const { studio, listening } = stores()
   listening.clear()
-  return studio.restoreScene() ? ok({ restored: true }) : fail('No hay ninguna escena anterior que restaurar.')
+  const exploration = useExplorationStore()
+  const restored = studio.restoreScene()
+  // The scene stack restores the layout; the exploration snapshot restores mix, position and navigation too.
+  if (exploration.temporary?.kind === 'scene') void exploration.restore({ resume: false })
+  return restored ? ok({ restored: true }) : fail('No hay ninguna escena anterior que restaurar.')
 }
 
 // --- Single commands ----------------------------------------------------------------------------

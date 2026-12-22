@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Metronome, Pause, Play, Repeat, SkipBack, SkipForward, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
+import { Metronome, Pause, Undo2, Play, Repeat, SkipBack, SkipForward, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RATES } from '@/audio/engine'
 import { neighbour } from '@/studio/attention'
 import { useCompanionStore } from '@/stores/companion'
+import { useExplorationStore } from '@/stores/exploration'
 import { usePlayerStore, type Listening } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -14,6 +15,7 @@ const player = usePlayerStore()
 const song = useSongStore()
 const workspace = useWorkspaceStore()
 const companion = useCompanionStore()
+const exploration = useExplorationStore()
 const { t } = useI18n()
 
 const bar = computed(() => (song.hasBars ? barPosition(song.beats, player.position) : null))
@@ -45,6 +47,13 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
           <SkipForward :size="14" />
         </button>
       </template>
+    </div>
+
+    <div v-if="exploration.temporary" class="group return" role="group" :aria-label="exploration.temporary.label">
+      <button class="btn small" data-testid="return-context" :title="t('focus.returnHint', { label: exploration.temporary.label })" @click="exploration.restore()">
+        <Undo2 :size="14" /> {{ t('focus.return') }}
+      </button>
+      <button class="btn quiet small" :title="t('focus.keepHint')" @click="exploration.keep()">{{ t('focus.keep') }}</button>
     </div>
 
     <output class="clock" :aria-label="t('transport.position')">
@@ -104,6 +113,11 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
 </template>
 
 <style scoped lang="scss">
+.return {
+  flex: none;
+  gap: 4px;
+}
+
 .transport {
   display: flex;
   align-items: center;

@@ -627,6 +627,35 @@ def _register_candidate_checks() -> None:
 
 _register_candidate_checks()
 
+def _register_composition() -> None:
+    """The semantic reading for the main views. It reads other analyzers, hence the late import."""
+    from .composition import run_composition, run_composition_compare
+
+    ANALYZERS["composition"] = Analyzer(
+        "composition", "development", "¿Cómo está construida la pieza: qué elementos, ideas y regiones la forman?",
+        ("tracks", "notes", "activity", "sections", "motifs", "beats", "features"),
+        "Agrupación conservadora de representaciones en elementos, regiones por idea y capas, ideas sin duplicados "
+        "técnicos y acontecimientos filtrados",
+        ("elements", "relations", "regions", "ideas", "events", "meter"),
+        ("Los elementos son una lectura: tus correcciones la ajustan sin tocar el análisis original",),
+        ("composition-map",), "2", dependencies=("energy",), run=run_composition,
+    )
+    ANALYZERS["composition-compare"] = Analyzer(
+        "composition-compare", "development", "¿Qué permanece, aparece, desaparece, regresa o cambia entre dos regiones?",
+        ("notes", "activity"),
+        "Presencia por elemento en cada región y, si suena en ambas, densidad, registro central y alturas medidos "
+        "sobre sus propias notas",
+        ("elements", "energy"),
+        ("Sin cambio medible no significa sin transformación: el sonido y la articulación no se miden aquí",),
+        ("composition-compare",), "1", dependencies=("composition",),
+        parameters={"aStart": "Inicio de A (s)", "aEnd": "Fin de A (s)", "bStart": "Inicio de B (s)",
+                    "bEnd": "Fin de B (s)"},
+        run=run_composition_compare,
+    )
+
+
+_register_composition()
+
 # Dimensions named in the specification that are served by an analyzer with another id.
 DIMENSION_ALIASES = {"tension": "energy", "density": "layers", "sound": "sonority", "anatomy": "anatomy"}
 

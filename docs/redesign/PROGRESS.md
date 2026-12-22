@@ -19,9 +19,9 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 | Fase | Estado | Notas |
 |---|---|---|
 | 1 · Auditoría y propuesta | Hecha | Aprobada |
-| 2 · Flujo vertical | En curso | |
-| 3 · Semántica | Pendiente | |
-| 4 · Horizontal | Pendiente | |
+| 2 · Flujo vertical | Hecha | Intenciones, mapa SVG, inspector, escucha enfocada, niveles 4–5, URL, «Volver al contexto anterior». Verificado con «20:17» en una instancia aparte sobre una copia de los datos |
+| 3 · Semántica | Núcleo hecho | Motor `semantic/` (17 pruebas), analizador `composition` v2, correcciones `element.*` con conflictos (pruebas de API). Falta: fixture de reanálisis |
+| 4 · Horizontal | En curso | Analizador `composition-compare` y comparación A/B hechos; capas opcionales reales. Falta: ajuste de densidad de acontecimientos |
 | 5 · Vertical | Pendiente | |
 | 6 · Lenguaje y sonido | Pendiente | |
 | 7 · Aprendizaje y MCP | Pendiente | |
@@ -32,6 +32,13 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 
 - El orden se adapta: el modelo semántico (fase 3) es una dependencia del flujo vertical, así que se construye su
   núcleo primero, en el motor y con pruebas sin pesos. La fase 2 lo consume.
+
+- Las pruebas visuales con canciones reales no tocan la base de datos del usuario: se copia la base (`.backup`), los
+  proyectos y la caché de la canción a la carpeta temporal de la sesión y se arranca otra instancia en el puerto 8790.
+  La instancia del usuario (8765) no se toca.
+- `listening.remember/restore` y la pila de escenas se unifican en la instantánea de exploración
+  (`stores/exploration.ts`). Pendiente: el Focus del companion (fase 7) aún guarda su propia instantánea.
+- Voces y Lenguaje muestran, hasta las fases 5–6, accesos reales a los labs que responden esa pregunta.
 
 ## Bloqueos reales
 

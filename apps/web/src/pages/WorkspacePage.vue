@@ -5,6 +5,9 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Chord, Section } from '@/api/types'
 import ResizeHandle from '@/components/common/ResizeHandle.vue'
+import CompositionView from '@/composition/CompositionView.vue'
+import IntentBridge from '@/composition/IntentBridge.vue'
+import IntentNav from '@/components/workspace/IntentNav.vue'
 import LiveLayers from '@/components/connect/LiveLayers.vue'
 import LiveStudioBar from '@/components/connect/LiveStudioBar.vue'
 import LabHost from '@/components/studio/LabHost.vue'
@@ -27,6 +30,9 @@ import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
 import { useShortcuts } from '@/composables/useShortcuts'
 import { useWidth } from '@/studio/useLab'
 import { useUiBridge } from '@/composables/useUiBridge'
+import { useExplorationUrl } from '@/composables/useExplorationUrl'
+import { useCompositionStore } from '@/stores/composition'
+import { useExplorationStore } from '@/stores/exploration'
 import { useExperimentsStore } from '@/stores/experiments'
 import { useLibraryStore } from '@/stores/library'
 import { useListeningStore } from '@/stores/listening'
@@ -48,6 +54,8 @@ const experiments = useExperimentsStore()
 const listening = useListeningStore()
 const notebook = useNotebookStore()
 const companion = useCompanionStore()
+const exploration = useExplorationStore()
+const composition = useCompositionStore()
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
@@ -70,6 +78,9 @@ const isLive = computed(() => studio.currentWorkspace?.kind === 'live' && song.p
 const isListen = computed(() => studio.currentWorkspace?.kind === 'listen')
 
 useUiBridge()
+const explorationUrl = useExplorationUrl()
+/** The studio column (rail, labs, timeline) belongs to the lab and to learning; the other intents have their views. */
+const showsStudio = computed(() => exploration.intent === 'lab' || exploration.intent === 'learn')
 
 async function load(): Promise<void> {
   loaded.value = false
@@ -77,8 +88,12 @@ async function load(): Promise<void> {
   player.resetForSong()
   workspace.resetForSong()
   companion.reset()
+  composition.reset()
   try {
     await Promise.all([song.open(props.id), studio.openProject(props.id)])
+    exploration.reset()
+    explorationUrl.apply()
+    void composition.load()
     loaded.value = true
     notebook.openPending(props.id).catch((error: Error) => console.warn('Notebook entry was not reopened', error.message))
     openRequestedTool()
@@ -145,6 +160,7 @@ useShortcuts({
   },
   l: () => void loopSelection(),
   escape: () => {
+    exploration.clearSelection()
     workspace.select(null)
     studio.clearHighlights()
     studio.focus = null
@@ -194,10 +210,14 @@ watch(() => job.value?.status, (status, previous) => {
     <TransportBar />
     <AnalysisBanner @retry="retry" @analyse="analysing = true" />
     <TourInvite />
+    <IntentNav />
 
     <div class="body">
-      <WorkspaceRail v-if="!compact" />
-      <div v-if="!studio.isTimelineWorkspace" class="center studio">
+      <CompositionView v-if="exploration.intent === 'composition'" />
+      <IntentBridge v-else-if="exploration.intent === 'voices' || exploration.intent === 'language'" :intent="exploration.intent" />
+      <WorkspaceRail v-if="!compact && exploration.intent === 'lab'" />
+      <template v-if="!showsStudio" />
+      <div v-else-if="!studio.isTimelineWorkspace" class="center studio">
         <div class="viewbar">
           <strong class="panel-title">{{ t(`studio.workspaces.${studio.workspaceId}`) }}</strong>
           <span v-if="studio.currentScene" class="chip">{{ studio.currentScene.title }}</span>
