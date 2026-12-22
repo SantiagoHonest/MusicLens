@@ -1308,6 +1308,7 @@ export default {
       elements: '{main} elementos principales y {secondary} secundarios.',
       regions: '{count} regiones.',
       regionsLong: '{count} regiones; {long} son largas y pueden esconder cambios internos.',
+      regionsLongOne: '{count} regiones; una es larga y puede esconder cambios internos.',
       key: 'Centro tonal estimado: {key}.',
       keyAmbiguous: 'Centro tonal estimado: {key}, con alternativas cercanas ({others}).',
       noKey: 'Sin centro tonal estimado.',

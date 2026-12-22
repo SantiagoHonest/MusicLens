@@ -19,6 +19,12 @@ const MAX_EVENTS = 12
 
 const secondary = computed(() => props.map.elements.filter((e) => e.visibility !== 'main').length)
 const longRegions = computed(() => props.map.regions.filter((r) => r.long).length)
+const regionsText = computed(() => {
+  const count = props.map.regions.length
+  if (!longRegions.value) return t('composition.summary.regions', { count })
+  if (longRegions.value === 1) return t('composition.summary.regionsLongOne', { count })
+  return t('composition.summary.regionsLong', { count, long: longRegions.value })
+})
 const keyText = computed(() => {
   const key = props.map.key
   if (!key) return t('composition.summary.noKey')
@@ -32,7 +38,7 @@ const majorEvents = computed(() => props.map.events.filter((e) => e.significance
   <section class="summary" :aria-label="t('composition.summary.title')">
     <h3 class="title">{{ t('composition.summary.title') }}</h3>
     <p>{{ t('composition.summary.elements', { main: composition.mainElements.length, secondary }) }}</p>
-    <p>{{ longRegions ? t('composition.summary.regionsLong', { count: map.regions.length, long: longRegions }) : t('composition.summary.regions', { count: map.regions.length }) }}</p>
+    <p>{{ regionsText }}</p>
     <p>{{ map.meter.text }}</p>
     <p>{{ keyText }}</p>
     <p v-if="map.absentSources.length" class="meta">{{ t('composition.summary.absent', { list: map.absentSources.map((s) => s.label).join(', ') }) }}</p>

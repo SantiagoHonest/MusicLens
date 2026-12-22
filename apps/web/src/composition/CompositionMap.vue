@@ -49,7 +49,8 @@ const IDEA_H = 18
 const view = computed<Span>(() => exploration.view ?? { start: 0, end: props.map.duration })
 const plotWidth = computed(() => Math.max(100, props.width - LABEL_W - RIGHT))
 const scale = computed(() => makeScale(view.value, LABEL_W, plotWidth.value))
-const laneH = computed(() => (props.elements.length > 8 ? 34 : 44))
+// Lanes keep room for the subtitle (it tells apart elements with the same register name); only crowded maps compact.
+const laneH = computed(() => (props.elements.length > 12 ? 34 : 44))
 const has = (layer: string) => exploration.layers.has(layer as never)
 const regionTop = RULER_H + 4
 const harmonyTop = computed(() => regionTop + (has('structure') ? REGION_H + 6 : 0))
@@ -131,7 +132,7 @@ const lanes = computed<Lane[]>(() => props.elements.map((element, row) => {
   const status = element.provisional ? t('composition.provisional') : t(`composition.certainty.${element.certainty}`)
   return {
     element, y, selected, blocks, density, ideas,
-    title: head.length > LABEL_CHARS ? `${head.slice(0, LABEL_CHARS - 1)}…` : head,
+    title: compactTitle(laneH.value > 40 ? head : [head, ...rest].join(' · ')),
     subtitle: [...rest, status].join(' · '),
     dim: Boolean(focus && !focus.includes(element.id)),
     register: segments.map((segment) => segment.map((p) => `${scale.value.x(p.time).toFixed(1)},${(y + 6 + p.y * (laneH.value - 12)).toFixed(1)}`).join(' ')),
@@ -185,6 +186,14 @@ function onLaneKey(event: KeyboardEvent, lane: Lane): void {
   else if (event.key === 'ArrowLeft') emit('selectElement', lane.element.id, Math.max(0, current - 1))
   else return
   event.preventDefault()
+}
+
+/** Without a subtitle line, the distinguishing tail («posible piano 2») goes first so it is never cut. */
+function compactTitle(name: string): string {
+  if (name.length <= LABEL_CHARS) return name
+  const parts = name.split(' · ')
+  const text = parts.length > 1 ? `${parts.slice(1).join(' · ')} · ${parts[0]}` : name
+  return `${text.slice(0, LABEL_CHARS - 1)}…`
 }
 
 const colour = (element: MusicalElement) => `var(--element-${element.colorIndex})`
