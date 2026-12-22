@@ -11,6 +11,7 @@ import VoicesView from '@/voices/VoicesView.vue'
 import IntentNav from '@/components/workspace/IntentNav.vue'
 import LiveLayers from '@/components/connect/LiveLayers.vue'
 import LiveStudioBar from '@/components/connect/LiveStudioBar.vue'
+import LabContext from '@/components/studio/LabContext.vue'
 import LabHost from '@/components/studio/LabHost.vue'
 import WorkspaceRail from '@/components/studio/WorkspaceRail.vue'
 import OverviewMap from '@/components/timeline/OverviewMap.vue'
@@ -31,7 +32,7 @@ import WorkspaceHeader from '@/components/workspace/WorkspaceHeader.vue'
 import { useShortcuts } from '@/composables/useShortcuts'
 import { useWidth } from '@/studio/useLab'
 import { useUiBridge } from '@/composables/useUiBridge'
-import { useExplorationUrl } from '@/composables/useExplorationUrl'
+import { navigationQuery, useExplorationUrl } from '@/composables/useExplorationUrl'
 import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
 import { useExperimentsStore } from '@/stores/experiments'
@@ -81,6 +82,7 @@ const isListen = computed(() => studio.currentWorkspace?.kind === 'listen')
 useUiBridge()
 const explorationUrl = useExplorationUrl()
 /** The studio column (rail, labs, timeline) belongs to the lab and to learning; the other intents have their views. */
+const syntheticNotice = computed(() => song.tracks.find((track) => track.key === 'original')?.warnings[0] ?? t('track.reconstruction'))
 const showsStudio = computed(() => exploration.intent === 'lab' || exploration.intent === 'learn')
 
 async function load(): Promise<void> {
@@ -109,7 +111,8 @@ function openRequestedTool(): void {
   const entry = typeof route.query.tool === 'string' ? findEntry(route.query.tool) : null
   if (!entry) return
   openTool(entry)
-  void router.replace({ query: {} })
+  // Keep the navigation state (now «Laboratorio»): an empty query would read back as the default view.
+  void router.replace({ query: navigationQuery(exploration.navigation) })
 }
 
 function pickSection(section: Section): void {
@@ -222,6 +225,7 @@ watch(() => job.value?.status, (status, previous) => {
       <div v-else-if="!studio.isTimelineWorkspace" class="center studio">
         <div class="viewbar">
           <strong class="panel-title">{{ t(`studio.workspaces.${studio.workspaceId}`) }}</strong>
+          <LabContext v-if="exploration.intent === 'lab'" />
           <span v-if="studio.currentScene" class="chip">{{ studio.currentScene.title }}</span>
           <span class="spacer" />
           <span v-if="studio.focus" class="num meta nowrap">{{ t('studio.focus', { range: formatRange(studio.focus) }) }}</span>
@@ -245,9 +249,10 @@ watch(() => job.value?.status, (status, previous) => {
               {{ t(`workspace.views.${view}`) }}
             </button>
           </div>
+          <LabContext />
           <span v-if="workspace.view === 'composition'" class="meta hint" :title="t('workspace.compositionHint')">{{ t('workspace.compositionHint') }}</span>
           <span v-if="workspace.view === 'midi' || player.listening === 'midi'" class="meta hint">{{ t('track.reconstruction') }}</span>
-          <span v-if="song.isSynthetic" class="chip">{{ song.tracks.find((track) => track.key === 'original')?.warnings[0] ?? t('track.reconstruction') }}</span>
+          <span v-if="song.isSynthetic" class="chip" :title="syntheticNotice">{{ syntheticNotice }}</span>
           <span class="spacer" />
           <template v-if="workspace.selection">
             <span class="num meta nowrap">{{ t('workspace.selection', { range: formatRange(workspace.selection) }) }}</span>
@@ -317,8 +322,11 @@ watch(() => job.value?.status, (status, previous) => {
 
 .viewbar {
   display: flex;
+  flex: none; /* a wrapped second line must not be squeezed by the timeline below */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
+  min-width: 0;
   min-height: 40px;
   padding: 4px 12px;
   border-bottom: 1px solid var(--border);
@@ -329,8 +337,18 @@ watch(() => job.value?.status, (status, previous) => {
   flex: 1;
 }
 
+/* Long notices never push the bar's buttons under the inspector: they shrink with an ellipsis. */
+.viewbar .chip {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hint {
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

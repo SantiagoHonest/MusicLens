@@ -562,7 +562,20 @@ export default {
   studio: {
     focus: 'Foco {range}',
     clearFocus: 'Quitar foco',
-    rail: { label: 'Espacios de trabajo y herramientas' },
+    rail: {
+      label: 'Laboratorio: herramientas por pregunta',
+      questions: {
+        form: '¿Cómo está construida?', layers: '¿Cómo conviven las capas?', material: '¿Con qué material?',
+        sound: '¿Cómo suena, respira y late?', research: 'Investigar y probar', other: 'Otras herramientas',
+        live: 'SynthMate en directo', guide: 'Escuchar con guía',
+      },
+    },
+    context: {
+      label: 'Contexto',
+      piece: 'Pieza completa',
+      backToMap: 'Volver al mapa',
+      backToMapHint: 'Vuelve a «Composición» con la misma selección',
+    },
     host: { empty: 'Elige una herramienta en la barra izquierda o pide al mentor que abra una vista.' },
     workspaces: {
       overview: 'Visión general', arrangement: 'Arreglo', deep: 'Análisis profundo', compare: 'Comparar',

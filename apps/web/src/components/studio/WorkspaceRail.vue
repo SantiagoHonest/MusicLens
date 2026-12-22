@@ -23,6 +23,23 @@ const ICONS: Record<string, Component> = {
   relationships: Link2,
 }
 
+/** The lab is organised by musical question; a workspace the catalog adds later falls into «Otras». */
+const QUESTIONS: { id: string; workspaces: string[] }[] = [
+  { id: 'form', workspaces: ['overview', 'arrangement', 'story', 'anatomy', 'compare', 'discover'] },
+  { id: 'layers', workspaces: ['layers', 'voices', 'relationships'] },
+  { id: 'material', workspaces: ['harmony', 'motifs', 'notes'] },
+  { id: 'sound', workspaces: ['sound', 'energy', 'rhythm'] },
+  { id: 'research', workspaces: ['deep', 'experiment', 'learning'] },
+]
+
+const groups = computed(() => {
+  const available = [...studio.modes, ...studio.tools].map((item) => item.id)
+  const placed = new Set(QUESTIONS.flatMap((q) => q.workspaces))
+  const result = QUESTIONS.map((q) => ({ id: q.id, workspaces: q.workspaces.filter((id) => available.includes(id)) }))
+  const others = available.filter((id) => !placed.has(id) && id !== 'listen' && !id.startsWith('live'))
+  return [...result, { id: 'other', workspaces: others }].filter((g) => g.workspaces.length)
+})
+
 /** Live Studio only exists for projects that SynthMate sent: its labs read native data. */
 const isNative = computed(() => song.project?.sourceType === 'synthmate')
 const inLive = computed(() => studio.currentWorkspace?.kind === 'live')
@@ -40,45 +57,43 @@ function toggleTour(): void {
 
 <template>
   <nav class="rail" :aria-label="t('studio.rail.label')">
-    <button
-      v-for="item in studio.modes" :key="item.id" class="tool" :aria-pressed="studio.workspaceId === item.id" :data-help="helpForWorkspace(item.id)"
-      :title="t(`studio.workspaces.${item.id}`)" @click="openWorkspace(item.id)"
-    >
-      <component :is="ICONS[item.id] ?? ScanLine" :size="17" :stroke-width="1.75" aria-hidden="true" />
-      <span class="visually-hidden">{{ t(`studio.workspaces.${item.id}`) }}</span>
-    </button>
-    <button
-      v-if="isNative" class="tool live" :aria-pressed="inLive" :title="t('studio.workspaces.live')" @click="openWorkspace('live')"
-    >
-      <Radio :size="17" :stroke-width="1.75" aria-hidden="true" />
-      <span class="visually-hidden">{{ t('studio.workspaces.live') }}</span>
-    </button>
-    <button class="tool" :aria-pressed="studio.workspaceId === 'listen'" :title="t('studio.workspaces.listen')" data-testid="rail-listen" data-help="guide.companion" @click="openWorkspace('listen')">
-      <Headphones :size="17" :stroke-width="1.75" aria-hidden="true" />
-      <span class="visually-hidden">{{ t('studio.workspaces.listen') }}</span>
-    </button>
-    <button class="tool tour" :aria-pressed="studio.inspectorTab === 'learning'" :title="t('learning.invite.restore')" data-testid="rail-tour" data-help="guide.tour" @click="toggleTour">
-      <Compass :size="17" :stroke-width="1.75" aria-hidden="true" />
-      <span class="visually-hidden">{{ t('learning.invite.restore') }}</span>
-    </button>
-    <span class="divider" />
-    <button
-      v-for="item in studio.tools" :key="item.id" class="tool" :aria-pressed="studio.workspaceId === item.id" :data-help="helpForWorkspace(item.id)"
-      :title="t(`studio.workspaces.${item.id}`)" @click="openWorkspace(item.id)"
-    >
-      <component :is="ICONS[item.id] ?? ScanLine" :size="17" :stroke-width="1.75" aria-hidden="true" />
-      <span class="visually-hidden">{{ t(`studio.workspaces.${item.id}`) }}</span>
-    </button>
+    <section v-for="group in groups" :key="group.id" class="group" :aria-labelledby="`rail-${group.id}`">
+      <h3 :id="`rail-${group.id}`" class="question">{{ t(`studio.rail.questions.${group.id}`) }}</h3>
+      <button
+        v-for="id in group.workspaces" :key="id" class="tool" :aria-pressed="studio.workspaceId === id" :data-help="helpForWorkspace(id)"
+        @click="openWorkspace(id)"
+      >
+        <component :is="ICONS[id] ?? ScanLine" :size="15" :stroke-width="1.75" aria-hidden="true" />
+        <span>{{ t(`studio.workspaces.${id}`) }}</span>
+      </button>
+    </section>
+    <section v-if="isNative" class="group">
+      <h3 class="question">{{ t('studio.rail.questions.live') }}</h3>
+      <button class="tool live" :aria-pressed="inLive" @click="openWorkspace('live')">
+        <Radio :size="15" :stroke-width="1.75" aria-hidden="true" /><span>{{ t('studio.workspaces.live') }}</span>
+      </button>
+    </section>
+    <section class="group">
+      <h3 class="question">{{ t('studio.rail.questions.guide') }}</h3>
+      <button class="tool" :aria-pressed="studio.workspaceId === 'listen'" data-testid="rail-listen" data-help="guide.companion" @click="openWorkspace('listen')">
+        <Headphones :size="15" :stroke-width="1.75" aria-hidden="true" /><span>{{ t('studio.workspaces.listen') }}</span>
+      </button>
+      <button class="tool tour" :aria-pressed="studio.inspectorTab === 'learning'" data-testid="rail-tour" data-help="guide.tour" @click="toggleTour">
+        <Compass :size="15" :stroke-width="1.75" aria-hidden="true" /><span>{{ t('learning.invite.restore') }}</span>
+      </button>
+    </section>
   </nav>
 </template>
 
 <style scoped lang="scss">
-.rail { display: flex; flex: none; flex-direction: column; align-items: center; gap: 2px; width: var(--rail-w); padding: var(--space-2) 0; border-right: 1px solid var(--border); background: var(--panel-1); overflow-y: auto; scrollbar-width: none; }
+.rail { display: flex; flex: none; flex-direction: column; gap: var(--space-3); width: 176px; padding: var(--space-3) var(--space-2); border-right: 1px solid var(--border); background: var(--panel-1); overflow-y: auto; }
+.group { display: grid; gap: 1px; }
+.question { margin: 0 0 var(--space-1); padding: 0 var(--space-2); color: var(--text-3); font-size: var(--text-micro); font-weight: 500; line-height: 1.3; }
 .tool {
-  display: grid; place-items: center; width: 36px; height: 34px; flex: none; border: 0; border-radius: var(--radius-m); background: none; color: var(--text-2); cursor: pointer;
-  transition: background var(--motion-fast), color var(--motion-fast);
+  display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: 5px var(--space-2); border: 0; border-radius: var(--radius-m); background: none;
+  color: var(--text-2); font-size: var(--text-small); text-align: left; cursor: pointer; transition: background var(--motion-fast), color var(--motion-fast);
   &:hover { background: var(--raised); color: var(--text); }
-  &[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+  &[aria-pressed='true'] { background: var(--accent-soft); color: var(--text); }
+  &:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 }
-.divider { width: 24px; height: 1px; margin: var(--space-1) 0; background: var(--border); }
 </style>

@@ -91,6 +91,9 @@ export const useCompanionStore = defineStore('companion', () => {
   }
 
   function select(record: ListeningScriptRecord): void {
+    // A new listening is a new activity: a context left open before (a tour stop, a scene) is kept as it is,
+    // so «Investigar» later returns to where this listening was interrupted, not to that older moment.
+    exploration.keep()
     script.value = record
     seen.value = new Set(record.state.seen ?? [])
     pinned.value = record.state.pinned ?? null

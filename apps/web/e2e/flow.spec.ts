@@ -20,8 +20,10 @@ async function importFile(page: Page, path: string, title: string): Promise<void
   await expect(page).toHaveURL(/\/song\//)
 }
 
+/** Waits for the analysis, then opens «Laboratorio»: these journeys study the technical timeline. */
 async function waitForAnalysis(page: Page): Promise<void> {
   await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
+  await page.getByTestId('intent-lab').click()
 }
 
 test('import, analyse and study an audio file', async ({ page }) => {

@@ -25,7 +25,7 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 | 5 · Vertical | Hecha | `composition-vertical`: registro, actividad, coincidencia/turnos/relevo, registro compartido ≠ identidad, movimiento entre ataques, figura/fondo como interpretación. Vista Voces |
 | 6 · Lenguaje y sonido | Hecha | `composition-language` (4 ponderaciones, tonalidad por región, bloques sin cruzar N, ideas con notas reales de la representación que las detectó) y `composition-sound` (fuente explícita; silencio → indeterminado). Vista Lenguaje |
 | 7 · Aprendizaje y MCP | Hecha | Escenas con `view` validado contra la lectura (mapa, Voces, Lenguaje; resalte y capas; se restauran). Focus del companion unificado con la instantánea de exploración. MCP: `get_composition_map`, `analyze_coexistence`, `analyze_material`, `compare_sound`; `compare_regions` ampliado. 174 herramientas por introspección. Flujo de mentor externo y caso nativo A probados |
-| 8 · Laboratorio | Pendiente | |
+| 8 · Laboratorio | Hecha | Rail con texto agrupado por pregunta musical (estructura, capas, material, sonido, investigar, en directo, escucha guiada). Encabezado común `LabContext` (región y elemento de la exploración, «Volver al mapa»). e2e adaptadas a la vista inicial «Composición»: 11/11 |
 | 9 · Consolidación | Pendiente | |
 
 ## Decisiones
@@ -43,6 +43,10 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 - Hallazgo con «20:17»: el tramo central de 0:08–0:48 del stem de piano está casi en silencio (−86.8 dB). La
   comparación de timbre lo declara indeterminado en vez de afirmar un cambio. Las ideas se leen en la
   representación que las detectó (YourMT3), no en el stem principal, porque sus notas no coinciden.
+
+- Bugs encontrados por las e2e y corregidos en la fase 8: la lectura semántica se pedía durante el primer análisis
+  (422); «Abrir herramienta» del manual volvía a «Composición» al limpiar la query; una escena del recorrido dejaba
+  una instantánea que la escucha guiada heredaba (volvía a 0:00); la barra de vista desbordaba bajo el inspector.
 
 ## Bloqueos reales
 

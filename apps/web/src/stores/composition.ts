@@ -44,7 +44,8 @@ export const useCompositionStore = defineStore('composition', () => {
   }
 
   async function load(): Promise<void> {
-    if (!song.id || !song.project?.analysisStatus || song.project.analysisStatus === 'none') return
+    // The reading derives from a finished run: while the first analysis runs there is nothing to read yet.
+    if (!song.id || !song.loadedRun) return
     const current = ++request
     loading.value = true
     error.value = null

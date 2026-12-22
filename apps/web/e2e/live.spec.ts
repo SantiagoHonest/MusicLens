@@ -42,6 +42,9 @@ test('a SynthMate project opens in Live Studio and every live mode renders', asy
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  page.on('response', async (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()} ${await response.text().catch(() => '')}`)
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
 
   await sendSnapshot(request, await pair(request))
@@ -50,7 +53,9 @@ test('a SynthMate project opens in Live Studio and every live mode renders', asy
   await page.goto(`/song/${native.id}`)
   await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
 
-  const rail = page.getByRole('navigation', { name: 'Espacios de trabajo y herramientas' })
+  // Songs open in «Composición»; the tools by question live in «Laboratorio».
+  await page.getByTestId('intent-lab').click()
+  const rail = page.getByRole('navigation', { name: 'Laboratorio: herramientas por pregunta' })
   await rail.getByRole('button', { name: 'Live Studio', exact: true }).click()
   const modes = page.getByRole('tablist', { name: 'Modos del Live Studio' })
   for (const name of ['Monitor', 'Composición', 'Interpretación', 'Diseño sonoro', 'Escenas', 'Aprendizaje']) {
