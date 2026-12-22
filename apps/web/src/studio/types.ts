@@ -162,6 +162,7 @@ export interface SceneView {
 }
 
 export interface Presentation {
+  interactive?: import('./interactive').Interactive | null
   version?: '1'
   id?: string | null
   projectId: string

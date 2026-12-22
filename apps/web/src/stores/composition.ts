@@ -2,6 +2,7 @@
  * The semantic reading of the open song: elements, ideas, regions and events (analyzer `composition`).
  * Reloaded whenever the correction history moves, so element corrections show up at once.
  */
+import { layerSpec } from '@/api/client'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { fetchAnalysis } from '@/studio/useAnalysis'
@@ -50,7 +51,7 @@ export const useCompositionStore = defineStore('composition', () => {
     loading.value = true
     error.value = null
     try {
-      const envelope = await fetchAnalysis<CompositionMap>(song.id, 'composition', {}, song.history.active)
+      const envelope = await fetchAnalysis<CompositionMap>(song.id, 'composition', {}, song.history.active, song.loadedRun)
       if (current === request) map.value = envelope.data
     } catch (failure) {
       if (current === request) error.value = (failure as Error).message
@@ -83,7 +84,7 @@ export const useCompositionStore = defineStore('composition', () => {
     showSecondary.value = false
   }
 
-  watch(() => [song.id, song.loadedRun, song.history.active], load)
+  watch(() => [song.id, layerSpec.value, song.loadedRun, song.history.active], load)
 
   return {
     map, loading, error, showSecondary, elements, mainElements, visibleElements, hiddenCount, regions, ideas, events,

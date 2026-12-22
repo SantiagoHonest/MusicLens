@@ -710,7 +710,7 @@ def resolve(analyzer_id: str) -> Analyzer:
 
 
 def corrections_fingerprint(song: Song) -> str:
-    return ",".join(str(c.id) for c in song.corrections)
+    return getattr(song, "layer_spec", "") + "|" + ",".join(str(c.id) for c in song.corrections)
 
 
 def cache_key(song: Song, analyzer: Analyzer, params: dict) -> str:
@@ -763,6 +763,9 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
         "limitations": sorted({*analyzer.limitations, *data.get("limitations", [])}),
         "cached": False,
     }
+    if getattr(song, "operations", None):
+        envelope["layerSpec"] = song.layer_spec
+        envelope["limitations"].append("Lectura con capas. El audio, la energía y las estimaciones del pipeline conservan su procedencia original.")
     if analyzer.cacheable:
         _store(song, key, analyzer, envelope)
     return envelope

@@ -21,7 +21,7 @@ Ollama (opcional) ◄── mentor (API) ── mismas herramientas     runners 
 | Worker | Cola persistente en SQLite, un proceso por trabajo, medición de RSS, cancelación real, recuperación tras caída. | Si el worker muere, al arrancar marca el trabajo como `interrupted` y conserva el último análisis bueno. |
 | Web | Biblioteca, navegación por intención, mapa de composición, motor de audio, laboratorio y paneles de detalle. | Canvas para lo denso (timeline, piano roll); SVG para las vistas semánticas de baja densidad; DOM accesible para lo navegable. |
 | Connect | Gateway `musiclens-connect` 1.0 para SynthMate (`/api/connect/v1`, REST + WebSocket): pairing, sesiones, snapshots, eventos, assets y comandos confirmados. | Contrato validado con los JSON Schema de SynthMate; los datos nativos son hechos con procedencia, no estimaciones. |
-| MCP | 174 herramientas y 53 prompts, contados por introspección (`len(tools.TOOLS)`, `len(server.PROMPTS)`), más recursos. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
+| MCP | 184 herramientas y 53 prompts, contados por introspección (`len(tools.TOOLS)`, `len(server.PROMPTS)`), más recursos. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
 
 ## Laboratorio de investigación
 
@@ -173,3 +173,7 @@ F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor pro
 - Con menos de 4 GB disponibles se activa el modo de baja memoria: YourMT3+ procesa lotes de 1 en vez de 4.
 - El pico medido fue 2,2 GB (Demucs sobre 3:31).
 - El mentor rechaza conversar mientras hay un análisis en marcha.
+
+## Studio interactivo
+
+La [arquitectura de capas y escenas](STUDIO.md) amplía Song, AnalysisPresentation y el orquestador. SQLite mantiene las revisiones en studio_records. Los datos efectivos se resuelven por petición y se distinguen en la caché. Los ejemplos se sintetizan en el navegador. Los fragmentos WAV requieren una autorización local independiente del permiso de reproducción.

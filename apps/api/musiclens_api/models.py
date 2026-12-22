@@ -572,3 +572,13 @@ class Hypothesis(Base):
     author: Mapped[str] = mapped_column(String(20), default="mentor")
     created_at: Mapped[str] = mapped_column(String(40), default=now)
     updated_at: Mapped[str] = mapped_column(String(40), default=now)
+
+
+class StudioRecord(Base):
+    """Immutable layer revisions and per-project Studio state."""
+    __tablename__ = "studio_records"
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(24), primary_key=True)
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    payload: Mapped[dict] = mapped_column(JSON)

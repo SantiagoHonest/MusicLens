@@ -6,7 +6,7 @@
 import { Notify } from 'quasar'
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { API, api } from '@/api/client'
+import { API, api, followStudio, layerSpec } from '@/api/client'
 import { useCompanionStore } from '@/stores/companion'
 import { useExperimentsStore } from '@/stores/experiments'
 import { useLearningStore } from '@/stores/learning'
@@ -49,7 +49,7 @@ export function useUiBridge(): void {
       selection,
       position: Math.round(player.position * 100) / 100,
       view: studio.workspaceId,
-      workspace: { id: studio.workspaceId, split: studio.split, panes: studio.panes, inspector: studio.inspectorTab },
+      workspace: { id: studio.workspaceId, layers: layerSpec.value, followStudio: followStudio.value, split: studio.split, panes: studio.panes, inspector: studio.inspectorTab },
       playback: {
         playing: player.playing, source: player.listening, solo: [...player.soloed], mute: [...player.muted], rate: player.rate,
         loop: player.loopEnabled ? player.loop : null, mentorMayPlay: studio.mentorPlayback === 'allow',

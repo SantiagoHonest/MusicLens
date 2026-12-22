@@ -92,7 +92,7 @@ def get_beats(song: Song = Depends(get_song)) -> BeatMapOut:
 @router.get("/projects/{project_id}/chords")
 def get_chords(song: Song = Depends(get_song)) -> HarmonyOut:
     key = song.artifact("key", {})
-    return {"chords": analysis.chords_with_motion(song), "key": key.get("global"), "localKeys": key.get("local", [])}
+    return {"chords": analysis.chords_with_motion(song), "key": song.global_key(), "localKeys": key.get("local", [])}
 
 
 @router.get("/projects/{project_id}/sections")

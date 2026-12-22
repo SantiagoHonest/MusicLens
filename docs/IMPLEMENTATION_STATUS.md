@@ -58,7 +58,7 @@ Leyenda:
 | Modo estudio en 6 pasos con explicación oculta | Implementado | Explicación basada solo en la comparación medida |
 | Acciones Escuchar, Aislar, Comparar y Crear ejercicio | Implementado | En Contexto y Estudio; el chat del mentor no las repite |
 | **MCP** | | |
-| 174 herramientas y 53 prompts (por introspección), recursos versionados por stdio | Probado | `test_mcp.py` con el cliente del SDK |
+| 184 herramientas y 53 prompts (por introspección), recursos versionados por stdio | Probado | `test_mcp.py` con el cliente del SDK |
 | Streamable HTTP solo en loopback con Bearer | Probado | 401 sin token |
 | Bus de interfaz con sessionId, caducidad y ack; app cerrada → no disponible | Probado | |
 | Conexión manual desde Claude Code | Implementado | `make mcp-config`; no ejecutado para no tocar tu configuración |
@@ -130,3 +130,7 @@ Leyenda:
   - medir el perfil profundo en la app;
   - virtualizar filas si una canción tiene más de 20 pistas;
   - probar el micrófono en un navegador real.
+
+## Studio v1
+
+Consulta la [matriz de cobertura y límites](STUDIO.md#cobertura-y-límites). Las pruebas de Studio utilizan fixtures. Quedan pendientes la escucha con un cliente multimodal externo, la hipótesis sobre una grabación identificada de Says y la transferencia a un proyecto SynthMate real.

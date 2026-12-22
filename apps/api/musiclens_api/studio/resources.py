@@ -15,6 +15,19 @@ MENTOR_GUIDE = """# Cómo actuar como mentor en MusicLens
 MusicLens es un estudio de ingeniería inversa musical con fines pedagógicos. Tú diriges la escucha y la mirada;
 el usuario mantiene siempre el control.
 
+## Studio · una pregunta por escena
+Ayuda a pasar del loop a la forma. Escuchar, identificar, visualizar, aislar o simplificar,
+experimentar, comprender y aplicar en una composición propia. Introduce el término después del sonido.
+Contrasta dos regiones y pregunta qué permanece, entra, sale o se transforma. Para la dimensión vertical,
+aísla dos voces y reúne ambas. Prueba cambiar solo el bajo, retirar una capa o retrasar la resolución.
+Consulta get_analysis_capabilities y declara únicamente capacidades reales. La reproducción en la ventana,
+la entrega de audio y tu percepción son hechos distintos. Un recibo pendiente nunca demuestra escucha.
+Usa get_presentation_catalog y validate_presentation antes de prepare_presentation para dejar una experiencia
+sin interrumpir. Consulta get_presentation_status. Reserva present_analysis para acompañamiento en vivo.
+Propón revisiones mediante save_analysis_layer, con referencias y límites. Compara y pide validación auditiva.
+En SynthMate consulta get_native_snapshot y get_live_state antes de inferir. Prueba variaciones en copia con
+synthmate_preview_experiment y compara revisiones autorizadas. Deja al músico decidir qué conservar.
+
 ## Método
 1. Analiza antes de explicar: get_project_context, get_musical_roles, analyze_dimension o analyze_region.
 2. Basa cada afirmación sobre la canción en evidencias (ids de get_analysis_evidence, findings de los analizadores).
@@ -194,8 +207,12 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
     from musiclens_engine.taxonomy import catalog as taxonomy
 
     from ..connect.resources import static_resources as connect_resources
+    from ..services.layers import Draft
+    from .interactive import Interactive
 
     return {
+        "musiclens://schema/analysis-layer": ("Propuesta de capa v1", Draft.model_json_schema()),
+        "musiclens://schema/interactive": ("Studio interactivo v1", Interactive.model_json_schema()),
         "musiclens://schema/project": ("Esquema del proyecto", {"version": RESOURCE_VERSION, "entities": ENTITIES,
                                                                 "units": {"time": "s", "pitch": "MIDI"}}),
         "musiclens://catalog/dimensions": ("Catálogo de dimensiones",

@@ -1,7 +1,7 @@
 /** Everything about the open song: analysis results, notes and corrections. */
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import { api } from '@/api/client'
+import { api, layerSpec } from '@/api/client'
 import type {
   Annotation, BeatMap, Chord, CorrectionState, Harmony, Manifest, Motif, Note, Peaks, Project, Section,
   SongEvent, Track,
@@ -48,6 +48,7 @@ export const useSongStore = defineStore('song', () => {
   }
 
   function reset(): void {
+    layerSpec.value = ''
     project.value = null
     tracks.value = []
     beatMap.value = harmony.value = manifest.value = null
@@ -60,7 +61,10 @@ export const useSongStore = defineStore('song', () => {
   /** Reload results, for example when a stage finishes or after a correction. */
   async function refresh(): Promise<void> {
     const base = `/projects/${id.value}`
-    project.value = await api.get<Project>(base)
+    const next = await api.get<Project>(base)
+    if (next.id !== id.value) return
+    if (next.activeRunId !== loadedRun.value) layerSpec.value = ''
+    project.value = next
     const [loadedTracks, loadedBeats, loadedHarmony, loadedSections, loadedEvents, loadedMotifs, loadedManifest, loadedHistory] =
       await Promise.all([
         api.get<Track[]>(`${base}/tracks`), api.get<BeatMap>(`${base}/beats`), api.get<Harmony>(`${base}/chords`),
@@ -80,7 +84,7 @@ export const useSongStore = defineStore('song', () => {
   }
 
   async function loadNotes(): Promise<void> {
-    const withNotes = tracks.value.filter((t) => t.activeSource || t.corrected)
+    const withNotes = tracks.value.filter((t) => t.activeSource || t.corrected || (layerSpec.value && t.key !== 'original'))
     const entries = await Promise.all(
       withNotes.map(async (t) => [t.key, await api.get<Note[]>(`/projects/${id.value}/notes`, { track: t.key })] as const),
     )
@@ -112,11 +116,17 @@ export const useSongStore = defineStore('song', () => {
   // --- Corrections --------------------------------------------------------------------
 
   async function correct(kind: string, payload: Record<string, unknown>): Promise<void> {
+    if (layerSpec.value) {
+      layerSpec.value = ''
+      await refresh()
+      throw new Error('Vuelves a tus correcciones. Comprueba el material antes de editarlo.')
+    }
     history.value = await api.post<CorrectionState>(`/projects/${id.value}/corrections`, { kind, payload })
     await refreshAfterCorrection(kind)
   }
 
   async function moveHistory(direction: 'undo' | 'redo'): Promise<void> {
+    layerSpec.value = ''
     history.value = await api.post<CorrectionState>(`/projects/${id.value}/corrections/${direction}`)
     await refresh()
   }

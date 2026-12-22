@@ -1,4 +1,8 @@
 /** HTTP access to the local API. Every change carries the local token. */
+import { ref } from 'vue'
+
+export const followStudio = ref(false)
+export const layerSpec = ref('')
 export const API = '/api/v1'
 
 export class ApiError extends Error {
@@ -31,6 +35,9 @@ export async function readError(response: Response): Promise<ApiError> {
 
 async function request(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   const headers: Record<string, string> = {}
+  if (layerSpec.value && /^\/projects\/[^/]+\/(tracks|beats|notes|chords|sections|motifs|analyses|rhythm|region)(?:[/?]|$)/.test(path) && (method === 'GET' || path.includes('/analyses/'))) {
+    headers['x-musiclens-layers'] = layerSpec.value
+  }
   if (method !== 'GET') headers['x-musiclens-token'] = await getToken()
   if (body !== undefined && !(body instanceof FormData)) headers['content-type'] = 'application/json'
   const payload = body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)

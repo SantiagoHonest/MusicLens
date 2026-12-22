@@ -3,7 +3,7 @@
  * exactly what was applied. Playback requested by the mentor is only *prepared* unless the user allowed it.
  * Scenes are declarative data: nothing here evaluates code that comes from a presentation.
  */
-import { api } from '@/api/client'
+import { api, followStudio, layerSpec } from '@/api/client'
 import { useExperimentsStore } from '@/stores/experiments'
 import { useExplorationStore, type Depth } from '@/stores/exploration'
 import { useListeningStore } from '@/stores/listening'
@@ -115,6 +115,7 @@ export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
   if (scene.inspector) studio.inspectorTab = scene.inspector
   else if (scene.explanations?.length) studio.inspectorTab = 'explanations'
   studio.schedulePersist()
+  if (scene.interactive) window.dispatchEvent(new CustomEvent('musiclens:studio', { detail: scene }))
   if (scene.sequence?.length) {
     const outcome = await listen(scene.sequence, scene.title, true)
     applied.sequence = outcome.applied
@@ -304,6 +305,19 @@ export async function applyCommand(command: UiCommand): Promise<CommandOutcome> 
   const { action } = command
   const args = command.arguments
   if (command.expiresAt && Date.now() / 1000 > command.expiresAt) return { ok: false, status: 'expired', reason: 'La orden llegó tarde.' }
+  if (action === 'layer.activate') {
+    if (!followStudio.value) return fail('Activa el seguimiento de capas en Studio.')
+    const before = layerSpec.value
+    try {
+      layerSpec.value = String(args.spec ?? '')
+      await stores().song.refresh()
+      return ok({ layer: layerSpec.value })
+    } catch (error) {
+      layerSpec.value = before
+      await stores().song.refresh()
+      return fail((error as Error).message)
+    }
+  }
   if (action === 'scene.apply') return applyScene(args.presentation as Presentation)
   if (action === 'scene.restore') return restoreScene()
   if (action === 'learning.present') return stores().learning.present(String(args.sessionId), num(args.index, -1))

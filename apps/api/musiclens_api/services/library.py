@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..models import AnalysisRun, Artifact, Job, NativeProject, Note, Project, ProjectIdentity, Track
-from . import identity, overlay, storage
+from . import identity, layers, overlay, storage
 
 ROLE_LABELS = {
     "base": "Base",
@@ -39,6 +39,11 @@ class Song:
         if self.project is None:
             raise NotFound("No existe ningún proyecto con ese identificador.")
         self.corrections = overlay.active_corrections(session, project_id)
+        self.layer_spec = session.info.get("layers", "")
+        try:
+            self.operations = layers.resolve(self, self.layer_spec)
+        except ValueError as error:
+            raise NotFound(str(error)) from error
         self._artifacts: dict[str, object] = {}
         self._tracks: list[dict] | None = None
 
@@ -59,36 +64,57 @@ class Song:
 
     # --- Musical data -----------------------------------------------------------------
 
+    def effective(self, domain, rows, key=None):
+        try:
+            return layers.apply(rows, self.operations, self.project.duration or 0, domain, key)
+        except ValueError as error:
+            raise NotFound(str(error)) from error
+
     def beats(self) -> list[dict]:
-        return overlay.apply_to_beats(self.artifact("beats", []), self.corrections)[0]
+        return self.effective("beats", overlay.apply_to_beats(self.artifact("beats", []), self.corrections)[0])
 
     def beat_map(self) -> dict:
         """Tempo, metre and pulse verdict, recomputed when the user corrected the beats."""
         detected = self.artifact("beatMap", {"meterRegions": [], "tempo": None, "pulse": None, "source": None})
         beats, corrected = overlay.apply_to_beats(self.artifact("beats", []), self.corrections)
-        if not corrected:
+        changed = any(o.domain == "beats" for o in self.operations)
+        if changed:
+            beats = self.beats()
+        if not corrected and not changed:
             return detected
+        if len(beats) < 2:
+            return {"meterRegions": [], "tempo": None, "pulse": None, "source": "studio"}
         objects = [Beat(b["time"], b["index"], b["downbeat"], b["confidence"]) for b in beats]
         regions = rhythm.infer_meter_regions(objects)
         return {
             **detected,
-            "meterRegions": [{**region, "source": "user"} for region in regions],
+            "meterRegions": [{**region, "source": "studio" if changed else "user"} for region in regions],
             "tempo": rhythm.tempo_summary(np.array([b.time for b in objects])),
             "pulse": {**(detected["pulse"] or {}), "clear": True, "reason": None},
-            "source": "user",
+            "source": "studio" if changed else "user",
         }
 
+    def global_key(self):
+        base = self.artifact("key", {}).get("global")
+        if not any(o.domain == "key" for o in self.operations):
+            return base
+        result = self.effective("key", [dict(base, id="global")] if base else [])
+        return {"label": result[0]["label"], "ambiguous": True, "candidates": []} if result else None
+
     def chords(self) -> list[dict]:
-        return overlay.apply_to_chords(self.artifact("chords", []), self.corrections)
+        return self.effective("chords", overlay.apply_to_chords(self.artifact("chords", []), self.corrections))
 
     def sections(self) -> list[dict]:
-        return overlay.apply_to_sections(self.artifact("sections", []), self.corrections)
+        return self.effective("sections", overlay.apply_to_sections(self.artifact("sections", []), self.corrections))
 
     def events(self) -> list[dict]:
         return self.artifact("events", [])
 
     def motifs(self) -> list[dict]:
-        return self.artifact("motifs", [])
+        if any(o.domain == "notes" for o in self.operations):
+            proposals = [o for o in self.operations if o.domain == "motifs" and o.op == "add"]
+            return layers.apply([], proposals, self.project.duration or 0, "motifs")
+        return self.effective("motifs", self.artifact("motifs", []))
 
     def tracks(self) -> list[dict]:
         if self._tracks is None:
@@ -99,6 +125,10 @@ class Song:
             )
             tracks = [track_view(row) for row in rows]
             self._tracks = [overlay.apply_to_track(track, self.corrections) for track in self._with_functions(tracks)]
+            self._tracks = self.effective("tracks", self._tracks)
+            for track in self._tracks:
+                if any(o.domain == "notes" and o.trackKey == track["key"] for o in self.operations):
+                    track["activeSource"] = track["activeSource"] or "studio"
         return self._tracks
 
     def _with_functions(self, tracks: list[dict]) -> list[dict]:
@@ -139,6 +169,7 @@ class Song:
         # Alternatives are shown as detected; corrections belong to the active transcription.
         if source is None or source == track["activeSource"]:
             notes = overlay.apply_to_notes(notes, track["key"], self.corrections)
+            notes = self.effective("notes", notes, track["key"])
         limit = float("inf") if end is None else end
         return [note for note in notes if note["end"] > start and note["start"] < limit]
 

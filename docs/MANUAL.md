@@ -827,3 +827,7 @@ Registro del lanzador: `~/Library/Application Support/MusicLens/logs/launcher.lo
 Las capturas del manual integrado son reales: `make manual-shots` arranca un MusicLens temporal, importa los
 fixtures sintéticos (`make fixtures`) y las guarda en `apps/web/public/manual/shots/`. Una prueba comprueba que
 cada captura que cita el manual existe.
+
+## Studio · probar una idea sin modificar la canción
+
+Abre una canción y pulsa **Studio** junto a las vistas. En **Experimentar** cambia el bajo, escucha cada voz y vuelve a reunirlas. Si un mentor te envía una experiencia puedes guardarla para después. En **Comparar** elige qué cambios aceptar en una capa independiente. **Desactivar** vuelve a la lectura anterior. [Guía, límites y ejemplos](STUDIO.md).

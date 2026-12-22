@@ -169,10 +169,24 @@ def run_composition(song: Song, params: dict) -> dict:
     reps, absent = representations(song)
     keys = {r["key"] for r in reps}
     groups, splits, conflicts = _structural_overrides(song, keys)
+    proposals = [item for op in song.operations if op.domain == "elements" and op.op == "add" for item in op.items]
+    for item in proposals:
+        if len(item.refs) > 1 and set(item.refs) <= keys:
+            groups.append(item.refs)
+            splits.difference_update(item.refs)
     built = semantic.build_elements(reps, groups, splits)
     found = built["elements"]
     _apply_descriptive(song, found, conflicts)
     found = _order_and_colour(found)
+    for item in proposals:
+        for element in found:
+            if item.label and set(item.refs) == {r["key"] for r in element["representations"]}:
+                element.update(name=item.label, nameSource="studio")
+    for op in song.operations:
+        if op.domain == "elements" and op.op == "relabel":
+            for element in found:
+                if element["id"] in op.targets:
+                    element.update(name=op.label, nameSource="studio")
     anchor_to_id = {e["anchor"]: e["id"] for e in found}
     windows = analyzers.windows(song)
     notes_by_key = {r["key"]: r["notes"] for r in reps}
@@ -188,6 +202,11 @@ def run_composition(song: Song, params: dict) -> dict:
                                 beat_map.get("meterRegions", []), duration)
     keyed = [{**e, "anchor": e["id"]} for e in found]
     found_regions = regions.build_regions(song.sections(), keyed, duration)
+    for op in song.operations:
+        if op.domain == "regions" and op.op == "relabel":
+            for region in found_regions:
+                if region["id"] in op.targets:
+                    region.update(name=op.label, nameKind="interpretation")
     _region_changes(found_regions)
     found_ideas = ideas.build_ideas(song.motifs(), owner)[:MAX_IDEAS]
     energy = _energy(song)
@@ -211,7 +230,7 @@ def run_composition(song: Song, params: dict) -> dict:
         "meter": meter,
         "axis": "bars" if downbeats else "time",
         "downbeats": downbeats,
-        "key": summary.get("key"),
+        "key": song.global_key() if any(o.domain == "key" for o in song.operations) else summary.get("key"),
         "windows": windows,
         "elements": found,
         "relations": relations,

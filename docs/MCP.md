@@ -51,7 +51,7 @@ ChatGPT web o Claude web no pueden acceder a `localhost`.
 
 ## Herramientas
 
-Hay 174 herramientas (y 53 prompts), contadas por introspección. Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de
+Hay 184 herramientas (y 53 prompts), contadas por introspección. Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de
 evidencia. ⁱ = actúa sobre la ventana abierta; ʷ = escribe y necesita `confirm=true` (sin él devuelve una vista
 previa). La lista sale del registro real (`musiclens_api.tools.TOOLS`).
 
@@ -164,3 +164,7 @@ ventana abierta y cerrada, comandos no enviados si el comentario no existe) y en
 
 **No probado aquí:** la conexión manual desde Claude Code. No se ejecutó `claude mcp add` para no modificar tu
 configuración de usuario. El comando que imprime `make mcp-config` apunta a un ejecutable verificado.
+
+## Studio interactivo
+
+Consulta los [contratos y ejemplos](STUDIO.md) y el [prompt del mentor](MENTOR_GUIDE.md). Las diez herramientas nuevas son get_analysis_capabilities, save_analysis_layer, compare_analysis_layers, activate_analysis_layer, get_musical_excerpt, collect_audio_excerpt, get_presentation_catalog, transform_musical_example, prepare_presentation y get_presentation_status. La validación y la dirección en vivo siguen usando validate_presentation y present_analysis. Los recursos musiclens://schema/analysis-layer y musiclens://schema/interactive describen los esquemas nuevos.

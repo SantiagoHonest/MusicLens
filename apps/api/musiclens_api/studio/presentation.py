@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..services.library import Song
 from . import catalog
+from .interactive import Interactive
 
 Seconds = Annotated[float, Field(ge=0, le=36000)]
 Key = Annotated[str, Field(max_length=80)]
@@ -151,6 +152,7 @@ class AnalysisPresentation(Strict):
     actions: list[Action] = Field([], max_length=8)
     inspector: Literal["element", "relationships", "evidence", "explanations", "learning"] | None = "explanations"
     view: SceneView | None = None
+    interactive: Interactive | None = None
 
 
 def song_context(song: Song) -> dict:
@@ -174,6 +176,16 @@ def validate(song: Song, presentation: AnalysisPresentation) -> tuple[list[str],
     context = song_context(song)
     duration = context["duration"]
     keys = context["trackKeys"]
+    if presentation.interactive:
+        for block in presentation.interactive.blocks:
+            if block.trackKey and block.trackKey not in keys:
+                errors.append("Pista desconocida en Studio")
+            elif block.trackKey and block.type in ("AudioPlayer", "MidiPlayer"):
+                track = song.track(block.trackKey)
+                if block.type == "MidiPlayer" and not track["activeSource"]:
+                    errors.append("La pista carece de reconstrucción MIDI")
+                elif not track["activeSource"] and not track["hasAudio"]:
+                    errors.append("La pista carece de una fuente reproducible")
     if presentation.projectId != song.project.id:
         errors.append("projectId no corresponde a la canción.")
     if presentation.workspace and presentation.workspace not in catalog.WORKSPACES:

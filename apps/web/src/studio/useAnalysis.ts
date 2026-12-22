@@ -3,7 +3,7 @@
  * project, analyzer, parameters and correction state, so switching panes does not recompute; the server caches too.
  */
 import { computed, ref, watch, type Ref } from 'vue'
-import { api, ApiError } from '@/api/client'
+import { api, ApiError, layerSpec } from '@/api/client'
 import { useSongStore } from '@/stores/song'
 import type { AnalysisEnvelope } from './types'
 
@@ -30,9 +30,9 @@ function remember(key: string, request: Promise<AnalysisEnvelope>): Promise<Anal
   return request
 }
 
-export function fetchAnalysis<T>(projectId: string, analyzer: string, params: Record<string, unknown>, version = 0): Promise<AnalysisEnvelope<T>> {
+export function fetchAnalysis<T>(projectId: string, analyzer: string, params: Record<string, unknown>, version = 0, run: string | null = null): Promise<AnalysisEnvelope<T>> {
   const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null))
-  const key = `${projectId}|${analyzer}|${JSON.stringify(clean)}|${version}`
+  const key = `${run}|${layerSpec.value}|${projectId}|${analyzer}|${JSON.stringify(clean)}|${version}`
   const cached = memory.get(key) ?? remember(key, api.post<AnalysisEnvelope>(`/projects/${projectId}/analyses/${analyzer}`, { params: clean }))
   return cached as Promise<AnalysisEnvelope<T>>
 }
@@ -55,7 +55,7 @@ export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unkn
     loading.value = true
     error.value = null
     try {
-      const result = await fetchAnalysis<T>(song.id, analyzer, params.value, song.history.active)
+      const result = await fetchAnalysis<T>(song.id, analyzer, params.value, song.history.active, song.loadedRun)
       if (current === request) envelope.value = result
     } catch (failure) {
       if (current === request) error.value = (failure as Error).message
@@ -65,7 +65,7 @@ export function useAnalysis<T>(analyzer: string, params: Ref<Record<string, unkn
   }
 
   // Params are a small flat object rebuilt by the caller's computed: comparing its JSON avoids a deep watcher.
-  watch(() => [song.id, song.history.active, JSON.stringify(params.value), enabled.value], load, { immediate: true })
+  watch(() => [song.id, song.loadedRun, layerSpec.value, song.history.active, JSON.stringify(params.value), enabled.value], load, { immediate: true })
 
   return { envelope, data, findings, limitations, loading, error, reload: load }
 }

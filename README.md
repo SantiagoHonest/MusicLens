@@ -139,3 +139,7 @@ Nota sobre `make e2e`: Playwright necesita un navegador. Instala Chromium una ve
 - Las canciones que analices pueden tener derechos de autor: los ZIP de proyecto solo incluyen audio si lo pides.
 - Los pesos de YourMT3+ se entrenaron en parte con datos de uso no comercial: revisa [docs/MODELS.md](docs/MODELS.md)
   antes de redistribuir resultados o pesos.
+
+## MusicLens Studio
+
+Abre **Studio** desde una canción para experimentar con bajo y melodía, comparar interpretaciones o recuperar escenas del mentor. Consulta el [manual de Studio](docs/STUDIO.md) y el [prompt de configuración](docs/MENTOR_GUIDE.md).
