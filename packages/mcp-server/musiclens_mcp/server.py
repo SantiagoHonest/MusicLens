@@ -130,6 +130,9 @@ async def handle_call(_ctx, params: types.CallToolRequestParams) -> types.CallTo
         result = await run_in_threadpool(run_tool, params.name, params.arguments or {})
     except ToolError as error:
         return types.CallToolResult(content=[types.TextContent(type="text", text=str(error))], is_error=True)
+    if params.name == "collect_audio_excerpt" and result.get("delivered"):
+        audio = types.AudioContent(data=result.pop("base64"), mime_type=result["mime"])
+        return types.CallToolResult(content=[audio], structured_content=result)
     text = json.dumps(result, ensure_ascii=False)
     return types.CallToolResult(content=[types.TextContent(type="text", text=text)], structured_content=result)
 

@@ -4,6 +4,7 @@
  * and the outcome says so.
  */
 import { useCompanionStore } from '@/stores/companion'
+import { useExplorationStore } from '@/stores/exploration'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
@@ -68,8 +69,9 @@ async function resume(args: Args): Promise<CommandOutcome> {
   const option = RETURN_OPTIONS.includes(args.option as ReturnOption) ? (args.option as ReturnOption) : 'interrupt'
   if (!companion.snapshot) return fail('No hay ninguna escucha en pausa para continuar.')
   // Coming back must not start sound by itself unless the user allowed it.
-  const wasPlaying = companion.snapshot.playing
-  if (wasPlaying && !mayPlay()) companion.snapshot = { ...companion.snapshot, playing: false }
+  const exploration = useExplorationStore()
+  const wasPlaying = exploration.temporary?.wasPlaying ?? false
+  if (wasPlaying && !mayPlay() && exploration.temporary) exploration.temporary = { ...exploration.temporary, wasPlaying: false }
   await companion.continueListening(option)
   return ok({ option, played: wasPlaying && mayPlay() }, wasPlaying && !mayPlay() ? 'prepared' : 'applied')
 }

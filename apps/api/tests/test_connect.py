@@ -446,3 +446,23 @@ def test_pedagogy_on_a_short_synthmate_project_invents_nothing(anonymous, run_qu
     response = anonymous.post("/api/v1/tools/transfer_technique_to_synthmate", headers=local_token(anonymous),
                               json={"arguments": {"projectId": project_id, "insightId": "ins-invented"}})
     assert response.status_code == 422
+
+
+def test_native_composition_keeps_layers_as_elements(anonymous, run_queued_job, song):
+    """Case A (synthetic native project): layer names and identities are facts, one layer per element.
+
+    Identical native layers are kept apart by the engine rule tested in test_semantic (unison by natives).
+    """
+    project_id = native_song(anonymous, run_queued_job)
+    response = anonymous.post(f"/api/v1/projects/{project_id}/analyses/composition", json={"params": {}},
+                              headers=local_token(anonymous))
+    assert response.status_code == 200, response.text
+    data = response.json()["data"]
+    natives = [e for e in data["elements"] if e["representations"][0]["origin"] == "native"]
+    assert natives, "native layers become elements"
+    for element in natives:
+        assert element["certainty"] == "native" and element["nameSource"] == "native"
+        assert len([r for r in element["representations"] if r["origin"] == "native"]) == 1
+    tracks = {t["key"]: t["label"] for t in anonymous.get(f"/api/v1/projects/{project_id}/tracks").json()}
+    assert all(e["name"] == tracks[e["anchor"]] for e in natives)
+    assert len({e["anchor"] for e in natives}) == len(natives)

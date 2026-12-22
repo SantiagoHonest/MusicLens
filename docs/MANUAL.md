@@ -93,12 +93,14 @@ verás el motivo y un botón **Reintentar** para esa etapa.
 
 ### Paso 3. Ábrela y mira el mapa
 
-Al abrir la canción entras en el **workspace**. Lo primero que verás es la forma (secciones), los acordes y las
-pistas. La sección 4 explica cada zona de la pantalla.
+Al abrir la canción entras en **Composición**: el mapa de la pieza, con sus regiones (A, B, A′…), sus elementos
+musicales y su energía. Las notas aún no aparecen: primero la estructura, y el detalle cuando lo pidas. Las tareas
+habituales están en la sección 3 bis. La sección 4 explica la pantalla del laboratorio, con todas las herramientas
+técnicas.
 
 ### Paso 4. Elige cómo seguir
 
-- **Sin saber por dónde empezar** → ve a **Aprendizaje guiado** (sección 7). Te lleva paso a paso.
+- **Para empezar** → pulsa **Escuchar el cambio** si el mapa propone un punto de escucha. Para seguir un itinerario, abre **Escucha y aprendizaje**.
 - **Con una pregunta concreta** → usa las herramientas de la barra izquierda (sección 6) o pregunta al mentor.
 - **Solo escuchar** → pulsa Espacio y selecciona partes arrastrando sobre las pistas.
 
@@ -109,6 +111,80 @@ Escribe **notas** ancladas a un rango, guarda **hallazgos** en el Cuaderno y cre
 
 > **Importante:** el archivo original nunca se modifica. Tus correcciones se guardan aparte y sobreviven si vuelves
 > a analizar la canción.
+
+---
+
+## 3 bis. Tareas: entender una canción
+
+Arriba tienes cinco **intenciones**. Cada una responde a una pregunta:
+
+| Intención | Pregunta |
+|---|---|
+| **Composición** | ¿Cómo está construida y cómo evoluciona? |
+| **Voces** | ¿Cómo conviven sus elementos: quién lleva la figura, quién acompaña, quién se turna? |
+| **Lenguaje musical** | ¿Con qué material: centro tonal, armonía, ideas y motivos? |
+| **Escucha y aprendizaje** | Escuchar con comentarios, el Recorrido y los itinerarios |
+| **Laboratorio** | Investigar algo concreto con todas las herramientas técnicas |
+
+**Un elemento no es una pista.** Un mismo material puede tener varias representaciones (un stem y una transcripción).
+MusicLens las agrupa solo cuando coinciden de verdad. Un doblaje a la octava o al unísono es una *relación* entre dos
+elementos, no uno solo. Los nombres son neutrales («Figura de registro medio · posible piano») mientras no haya un dato
+nativo o lo cambies tú.
+
+### Ver la estructura general
+Lee el mapa de izquierda a derecha. Las letras indican partes con material similar. Cada fila de color muestra
+cuándo suena un elemento. Las rayas resumen la altura en cada tramo de esa fila. La curva de energía bajo las letras
+muestra los cambios de intensidad. Púlsala para ir a ese momento.
+
+Si hay varias partes, **Escuchar el cambio** reproduce unos segundos antes y después de la marca.
+Intenta responder a la pregunta de oído. Pulsa **Ver qué cambia** para contrastarlo con el análisis
+o usa las flechas para probar otro punto.
+
+**Resumen** abre una lectura general. **Capas y guía** permite mostrar ideas, densidad, registro,
+acontecimientos, armonía y elementos secundarios. Pulsa **Vista sencilla** para recuperar las capas iniciales.
+Para ampliar una parte, selecciónala y usa las lupas. También puedes usar ⌘ + rueda.
+
+### Escuchar algo concreto sin perder el sitio
+Pulsa un carril o un bloque. **Seleccionar no detiene la música.** En el inspector, «Escuchar» o «En bucle»
+reproducen esa aparición, y puedes elegir la fuente (elemento aislado, stem o mezcla). Al terminar aparece
+**Volver al contexto anterior** en el transporte: recupera la posición, la mezcla y la vista. «Quedarme aquí» lo
+descarta.
+
+### Comparar dos momentos
+Pulsa una región y elige «Comparar con la anterior» o «con la siguiente». Para cada elemento verás si **permanece**,
+**cambia** (con lo medido: densidad, registro, alturas), **aparece**, **regresa**, **desaparece** o queda
+**indeterminado**. «Escuchar A y después B» los reproduce seguidos. Que algo «permanezca» significa que no se midió
+ningún cambio, no que sea idéntico.
+
+### Bajar hasta las notas y la evidencia
+Con un elemento seleccionado, «Notas →» muestra sus notas en ventanas de 30 s y «Evidencia →» muestra de dónde sale:
+representaciones, por qué se agrupan, instrumento según los modelos y límites. Las migas de arriba te devuelven a
+cualquier nivel.
+
+### Corregir la lectura
+En el inspector: **Renombrar**, pasar a principal o secundario, «Es un solo elemento», «No estoy seguro», **Separar**
+una representación o unir una sugerencia. Todo se deshace con ⌘Z, se guarda con el proyecto y sobrevive a un
+reanálisis. Si tras reanalizar el material ya no se reconoce, la corrección aparece como conflicto y no se aplica a
+otra cosa.
+
+### Ver cómo conviven los elementos (Voces)
+Elige una región. Verás el registro de cada elemento, su actividad, qué pares suenan juntos o se turnan, y una
+interpretación de figura y fondo, si el margen la sostiene. «Carácter sonoro» compara el timbre de un elemento entre
+dos regiones y dice qué fuente midió.
+
+### Ver el material (Lenguaje musical)
+Cada barra del teclado reúne una nota en todas sus octavas. Pasa el cursor por una tecla para ver su porcentaje o púlsala para oír una referencia sintetizada. La canción conserva su posición. La barra más alta indica el mayor peso según la medida elegida, que puede corresponder a una nota distinta de la tónica.
+
+El territorio tonal se muestra de cuatro maneras (cuántas notas, cuánto duran, cuáles se acentúan y en cuáles
+terminan las frases), porque lo frecuente no siempre es lo importante. Debajo están la armonía por bloques (nunca se
+une a través de un tramo desconocido) y las ideas con sus notas reales.
+
+### Ir al laboratorio y volver
+«Laboratorio» agrupa las herramientas por pregunta. Arriba verás el contexto (región y elemento) y **Volver al mapa**.
+
+### Compartir o retomar un punto exacto
+La dirección de la página guarda la intención, el nivel y la selección. Recargar o usar Atrás y Adelante te devuelve
+al mismo punto.
 
 ---
 
@@ -165,12 +241,18 @@ Piano roll · Armonía · Ritmo · Textura · Comparar · Notas. Cada gráfico t
 
 ### La barra de herramientas (rail)
 
-Columna de iconos a la izquierda del workspace. Cada icono abre un **espacio de trabajo** (una disposición de una o
-dos vistas). Siete son «modos» generales y el resto son herramientas concretas:
+Columna a la izquierda del laboratorio. Agrupa los espacios de trabajo por la pregunta que responden:
 
-| Modos | Herramientas |
+| Pregunta | Herramientas |
 |---|---|
-| Visión general · Arreglo · Análisis profundo · Comparar · Diseño sonoro · Experimentar · Aprendizaje guiado | Anatomía · Capas · Armonía · Voces · Ritmo · Motivos · Energía · Notas |
+| ¿Cómo está construida? | Visión general · Arreglo · Relato de la pieza · Anatomía · Comparar · Descubrimientos |
+| ¿Cómo conviven las capas? | Capas · Voces · Relaciones entre capas |
+| ¿Con qué material? | Armonía · Motivos · Notas |
+| ¿Cómo suena, respira y late? | Diseño sonoro · Energía · Ritmo |
+| Investigar y probar | Análisis profundo · Experimentar · Aprendizaje guiado |
+| Escuchar con guía | Escucha comentada · Recorrido |
+
+Con un proyecto de SynthMate aparece además «SynthMate en directo».
 
 ---
 
@@ -755,3 +837,7 @@ Registro del lanzador: `~/Library/Application Support/MusicLens/logs/launcher.lo
 Las capturas del manual integrado son reales: `make manual-shots` arranca un MusicLens temporal, importa los
 fixtures sintéticos (`make fixtures`) y las guarda en `apps/web/public/manual/shots/`. Una prueba comprueba que
 cada captura que cita el manual existe.
+
+## Studio · probar una idea sin modificar la canción
+
+Abre una canción y pulsa **Studio** junto a las vistas. En **Experimentar** cambia el bajo, escucha cada voz y vuelve a reunirlas. Si un mentor te envía una experiencia puedes guardarla para después. En **Comparar** elige qué cambios aceptar en una capa independiente. **Desactivar** vuelve a la lectura anterior. [Guía, límites y ejemplos](STUDIO.md).

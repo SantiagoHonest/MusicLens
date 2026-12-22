@@ -1,26 +1,26 @@
 /**
  * Guided listening: a sequence of steps (region, source, solo/mute, filter, repeats) that a scene or the mentor
  * prepares. It plays only when the user starts it, or when the user allowed the mentor to play. Any pause by the
- * user cancels it, and the mix is restored at the end.
+ * user cancels it. The context before it is saved once in the exploration snapshot: the transport then offers
+ * «Volver al contexto anterior», which restores mix, position, view and playback in one step.
  */
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { ListenStep } from '@/studio/types'
+import { useExplorationStore } from './exploration'
 import { usePlayerStore } from './player'
 import { useSongStore } from './song'
-
-interface MixState { listening: 'original' | 'stems' | 'midi'; soloed: string[]; muted: string[]; rate: number }
 
 export const useListeningStore = defineStore('listening', () => {
   const player = usePlayerStore()
   const song = useSongStore()
+  const exploration = useExplorationStore()
 
   const title = ref<string | null>(null)
   const steps = ref<ListenStep[]>([])
   const running = ref(false)
   const stepIndex = ref(-1)
   let run = 0
-  let saved: MixState | null = null
 
   const pending = computed(() => steps.value.length > 0 && !running.value)
   const currentStep = computed(() => steps.value[stepIndex.value] ?? null)
@@ -30,20 +30,6 @@ export const useListeningStore = defineStore('listening', () => {
     steps.value = next
     title.value = label
     stepIndex.value = -1
-  }
-
-  function remember(): void {
-    saved = { listening: player.listening, soloed: [...player.soloed], muted: [...player.muted], rate: player.rate }
-  }
-
-  async function restore(): Promise<void> {
-    if (!saved) return
-    player.listening = saved.listening
-    player.soloKeys(saved.soloed)
-    player.muted = new Set(saved.muted)
-    player.setFilter(null)
-    if (player.rate !== saved.rate) await player.setRate(saved.rate)
-    saved = null
   }
 
   async function applyStep(step: ListenStep): Promise<number> {
@@ -79,7 +65,7 @@ export const useListeningStore = defineStore('listening', () => {
     if (!steps.value.length) return
     const ticket = ++run
     running.value = true
-    remember()
+    exploration.begin(title.value ?? 'Escucha guiada', 'listen')
     try {
       for (let i = 0; i < steps.value.length; i++) {
         stepIndex.value = i
@@ -91,7 +77,6 @@ export const useListeningStore = defineStore('listening', () => {
       if (ticket === run) {
         running.value = false
         stepIndex.value = -1
-        await restore()
       }
     }
   }
@@ -101,7 +86,6 @@ export const useListeningStore = defineStore('listening', () => {
     run++
     running.value = false
     stepIndex.value = -1
-    void restore()
   }
 
   function clear(): void {

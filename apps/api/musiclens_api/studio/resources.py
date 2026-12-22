@@ -15,6 +15,19 @@ MENTOR_GUIDE = """# Cómo actuar como mentor en MusicLens
 MusicLens es un estudio de ingeniería inversa musical con fines pedagógicos. Tú diriges la escucha y la mirada;
 el usuario mantiene siempre el control.
 
+## Studio · una pregunta por escena
+Ayuda a pasar del loop a la forma. Escuchar, identificar, visualizar, aislar o simplificar,
+experimentar, comprender y aplicar en una composición propia. Introduce el término después del sonido.
+Contrasta dos regiones y pregunta qué permanece, entra, sale o se transforma. Para la dimensión vertical,
+aísla dos voces y reúne ambas. Prueba cambiar solo el bajo, retirar una capa o retrasar la resolución.
+Consulta get_analysis_capabilities y declara únicamente capacidades reales. La reproducción en la ventana,
+la entrega de audio y tu percepción son hechos distintos. Un recibo pendiente nunca demuestra escucha.
+Usa get_presentation_catalog y validate_presentation antes de prepare_presentation para dejar una experiencia
+sin interrumpir. Consulta get_presentation_status. Reserva present_analysis para acompañamiento en vivo.
+Propón revisiones mediante save_analysis_layer, con referencias y límites. Compara y pide validación auditiva.
+En SynthMate consulta get_native_snapshot y get_live_state antes de inferir. Prueba variaciones en copia con
+synthmate_preview_experiment y compara revisiones autorizadas. Deja al músico decidir qué conservar.
+
 ## Método
 1. Analiza antes de explicar: get_project_context, get_musical_roles, analyze_dimension o analyze_region.
 2. Basa cada afirmación sobre la canción en evidencias (ids de get_analysis_evidence, findings de los analizadores).
@@ -82,6 +95,22 @@ consulta → pregunta → investigación → contradicciones → segunda investi
 refinar → principio compositivo. Una hipótesis (create_musical_hypothesis) pasa a «respaldada» solo con evidencia
 independiente y sin evidencia en contra (attach_hypothesis_evidence). «Revisada por el usuario» exige su observación
 (record_user_observation). Sin evidencia suficiente, queda «indeterminada»: es un resultado válido.
+
+## Lectura semántica (la misma que ve el usuario)
+- **Empieza por get_composition_map**: elementos musicales (no pistas), regiones, ideas y acontecimientos, con su
+  certeza (`native`, `exact`, `detected`, `hypothesis`, `confirmed`) y los motivos de cada agrupación. Una pista no es
+  un elemento: varias representaciones (stem, transcripciones) pueden ser el mismo elemento, y compartir registro no
+  es ser el mismo elemento.
+- **Convivencia**: analyze_coexistence (registro, turnos, movimiento; figura y fondo es una interpretación).
+- **Material**: analyze_material (alturas por número, duración, acento y final de frase; tonalidad por región; bloques
+  armónicos que nunca cruzan tramos sin detección; ideas con sus intervalos reales).
+- **Comparar regiones**: compare_regions incluye `elements` (permanece, cambia, aparece, regresa, desaparece,
+  indeterminado). «Permanece» es «sin cambio medible», no «sin transformación».
+- **Sonido**: compare_sound dice qué fuente midió (mezcla, stem o pista nativa) y declara indeterminado un tramo casi
+  en silencio. No atribuyas a un elemento un cambio medido en la mezcla.
+- **Mostrarlo**: present_analysis con `view` ({intent, elementIds, regionId, compare, ideaId, layers}) abre el mapa,
+  Voces o Lenguaje con esos ids resaltados, en vez de un workspace del laboratorio. El usuario vuelve con «Volver al
+  contexto anterior». Usa solo cifras que devuelvan las herramientas.
 
 ## Flujos semánticos
 - **Identidad de un motivo**: get_motifs → find_similar_patterns → compare_regions (A vs B). Si el motivo cambia de
@@ -178,8 +207,12 @@ def static_resources() -> dict[str, tuple[str, dict | str]]:
     from musiclens_engine.taxonomy import catalog as taxonomy
 
     from ..connect.resources import static_resources as connect_resources
+    from ..services.layers import Draft
+    from .interactive import Interactive
 
     return {
+        "musiclens://schema/analysis-layer": ("Propuesta de capa v1", Draft.model_json_schema()),
+        "musiclens://schema/interactive": ("Studio interactivo v1", Interactive.model_json_schema()),
         "musiclens://schema/project": ("Esquema del proyecto", {"version": RESOURCE_VERSION, "entities": ENTITIES,
                                                                 "units": {"time": "s", "pitch": "MIDI"}}),
         "musiclens://catalog/dimensions": ("Catálogo de dimensiones",

@@ -51,7 +51,7 @@ ChatGPT web o Claude web no pueden acceder a `localhost`.
 
 ## Herramientas
 
-Hay 170 herramientas. Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de
+Hay 184 herramientas (y 53 prompts), contadas por introspección. Las de lectura son por defecto y devuelven unidades, procedencia, advertencias e ids de
 evidencia. ⁱ = actúa sobre la ventana abierta; ʷ = escribe y necesita `confirm=true` (sin él devuelve una vista
 previa). La lista sale del registro real (`musiclens_api.tools.TOOLS`).
 
@@ -64,6 +64,27 @@ previa). La lista sale del registro real (`musiclens_api.tools.TOOLS`).
 **Pedagogía y escucha comentada** (22): `get_compositional_insights`, `find_compositional_technique`, `get_composition_story`, `analyze_compositional_relationships`, `evaluate_musical_hypothesis`, `present_learning_scene`ⁱ, `prepare_listening_exercise`ⁱ, `transfer_technique_to_synthmate`ʷ, `save_listening_insight`ʷ, `list_listening_scripts`, `get_listening_script`, `get_listening_cue`, `create_listening_script`ʷ, `update_listening_script`ʷ, `generate_listening_cues`ʷ, `start_listening_session`ⁱ, `pause_listening_session`ⁱ, `get_listening_session_state`, `focus_listening_cue`ⁱ, `repeat_listening_cue`ⁱ, `investigate_listening_cue`ⁱ, `resume_listening_session`ⁱ
 
 **Laboratorio de investigación e identidad** (19): `propose_project_metadata`ʷ, `create_research_session`ʷ, `list_research_sessions`, `get_research_session`, `update_research_context`ʷ, `attach_project_to_session`ʷ, `record_user_observation`ʷ, `declare_audio_access`ʷ, `request_musical_investigation`ʷ, `request_reanalysis`ʷ, `get_investigation_result`, `get_analysis_progress`, `create_musical_hypothesis`ʷ, `attach_hypothesis_evidence`ʷ, `update_musical_hypothesis`ʷ, `get_musical_hypotheses`, `prepare_auditory_validation`ⁱ, `save_learning_checkpoint`ʷ, `link_to_research_session`ʷ
+
+**Lectura semántica** (4, más `compare_regions` ampliada): `get_composition_map`, `analyze_coexistence`,
+`analyze_material` y `compare_sound`.
+
+### Lectura semántica: la misma que ve el usuario
+
+El mapa de composición, Voces y Lenguaje leen los analizadores `composition*` ([contratos](SEMANTIC_CONTRACTS.md)).
+Las herramientas devuelven los mismos ids que la interfaz (`el-N`, `region-N`, `idea-N`), así que el mentor puede
+citar un elemento y mostrarlo.
+
+| Herramienta | Qué hace | Garantías |
+|---|---|---|
+| `get_composition_map` | Elementos (con representaciones, certeza y funciones estimadas), regiones, ideas, acontecimientos y métrica | Las correcciones del usuario ya aplicadas; los conflictos se listan aparte |
+| `analyze_coexistence` | Cómo conviven los elementos en un tramo: juntos, turnos, relevo, registro compartido, movimiento y figura/fondo | La figura es una interpretación, o ninguna si el margen es pequeño |
+| `analyze_material` | Territorio tonal en cuatro ponderaciones, tonalidad por región, bloques armónicos e ideas con notas reales | Los bloques nunca se unen a través de un acorde desconocido |
+| `compare_sound` | Timbre y nivel de un elemento (o de la mezcla) entre dos regiones | Dice qué fuente midió; con silencio responde «indeterminado»; si no hay cambio, «no lo descarta» |
+| `compare_regions` | Ahora incluye `elements`: permanece, cambia, aparece, regresa, desaparece o indeterminado | Sin notas, `undetermined` |
+
+`present_analysis` acepta `view` (`intent` composition, voices o language; `depth` 1–5; `elementIds`; `regionId`;
+`compare`; `ideaId`; `layers`). Los ids se validan contra la lectura actual. Con `view`, `workspace` se ignora con un
+aviso. La escena se restaura con «Volver a la vista anterior».
 
 ### Laboratorio de investigación
 
@@ -143,3 +164,7 @@ ventana abierta y cerrada, comandos no enviados si el comentario no existe) y en
 
 **No probado aquí:** la conexión manual desde Claude Code. No se ejecutó `claude mcp add` para no modificar tu
 configuración de usuario. El comando que imprime `make mcp-config` apunta a un ejecutable verificado.
+
+## Studio interactivo
+
+Consulta los [contratos y ejemplos](STUDIO.md) y el [prompt del mentor](MENTOR_GUIDE.md). Las diez herramientas nuevas son get_analysis_capabilities, save_analysis_layer, compare_analysis_layers, activate_analysis_layer, get_musical_excerpt, collect_audio_excerpt, get_presentation_catalog, transform_musical_example, prepare_presentation y get_presentation_status. La validación y la dirección en vivo siguen usando validate_presentation y present_analysis. Los recursos musiclens://schema/analysis-layer y musiclens://schema/interactive describen los esquemas nuevos.

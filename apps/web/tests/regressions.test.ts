@@ -29,3 +29,13 @@ describe('analyses the song cannot support yet', () => {
     expect(isUnmetRequirement('MusicLens no responde.')).toBe(false)
   })
 })
+
+it('does not persist provisional readings while a run is producing its sections', async () => {
+  const post = vi.mocked(api.post).mockReset()
+  post.mockResolvedValueOnce({ data: { regions: [] } }).mockResolvedValue({ data: { regions: ['A', 'B'] } })
+  await fetchAnalysis('pending', 'composition', {})
+  expect((await fetchAnalysis('pending', 'composition', {})).data).toEqual({ regions: ['A', 'B'] })
+  await fetchAnalysis('pending', 'composition', {}, 0, 'finished')
+  await fetchAnalysis('pending', 'composition', {}, 0, 'finished')
+  expect(post).toHaveBeenCalledTimes(3)
+})

@@ -50,7 +50,6 @@ watch(() => [song.id, song.loadedRun], loadSessions, { immediate: true })
   <aside v-if="visible" class="invite" role="complementary" :aria-label="t('learning.invite.restore')">
     <div class="text">
       <strong>{{ t('learning.invite.title') }}</strong>
-      <span class="meta">{{ t('learning.invite.body') }}</span>
     </div>
     <div class="actions">
       <button class="btn primary small" data-testid="tour-start" @click="start('recorrido')">{{ t('learning.invite.tour') }}</button>
@@ -62,8 +61,8 @@ watch(() => [song.id, song.loadedRun], loadSessions, { immediate: true })
 
 <style scoped lang="scss">
 .invite {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-2) var(--space-2) 0;
-  padding: var(--space-2) var(--space-3); border: 1px solid var(--accent); border-radius: var(--radius-m); background: var(--accent-soft);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0;
+  padding: 4px 12px; border-bottom: 1px solid var(--border); font-size: var(--text-small);
 }
 .text { display: grid; gap: 2px; flex: 1 1 260px; }
 .actions { display: flex; flex-wrap: wrap; gap: 4px; }

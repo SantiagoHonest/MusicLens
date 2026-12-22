@@ -3,15 +3,16 @@
  * exactly what was applied. Playback requested by the mentor is only *prepared* unless the user allowed it.
  * Scenes are declarative data: nothing here evaluates code that comes from a presentation.
  */
-import { api } from '@/api/client'
+import { api, followStudio, layerSpec } from '@/api/client'
 import { useExperimentsStore } from '@/stores/experiments'
+import { useExplorationStore, type Depth } from '@/stores/exploration'
 import { useListeningStore } from '@/stores/listening'
 import { useLearningStore } from '@/stores/learning'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
-import type { CommandOutcome, ExperimentRecord, Highlight, ListenStep, Presentation, Source, UiCommand } from './types'
+import type { CommandOutcome, ExperimentRecord, Highlight, ListenStep, Presentation, SceneView, Source, UiCommand } from './types'
 
 type Args = Record<string, unknown>
 
@@ -59,15 +60,30 @@ function applyMix(mix: NonNullable<Presentation['mix']>): Args {
 }
 
 /** Apply a whole scene. The previous view is pushed on the scene stack so `scene.restore` can bring it back. */
+/** A scene on the semantic views: the same map and inspector the user works with, with the scene's emphasis. */
+function applyView(view: SceneView): SceneView {
+  const exploration = useExplorationStore()
+  exploration.applyNavigation({
+    intent: view.intent ?? 'composition', depth: Math.min(5, Math.max(1, view.depth ?? 1)) as Depth,
+    elementId: view.elementIds?.length === 1 ? view.elementIds[0]! : null, regionId: view.regionId ?? null,
+    compare: view.compare ?? null, ideaId: view.ideaId ?? null, appearance: null,
+  })
+  if (view.layers?.length) exploration.setLayers(view.layers)
+  exploration.emphasis = view.elementIds?.length ? view.elementIds : null
+  return view
+}
+
 export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
   const { studio, workspace, player, experiments } = stores()
   const applied: Args = {}
+  useExplorationStore().begin(scene.title, 'scene')
   studio.pushScene(scene.title)
   studio.currentScene = {
     id: scene.id ?? null, title: scene.title, objective: scene.objective ?? '',
     explanations: scene.explanations ?? [], questions: scene.questions ?? [], actions: scene.actions ?? [],
   }
-  if (scene.workspace && studio.openWorkspace(scene.workspace)) applied.workspace = scene.workspace
+  if (scene.view) applied.view = applyView(scene.view)
+  else if (scene.workspace && studio.openWorkspace(scene.workspace)) applied.workspace = scene.workspace
   if (scene.panes?.length) {
     studio.setLayout(scene.split ?? (scene.panes.length > 1 ? 'horizontal' : 'single'), scene.panes)
     applied.panes = scene.panes.map((pane) => pane.visualization)
@@ -99,6 +115,7 @@ export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
   if (scene.inspector) studio.inspectorTab = scene.inspector
   else if (scene.explanations?.length) studio.inspectorTab = 'explanations'
   studio.schedulePersist()
+  if (scene.interactive) window.dispatchEvent(new CustomEvent('musiclens:studio', { detail: scene }))
   if (scene.sequence?.length) {
     const outcome = await listen(scene.sequence, scene.title, true)
     applied.sequence = outcome.applied
@@ -111,7 +128,11 @@ export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
 export function restoreScene(): CommandOutcome {
   const { studio, listening } = stores()
   listening.clear()
-  return studio.restoreScene() ? ok({ restored: true }) : fail('No hay ninguna escena anterior que restaurar.')
+  const exploration = useExplorationStore()
+  const restored = studio.restoreScene()
+  // The scene stack restores the layout; the exploration snapshot restores mix, position and navigation too.
+  if (exploration.temporary?.kind === 'scene') void exploration.restore({ resume: false })
+  return restored ? ok({ restored: true }) : fail('No hay ninguna escena anterior que restaurar.')
 }
 
 // --- Single commands ----------------------------------------------------------------------------
@@ -284,6 +305,19 @@ export async function applyCommand(command: UiCommand): Promise<CommandOutcome> 
   const { action } = command
   const args = command.arguments
   if (command.expiresAt && Date.now() / 1000 > command.expiresAt) return { ok: false, status: 'expired', reason: 'La orden llegó tarde.' }
+  if (action === 'layer.activate') {
+    if (!followStudio.value) return fail('Activa el seguimiento de capas en Studio.')
+    const before = layerSpec.value
+    try {
+      layerSpec.value = String(args.spec ?? '')
+      await stores().song.refresh()
+      return ok({ layer: layerSpec.value })
+    } catch (error) {
+      layerSpec.value = before
+      await stores().song.refresh()
+      return fail((error as Error).message)
+    }
+  }
   if (action === 'scene.apply') return applyScene(args.presentation as Presentation)
   if (action === 'scene.restore') return restoreScene()
   if (action === 'learning.present') return stores().learning.present(String(args.sessionId), num(args.index, -1))

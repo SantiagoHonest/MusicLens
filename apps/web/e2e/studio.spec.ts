@@ -26,11 +26,16 @@ test('every workspace renders its labs without errors', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()))
+  page.on('response', async (response) => {
+    if (response.status() >= 400) errors.push(`${response.status()} ${response.url()} ${await response.text().catch(() => '')}`)
+  })
   await page.setViewportSize({ width: 1440, height: 900 })
   const source = existsSync(MIDI) ? MIDI : AUDIO
   await importSong(page, source, 'Estudio Studio')
 
-  const rail = page.getByRole('navigation', { name: 'Espacios de trabajo y herramientas' })
+  // Songs open in «Composición»; the tools by question live in «Laboratorio».
+  await page.getByTestId('intent-lab').click()
+  const rail = page.getByRole('navigation', { name: 'Laboratorio: herramientas por pregunta' })
   const workspaces = ['Visión general', 'Análisis profundo', 'Comparar', 'Diseño sonoro', 'Experimentar', 'Aprendizaje guiado',
     'Anatomía', 'Capas', 'Armonía', 'Voces', 'Ritmo', 'Motivos', 'Energía', 'Notas']
   for (const name of workspaces) {

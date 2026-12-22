@@ -4,6 +4,12 @@ Laboratorio privado para aprender composición a partir de grabaciones. Importas
 MusicLens la analiza en tu Mac y te deja escuchar y leer cómo está construida: capas que entran y salen, forma
 A/B/A′, acordes con su evidencia, motivos, ritmo y textura. Todo se procesa en local.
 
+La canción se abre en un **mapa de composición**: regiones y elementos musicales, que no son lo mismo que las pistas
+técnicas. Desde ahí bajas hasta las notas y la evidencia, comparas regiones, ves cómo conviven las voces y qué
+material usa, y escuchas cualquier parte sin perder el sitio. El laboratorio reúne todas las herramientas técnicas,
+agrupadas por pregunta. Guía de tareas en el [manual](docs/MANUAL.md) y reglas de la lectura en los
+[contratos semánticos](docs/SEMANTIC_CONTRACTS.md).
+
 ![Workspace](docs/screenshots/workspace-1440.png)
 
 ## Requisitos
@@ -123,6 +129,8 @@ Nota sobre `make e2e`: Playwright necesita un navegador. Instala Chromium una ve
 | [TEST_REPORT](docs/TEST_REPORT.md) | Resultados medidos, rendimiento y limitaciones |
 | [IMPLEMENTATION_STATUS](docs/IMPLEMENTATION_STATUS.md) | Matriz de requisitos |
 | [SYNTHMATE_EXERCISE](docs/SYNTHMATE_EXERCISE.md) | Contrato de ejercicios |
+| [SEMANTIC_CONTRACTS](docs/SEMANTIC_CONTRACTS.md) | Elementos, regiones, ideas y acontecimientos: reglas y casos de validación |
+| [SYNTHMATE_VALIDATION](docs/SYNTHMATE_VALIDATION.md) | Cómo validar la lectura con un proyecto real de SynthMate |
 
 ## Privacidad y licencias
 
@@ -131,3 +139,7 @@ Nota sobre `make e2e`: Playwright necesita un navegador. Instala Chromium una ve
 - Las canciones que analices pueden tener derechos de autor: los ZIP de proyecto solo incluyen audio si lo pides.
 - Los pesos de YourMT3+ se entrenaron en parte con datos de uso no comercial: revisa [docs/MODELS.md](docs/MODELS.md)
   antes de redistribuir resultados o pesos.
+
+## MusicLens Studio
+
+Abre **Studio** desde una canción para experimentar con bajo y melodía, comparar interpretaciones o recuperar escenas del mentor. Consulta el [manual de Studio](docs/STUDIO.md) y el [prompt de configuración](docs/MENTOR_GUIDE.md).

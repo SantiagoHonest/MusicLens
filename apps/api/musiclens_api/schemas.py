@@ -583,6 +583,41 @@ class BeatGrid(RegionIn):
     numerator: int = Field(ge=2, le=15)
 
 
+class ElementRef(In):
+    """Which element a correction speaks about: its anchor representation and the keys it held at that moment."""
+    anchor: TrackKey
+    keys: list[TrackKey] = Field([], max_length=16)
+
+
+class ElementGroup(In):
+    keys: list[TrackKey] = Field(min_length=2, max_length=16)
+
+
+class ElementSplit(In):
+    key: TrackKey
+
+
+class ElementRename(In):
+    ref: ElementRef
+    name: str = Field(min_length=1, max_length=80)
+
+
+class ElementFunction(In):
+    ref: ElementRef
+    functions: list[FunctionId] = Field(max_length=4)
+
+
+class ElementVisibility(In):
+    ref: ElementRef
+    visibility: Literal["main", "secondary", "hidden"]
+
+
+class ElementConfirm(In):
+    ref: ElementRef
+    identity: Literal["confirmed", "uncertain", "rejected"]
+    instrument: str | None = Field(None, max_length=60)
+
+
 CORRECTION_MODELS: dict[str, type[BaseModel]] = {
     "note.add": NoteAdd,
     "note.update": NoteUpdate,
@@ -595,6 +630,12 @@ CORRECTION_MODELS: dict[str, type[BaseModel]] = {
     "beat.downbeat": BeatDownbeat,
     "beat.scale": BeatScale,
     "beat.grid": BeatGrid,
+    "element.group": ElementGroup,
+    "element.split": ElementSplit,
+    "element.rename": ElementRename,
+    "element.function": ElementFunction,
+    "element.visibility": ElementVisibility,
+    "element.confirm": ElementConfirm,
 }
 
 

@@ -1,7 +1,7 @@
 /** Everything about the open song: analysis results, notes and corrections. */
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import { api } from '@/api/client'
+import { api, layerSpec } from '@/api/client'
 import type {
   Annotation, BeatMap, Chord, CorrectionState, Harmony, Manifest, Motif, Note, Peaks, Project, Section,
   SongEvent, Track,
@@ -48,6 +48,7 @@ export const useSongStore = defineStore('song', () => {
   }
 
   function reset(): void {
+    layerSpec.value = ''
     project.value = null
     tracks.value = []
     beatMap.value = harmony.value = manifest.value = null
@@ -58,15 +59,21 @@ export const useSongStore = defineStore('song', () => {
   }
 
   /** Reload results, for example when a stage finishes or after a correction. */
+  let refreshId = 0
   async function refresh(): Promise<void> {
+    const request = ++refreshId
     const base = `/projects/${id.value}`
-    project.value = await api.get<Project>(base)
+    const next = await api.get<Project>(base)
+    if (request !== refreshId || next.id !== id.value) return
+    if (next.activeRunId !== loadedRun.value) layerSpec.value = ''
+    project.value = next
     const [loadedTracks, loadedBeats, loadedHarmony, loadedSections, loadedEvents, loadedMotifs, loadedManifest, loadedHistory] =
       await Promise.all([
         api.get<Track[]>(`${base}/tracks`), api.get<BeatMap>(`${base}/beats`), api.get<Harmony>(`${base}/chords`),
         api.get<Section[]>(`${base}/sections`), api.get<SongEvent[]>(`${base}/events`), api.get<Motif[]>(`${base}/motifs`),
         api.get<Manifest>(`${base}/manifest`), api.get<CorrectionState>(`${base}/corrections`),
       ])
+    if (request !== refreshId || next.id !== id.value) return
     tracks.value = loadedTracks
     beatMap.value = loadedBeats
     harmony.value = loadedHarmony
@@ -75,12 +82,15 @@ export const useSongStore = defineStore('song', () => {
     motifs.value = loadedMotifs
     manifest.value = loadedManifest
     history.value = loadedHistory
-    loadedRun.value = project.value.activeRunId
+    // A run keeps its id from the first stage to the last. Publish it only with final data.
+    const run = loadedManifest.run
+    loadedRun.value = run && run.id === next.activeRunId && ['succeeded', 'partial'].includes(run.status)
+      && ['succeeded', 'partial'].includes(next.analysisStatus) ? run.id : null
     await Promise.all([loadNotes(), loadPeaks(), loadAnnotations(), loadQuestions()])
   }
 
   async function loadNotes(): Promise<void> {
-    const withNotes = tracks.value.filter((t) => t.activeSource || t.corrected)
+    const withNotes = tracks.value.filter((t) => t.activeSource || t.corrected || (layerSpec.value && t.key !== 'original'))
     const entries = await Promise.all(
       withNotes.map(async (t) => [t.key, await api.get<Note[]>(`/projects/${id.value}/notes`, { track: t.key })] as const),
     )
@@ -112,11 +122,17 @@ export const useSongStore = defineStore('song', () => {
   // --- Corrections --------------------------------------------------------------------
 
   async function correct(kind: string, payload: Record<string, unknown>): Promise<void> {
+    if (layerSpec.value) {
+      layerSpec.value = ''
+      await refresh()
+      throw new Error('Vuelves a tus correcciones. Comprueba el material antes de editarlo.')
+    }
     history.value = await api.post<CorrectionState>(`/projects/${id.value}/corrections`, { kind, payload })
     await refreshAfterCorrection(kind)
   }
 
   async function moveHistory(direction: 'undo' | 'redo'): Promise<void> {
+    layerSpec.value = ''
     history.value = await api.post<CorrectionState>(`/projects/${id.value}/corrections/${direction}`)
     await refresh()
   }

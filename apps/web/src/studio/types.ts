@@ -151,7 +151,18 @@ export interface Explanation { text: string; kind: 'fact' | 'hypothesis' | 'inte
 
 export interface SceneAction { label: string; action: string; args?: Record<string, unknown> }
 
+export interface SceneView {
+  intent?: 'composition' | 'voices' | 'language'
+  depth?: number
+  elementIds?: string[]
+  regionId?: string | null
+  compare?: [string, string] | null
+  ideaId?: string | null
+  layers?: ('structure' | 'ideas' | 'energy' | 'density' | 'register' | 'events' | 'harmony')[]
+}
+
 export interface Presentation {
+  interactive?: import('./interactive').Interactive | null
   version?: '1'
   id?: string | null
   projectId: string
@@ -175,6 +186,8 @@ export interface Presentation {
   explanations?: Explanation[]
   actions?: SceneAction[]
   inspector?: 'element' | 'relationships' | 'evidence' | 'explanations' | 'learning' | null
+  /** Show the scene on the semantic views (map, Voces, Lenguaje) instead of a lab workspace. */
+  view?: SceneView | null
 }
 
 export interface StoredPresentation {

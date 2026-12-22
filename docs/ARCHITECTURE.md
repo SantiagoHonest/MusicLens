@@ -19,9 +19,9 @@ Ollama (opcional) ◄── mentor (API) ── mismas herramientas     runners 
 | `model-runners` | Un entorno con torch 2.16, demucs 4.1, beat-this 1.1, basic-pitch 0.4 (ONNX) y mt3-infer 0.2 + transformers 4.45.1. | Sus versiones chocan con las de la app (transformers, numpy, setuptools). Como subproceso, la memoria se libera al terminar y se puede cancelar con `killpg`. |
 | API | Contratos Pydantic, persistencia, seguridad, streaming SSE, Range de audio, overlay de correcciones, exportaciones, mentor. | Una sola fuente de verdad para web, MCP y mentor. |
 | Worker | Cola persistente en SQLite, un proceso por trabajo, medición de RSS, cancelación real, recuperación tras caída. | Si el worker muere, al arrancar marca el trabajo como `interrupted` y conserva el último análisis bueno. |
-| Web | Biblioteca, workspace, motor de audio y paneles de detalle. | Canvas para lo denso; DOM accesible para lo navegable. |
+| Web | Biblioteca, navegación por intención, mapa de composición, motor de audio, laboratorio y paneles de detalle. | Canvas para lo denso (timeline, piano roll); SVG para las vistas semánticas de baja densidad; DOM accesible para lo navegable. |
 | Connect | Gateway `musiclens-connect` 1.0 para SynthMate (`/api/connect/v1`, REST + WebSocket): pairing, sesiones, snapshots, eventos, assets y comandos confirmados. | Contrato validado con los JSON Schema de SynthMate; los datos nativos son hechos con procedencia, no estimaciones. |
-| MCP | Las 170 herramientas (lista real en `tools.py`), más recursos y prompts. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
+| MCP | 184 herramientas y 53 prompts, contados por introspección (`len(tools.TOOLS)`, `len(server.PROMPTS)`), más recursos. | Comparte `tools.py` con el mentor local: mismas validaciones y límites. |
 
 ## Laboratorio de investigación
 
@@ -44,6 +44,40 @@ Capa **de coordinación**, no de duplicación. Todo vive en la misma base de dat
   «Investigar» consulta cada 5 s porque el bus lleva órdenes de interfaz, no cambios de datos.
 - Honestidad sobre el oído del mentor: `declare_audio_access` (por defecto `unknown`) y `heard: false` en toda
   preparación de escucha.
+
+## Capa semántica y experiencia por intención
+
+La interfaz se organiza por **intención** (Composición, Voces, Lenguaje musical, Escucha y aprendizaje,
+Laboratorio) y por **nivel de detalle** (pieza → región → elemento → notas → evidencia). Todo lee la misma lectura
+semántica que el mentor ([contratos](SEMANTIC_CONTRACTS.md)).
+
+```
+pistas / stems / transcripciones / capas nativas
+   └─► semantic/ (motor puro) ─► analizadores composition* (API, caché + overlay de correcciones)
+          ├─► web: CompositionView · VoicesView · LanguageView (SVG)  ─┐
+          └─► MCP: get_composition_map · analyze_coexistence ·          ├─ misma lectura, mismos ids (el-N, region-N, idea-N)
+               analyze_material · compare_sound · compare_regions       ─┘
+```
+
+Decisiones:
+
+- **SVG para el mapa, Voces y Lenguaje.** Pintan decenas de bloques, no miles de notas. El SVG da foco, roles ARIA y
+  `<title>` en cada bloque sin capa extra. El cursor de reproducción es un componente aparte (`MapPlayhead`), así que
+  la reproducción no repinta el mapa. La timeline y el piano roll siguen en canvas.
+- **Una sola instantánea temporal** (`stores/exploration.ts`). La escucha enfocada, las escenas del mentor y el Focus
+  del companion guardan el mismo contexto: mezcla, posición, navegación, capas, zoom y estado del estudio. «Volver al
+  contexto anterior» lo restaura y «Quedarme aquí» lo descarta. Se guarda el primer punto de interrupción, y empezar
+  una actividad nueva (una escucha guiada) acepta el contexto que hubiera abierto. Restaurar nunca deshace
+  correcciones, y seleccionar nunca detiene la música.
+- **Estado ligero en la URL** (`useExplorationUrl`): `v`, `lvl`, `el`, `rg`, `idea`, `ap` y `cmp`. Cambiar de
+  intención o de nivel crea una entrada del historial; cambiar la selección la reemplaza.
+- **Escenas con `view`.** `present_analysis` acepta `view: {intent, depth, elementIds, regionId, compare, ideaId,
+  layers}`. Los ids se validan contra la lectura actual antes de presentar.
+- **Laboratorio por pregunta musical.** El rail agrupa las herramientas por pregunta: estructura, capas, material,
+  sonido, investigar, en directo y escucha guiada. `LabContext` muestra la región y el elemento de la exploración y
+  vuelve al mapa.
+- **La lectura espera a que haya un análisis terminado** (`song.loadedRun`). Durante el primer análisis no se piden
+  analizadores derivados.
 
 ## Flujo de un análisis
 
@@ -139,3 +173,7 @@ F1 0,97–0,995 en los fixtures con pulso. La segmentación la hace el motor pro
 - Con menos de 4 GB disponibles se activa el modo de baja memoria: YourMT3+ procesa lotes de 1 en vez de 4.
 - El pico medido fue 2,2 GB (Demucs sobre 3:31).
 - El mentor rechaza conversar mientras hay un análisis en marcha.
+
+## Studio interactivo
+
+La [arquitectura de capas y escenas](STUDIO.md) amplía Song, AnalysisPresentation y el orquestador. SQLite mantiene las revisiones en studio_records. Los datos efectivos se resuelven por petición y se distinguen en la caché. Los ejemplos se sintetizan en el navegador. Los fragmentos WAV requieren una autorización local independiente del permiso de reproducción.

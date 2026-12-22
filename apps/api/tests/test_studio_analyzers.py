@@ -10,7 +10,9 @@ STUDIO = [a.id for a in analyzers.ANALYZERS.values() if a.kind == "studio" and a
 
 
 # Candidate checks need the candidate they are asked about.
-CANDIDATES = {"tempo-check": {"bpm": 110}, "key-check": {"key": "A menor"}}
+CANDIDATES = {"tempo-check": {"bpm": 110}, "key-check": {"key": "A menor"},
+              "composition-compare": {"aStart": 0, "aEnd": 4, "bStart": 4, "bEnd": 8},
+              "composition-sound": {"aStart": 0, "aEnd": 4, "bStart": 4, "bEnd": 8}}
 
 
 def run(song_id: str, analyzer: str, params: dict | None = None) -> dict:
@@ -94,3 +96,22 @@ def test_development_compares_sections(song):
 def test_region_outside_the_song_is_rejected(song):
     with pytest.raises(analyzers.AnalyzerError):
         run(song["id"], "layers", {"start": 99999, "end": 100000})
+
+
+def test_provisional_composition_is_never_reused_after_finish(song):
+    from musiclens_api.models import DerivedResult
+
+    with session_scope() as session:
+        reading = Song(session, song["id"])
+        run = reading.run
+        finished = run.finished_at
+        try:
+            run.finished_at = None
+            provisional = analyzers.cache_key(reading, analyzers.resolve("composition"), {})
+            reading._tracks = []
+            assert not analyzers.run_cached(reading, "composition", {})["data"]["elements"]
+            assert session.get(DerivedResult, provisional) is None
+        finally:
+            run.finished_at = finished
+        assert analyzers.cache_key(reading, analyzers.resolve("composition"), {}) != provisional
+        assert analyzers.run_cached(Song(session, song["id"]), "composition", {})["data"]["elements"]

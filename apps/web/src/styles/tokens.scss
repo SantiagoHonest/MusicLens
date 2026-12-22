@@ -14,7 +14,7 @@
   --border-strong: #4a5260;
   --text: #edf0f5;
   --text-2: #9ba5b5;
-  --text-3: #687383;
+  --text-3: #8893a3; /* ≥ 4.6:1 on every panel (WCAG AA for small text) */
 
   /* Interaction */
   --accent: #9b87f5;
@@ -45,6 +45,21 @@
   --family-voice: #e889b8;
   --family-unclassified: #7d8796;
 
+  /* Musical elements: one stable colour per element in every view (index from the composition analyzer) */
+  --element-0: #9b87f5;
+  --element-1: #3fc1b5;
+  --element-2: #5b8def;
+  --element-3: #e889b8;
+  --element-4: #e6a94a;
+  --element-5: #8fc59a;
+  --element-6: #f07f6c;
+  --element-7: #a9b6c9;
+  /* Map grammar */
+  --lane: rgb(255 255 255 / 4%);
+  --unknown-hatch: rgb(255 255 255 / 7%);
+  --region-band: #1f242c;
+  --region-band-selected: rgb(155 135 245 / 18%);
+  --focus-ring-soft: rgb(179 163 255 / 45%);
   /* Evidence kinds: shape and label carry the meaning too, never colour alone */
   --kind-measurement: #8fc1ff;
   --kind-detection: #a9b6c9;
@@ -109,7 +124,7 @@
   --border-strong: #a9b0bc;
   --text: #171a20;
   --text-2: #4d5664;
-  --text-3: #7a8494;
+  --text-3: #626c7c; /* ≥ 4.6:1 on white and on the workspace */
   --accent: #6f57e8;
   --accent-strong: #5a43d6;
   --accent-soft: rgb(111 87 232 / 12%);
@@ -135,6 +150,19 @@
   --family-texture: #4f925d;
   --family-voice: #c24f86;
   --family-unclassified: #6b7482;
+  --element-0: #6f57e8;
+  --element-1: #12907f;
+  --element-2: #2f67d8;
+  --element-3: #c24f86;
+  --element-4: #b97a17;
+  --element-5: #4f925d;
+  --element-6: #d6533f;
+  --element-7: #6b7482;
+  --lane: rgb(23 26 32 / 4%);
+  --unknown-hatch: rgb(23 26 32 / 8%);
+  --region-band: #f1f2f5;
+  --region-band-selected: rgb(111 87 232 / 12%);
+  --focus-ring-soft: rgb(90 67 214 / 35%);
   --shadow: 0 1px 2px rgb(23 26 32 / 8%), 0 8px 24px rgb(23 26 32 / 10%);
   color-scheme: light;
 }

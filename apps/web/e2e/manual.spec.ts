@@ -23,7 +23,9 @@ async function importSong(page: Page, path: string, title: string): Promise<stri
   await page.getByRole('button', { name: 'Importar y analizar' }).click()
   await expect(page).toHaveURL(/\/song\//)
   await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
-  return page.url().split('/song/')[1]!
+  const id = page.url().split('/song/')[1]!.split(/[?#]/)[0]!
+  await page.getByTestId('intent-lab').click()
+  return id
 }
 
 async function settle(page: Page): Promise<void> {
@@ -35,8 +37,10 @@ async function shot(page: Page, name: string): Promise<void> {
   if (capture) await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: 'jpeg', quality: 80 })
 }
 
-function rail(page: Page) {
-  return page.getByRole('navigation', { name: 'Espacios de trabajo y herramientas' })
+/** Songs open in «Composición»: the lab rail appears after choosing «Laboratorio». */
+async function rail(page: Page) {
+  if (await page.getByTestId('intent-lab').getAttribute('aria-selected') !== 'true') await page.getByTestId('intent-lab').click()
+  return page.getByRole('navigation', { name: 'Laboratorio: herramientas por pregunta' })
 }
 
 function sections(page: Page) {
@@ -116,7 +120,7 @@ test('help mode explains controls without acting, and the manual opens tools in 
   const rhythm = page.locator('article[id="chart.rhythm"]')
   await expect(rhythm).toBeInViewport()
   await rhythm.getByRole('button', { name: 'Abrir herramienta' }).click()
-  await expect(page).toHaveURL(new RegExp(`/song/${projectId}$`))
+  await expect(page).toHaveURL(new RegExp(`/song/${projectId}(\\?|$)`))
   await expect(page.locator('.lab[data-help="chart.rhythm"]')).toBeVisible()
 })
 
@@ -128,7 +132,7 @@ test('the tour and the listening companion keep the listening state across an in
 
   for (const [name, file] of [['Visión general', 'x-ray'], ['Descubrimientos', 'insights'], ['Relato de la pieza', 'story'],
     ['Relaciones entre capas', 'relationships'], ['Capas', 'weave'], ['Armonía', 'harmony'], ['Ritmo', 'rhythm']] as const) {
-    await rail(page).getByRole('button', { name, exact: true }).click()
+    await (await rail(page)).getByRole('button', { name, exact: true }).click()
     await expect(page.locator('.lab').first()).toBeVisible()
     await settle(page)
     await expect(page.locator('.lab .notice.error')).toHaveCount(0)
@@ -163,7 +167,7 @@ test('sound evolution and the Connect settings, for the manual', async ({ page }
   await page.goto('/')
   await page.waitForTimeout(500)
   await importSong(page, SWEEP, 'Barrido tímbrico')
-  await rail(page).getByRole('button', { name: 'Diseño sonoro', exact: true }).click()
+  await (await rail(page)).getByRole('button', { name: 'Diseño sonoro', exact: true }).click()
   await settle(page)
   await shot(page, 'sound')
   await page.goto('/')

@@ -304,8 +304,12 @@ def compare_regions(ctx: ToolContext, args: CompareRegionsInput) -> dict:
     song = _song(ctx, args.projectId)
     base = analysis.compare_ranges(song, tuple(args.a), tuple(args.b))
     development = _analyze(ctx, args.projectId, "development", {"regions": [list(args.a), list(args.b)]})
+    # Element by element (stays, transforms, appears, returns, disappears, undetermined), as the interface shows it.
+    by_element = _analyze(ctx, args.projectId, "composition-compare", {
+        "aStart": args.a[0], "aEnd": args.a[1], "bStart": args.b[0], "bEnd": args.b[1]})
     return wrap(ctx, args.projectId, {**base, "changes": development["data"]["steps"][0]["changes"],
-                                      "limitations": development["limitations"]})
+                                      "elements": by_element["data"]["elements"],
+                                      "limitations": [*development["limitations"], *by_element["limitations"]]})
 
 
 def compare_tracks(ctx: ToolContext, args: CompareTracksInput) -> dict:

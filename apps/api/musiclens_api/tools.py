@@ -263,7 +263,7 @@ def get_notes(ctx: ToolContext, args: NotesInput) -> dict:
     if not track["activeSource"]:
         raise ToolError("Esta pista no tiene notas transcritas.")
     notes = [
-        {"start": n["start"], "end": n["end"], "pitch": n["pitch"], "confidence": n["confidence"]}
+        {"id": n["id"], "start": n["start"], "end": n["end"], "pitch": n["pitch"], "confidence": n["confidence"]}
         for n in song.notes(track, args.start, args.end)
     ]
     return respond(
@@ -528,14 +528,16 @@ TOOLS: dict[str, Tool] = {
 def _register_studio_tools() -> None:
     """Studio tools live in their own modules; they import helpers from this one, hence the late import."""
     from .connect.tools import CONNECT_TOOLS
+    from .studio.tools_composition import COMPOSITION_TOOLS
     from .studio.tools_direction import DIRECTION_TOOLS
     from .studio.tools_identity import IDENTITY_TOOLS
+    from .studio.tools_interactive import INTERACTIVE_TOOLS
     from .studio.tools_pedagogy import PEDAGOGY_TOOLS
     from .studio.tools_query import QUERY_TOOLS
     from .studio.tools_research import RESEARCH_TOOLS
 
     for tool in (*QUERY_TOOLS, *DIRECTION_TOOLS, *PEDAGOGY_TOOLS, *CONNECT_TOOLS, *IDENTITY_TOOLS,
-                 *RESEARCH_TOOLS):
+                 *RESEARCH_TOOLS, *INTERACTIVE_TOOLS, *COMPOSITION_TOOLS):
         if tool.name in TOOLS:
             raise RuntimeError(f"Duplicated tool {tool.name}")
         TOOLS[tool.name] = tool

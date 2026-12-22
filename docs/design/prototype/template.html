@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicLens · Prototipo del rediseño</title>
+<style>
+:root,[data-theme=dark]{--ws:#101216;--panel-1:#171a20;--panel-2:#1d2128;--raised:#252a33;--border:#303640;--border-strong:#4a5260;--text:#edf0f5;--text-2:#9ba5b5;--text-3:#687383;--accent:#9b87f5;--accent-soft:rgb(155 135 245/16%);--on-accent:#120f22;--warning:#e6b45c;--warning-soft:rgb(230 180 92/14%);--grid:#20252d;--grid-strong:#2c323c;--playhead:#f5f2ff;--dim:rgb(16 18 22/70%);
+--el-piano:#9b87f5;--el-mid:#3fc1b5;--el-bass:#5b8def;--el-sus:#e889b8;--el-energy:#8fc59a;
+--k-measure:#8fc1ff;--k-detect:#a9b6c9;--k-interp:#c9a8ff;--k-hyp:#e6b45c;--k-user:#7fcf9a;color-scheme:dark}
+[data-theme=light]{--ws:#eef0f4;--panel-1:#fff;--panel-2:#f6f7f9;--raised:#fff;--border:#d9dde4;--border-strong:#a9b0bc;--text:#171a20;--text-2:#4d5664;--text-3:#7a8494;--accent:#6f57e8;--accent-soft:rgb(111 87 232/12%);--on-accent:#fff;--warning:#9a6512;--warning-soft:rgb(154 101 18/12%);--grid:#e7eaef;--grid-strong:#d3d8df;--playhead:#171a20;--dim:rgb(238 240 244/72%);
+--el-piano:#7a5fe8;--el-mid:#12907f;--el-bass:#2f67d8;--el-sus:#c24f86;--el-energy:#4f925d;--k-measure:#2f67d8;--k-detect:#6b7482;--k-interp:#7a5fe8;--k-hyp:#9a6512;--k-user:#2f8a53;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 Inter,-apple-system,system-ui,sans-serif;background:var(--ws);color:var(--text)}
+button{font:inherit;color:inherit}
+.proto{position:fixed;right:12px;bottom:12px;z-index:50;background:var(--raised);border:1px dashed var(--border-strong);border-radius:8px;padding:8px;width:236px;box-shadow:0 8px 24px rgb(0 0 0/35%)}
+.proto b{display:block;font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.proto button{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 6px;border-radius:4px;cursor:pointer;color:var(--text-2)}
+.proto button[aria-pressed=true]{background:var(--accent-soft);color:var(--text)}
+.proto .row{display:flex;gap:6px;margin-top:6px}.proto .row button{text-align:center;border:1px solid var(--border)}
+.app{display:grid;grid-template-rows:auto auto auto 1fr auto;height:100vh;min-height:640px}
+header{display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--panel-1);border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:17px;font-weight:600}.meta{color:var(--text-2)}.m3{color:var(--text-3)}
+.sp{flex:1}
+.btn{border:1px solid var(--border);background:var(--panel-2);border-radius:6px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--border-strong)}.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.quiet{background:none;border-color:transparent;color:var(--text-2)}.btn.quiet:hover{color:var(--text)}
+.btn.small{padding:2px 8px;font-size:12px}
+nav.intents{display:flex;gap:2px;padding:0 12px;background:var(--panel-1);border-bottom:1px solid var(--border)}
+nav.intents button{background:none;border:0;padding:9px 12px;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent}
+nav.intents button[aria-current=page]{color:var(--text);border-bottom-color:var(--accent)}
+nav.intents .lab{margin-left:auto}
+.transport{display:flex;align-items:center;gap:12px;padding:6px 16px;background:var(--panel-2);border-bottom:1px solid var(--border)}
+.play{width:30px;height:30px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:3px 9px;color:var(--text-2);cursor:pointer}.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--text)}
+.ctxback{background:var(--warning-soft);border:1px solid var(--warning);color:var(--text);border-radius:6px;padding:3px 10px}
+main{overflow:auto;padding:16px 20px;display:grid;gap:14px;align-content:start}
+.card{background:var(--panel-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:600}.card .sub{color:var(--text-3);font-size:12px;margin-bottom:10px}
+.layers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--text-2);background:none;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+.k{display:inline-flex;align-items:center;gap:4px;font-size:11px;border-radius:4px;padding:0 6px;border:1px solid currentColor;white-space:nowrap}
+.k.measure{color:var(--k-measure)}.k.detect{color:var(--k-detect)}.k.interp{color:var(--k-interp);border-style:dashed}.k.hyp{color:var(--k-hyp);border-style:dotted}.k.user{color:var(--k-user)}.k.unknown{color:var(--text-3);border-style:dotted}
+svg text{fill:var(--text-2);font-size:12px}svg .lbl{fill:var(--text);font-size:14px}svg .lblsub{fill:var(--text-3);font-size:11px}
+.insp{display:grid;grid-template-columns:minmax(260px,1.1fr) 1fr 1fr;gap:18px}
+.insp h3{margin:0 0 6px;font-size:12px;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.insp p{margin:0 0 6px}.insp ul{margin:0;padding-left:16px}.insp li{margin:2px 0}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:12px;color:var(--text-3);border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.crumbs{display:flex;gap:6px;align-items:center;color:var(--text-3);font-size:12px}.crumbs button{background:none;border:0;color:var(--text-2);cursor:pointer;padding:0}.crumbs b{color:var(--text)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}th{color:var(--text-3);font-weight:500;font-size:12px}
+.scene{position:absolute;right:28px;top:56px;width:340px;background:var(--raised);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgb(0 0 0/40%)}
+.cue{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2)}
+.cue.next{border-style:dashed}.cue.now{border-color:var(--accent);background:var(--accent-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-2);margin-top:8px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+footer{padding:6px 16px;border-top:1px solid var(--border);background:var(--panel-1);font-size:12px;color:var(--text-3);display:flex;gap:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="proto" aria-label="Controles del prototipo">
+  <b>Prototipo · pantallas</b>
+  <div id="screens"></div>
+  <div class="row"><button id="theme">Tema claro/oscuro</button></div>
+</div>
+
+<div class="app">
+  <header>
+    <button class="btn quiet" aria-label="Volver a la biblioteca">←</button>
+    <h1>20:17</h1><span class="meta">Ólafur Arnalds</span>
+    <span class="m3 num">6:09 · grabación de pestaña</span>
+    <span class="k measure" title="Análisis completo">✓ analizado</span>
+    <span class="sp"></span>
+    <span class="meta">Centro tonal candidato <b style="color:var(--text)">Mi♭ mayor</b> <span class="m3">(alt. Sol m, Do m)</span></span>
+    <span class="k unknown" title="La distancia entre pulsos varía demasiado: no se dibujan compases">Pulso no estable · eje en minutos</span>
+    <button class="btn small">Metadatos</button>
+  </header>
+  <nav class="intents" id="intents"></nav>
+  <div class="transport">
+    <button class="play" aria-label="Reproducir">▶</button>
+    <span class="num" id="clock">0:00 / 6:09</span>
+    <span class="seg" aria-label="Fuente"><button aria-pressed="true">Original</button><button>Fuentes separadas</button><button>Reconstrucción MIDI</button></span>
+    <span class="m3">Velocidad 1×</span><span class="m3">Bucle: no</span>
+    <span class="sp"></span>
+    <span id="ctx"></span>
+  </div>
+  <main id="main"></main>
+  <footer><span>Datos reales del análisis de «20:17» (run 4378001d). La agrupación en elementos es una <b>propuesta provisional</b> del prototipo.</span><span class="sp"></span><span>No detectado: batería, voz (solo restos de separación)</span></footer>
+</div>
+
+<script>
+const D = /*DATA*/null;
+const DUR = D.duration;
+
+/* ---------- Provisional semantic layer (what the new `elements` analyzer would propose) ---------- */
+const ELEMENTS = [
+  { id:'piano', name:'Figura de piano', fn:'Figura principal', fnKind:'interp', color:'--el-piano', certainty:'detect',
+    sources:['stem:piano','mix:yourmt3:0','mix:basic-pitch','stem:other'], spans:D.regions['mix:yourmt3:0'],
+    reg:D.register['mix:yourmt3:0'], why:'Cuatro representaciones coinciden en tiempo y notas: stem «Piano (experimental)», transcripción YourMT3+ «Acoustic Grand Piano (candidato)», «Notas de la mezcla» y parte de «Otros».' },
+  { id:'mid', name:'Voz grave‑media sin identificar', fn:'Apoyo', fnKind:'hyp', color:'--el-mid', certainty:'hyp',
+    sources:['stem:guitar'], spans:D.regions['stem:guitar'], reg:D.register['stem:guitar'],
+    why:'El separador la llama «Guitarra (experimental)», pero su registro (mediana MIDI 51) y su perfil no confirman una guitarra. Puede ser parte del piano o de otra fuente.' },
+  { id:'bass', name:'Elemento grave', fn:'Base grave', fnKind:'interp', color:'--el-bass', certainty:'detect',
+    sources:['stem:bass'], spans:D.regions['stem:bass'], reg:D.register['stem:bass'],
+    why:'Stem de bajo con actividad intermitente: aparece en 12 momentos y se retira entre ellos.' },
+  { id:'sus', name:'Sonoridad sostenida (candidata)', fn:'Colchón', fnKind:'hyp', color:'--el-sus', certainty:'hyp',
+    sources:['mix:yourmt3:48'], spans:D.regions['mix:yourmt3:48'], reg:D.register['mix:yourmt3:48'],
+    why:'Solo 48 notas transcritas de la mezcla con la etiqueta «String Ensemble 1». Sin audio aislado.' },
+];
+/* Compositional regions: consecutive sections merged by similarity. Letters = identity of idea; names = interpretation. */
+const REGIONS = [
+  { id:'r1', idea:'A', name:'Apertura', start:0, end:8 },
+  { id:'r2', idea:'B', name:'Presentación y variantes', start:8, end:100 },
+  { id:'r3', idea:'B′', name:'Desarrollo largo', start:100, end:238, note:'138 s sin subdivisión fiable' },
+  { id:'r4', idea:'B″', name:'Regreso con base grave', start:238, end:326 },
+  { id:'r5', idea:'C', name:'Contraste', start:326, end:334 },
+  { id:'r6', idea:'B', name:'Última vuelta', start:334, end:356 },
+  { id:'r7', idea:'D', name:'Cierre', start:356, end:DUR },
+];
+
+const S = { screen:'map', selected:null, region:null, layers:{ structure:true, ideas:true, energy:true, harmony:false, events:false, mentor:false } };
+const SCREENS = [
+  ['map','1 · Mapa de composición'],['element','2 · Elemento seleccionado'],['vertical','3 · Relaciones verticales'],
+  ['language','4 · Lenguaje musical'],['motif','5 · Comparar dos motivos'],['sound','6 · Transformación sonora'],
+  ['scene','7 · Escena pedagógica'],['companion','8 · Escucha comentada'],['evidence','9 · Hacia la evidencia'],
+];
+const INTENT = { map:'Composición', element:'Composición', scene:'Escucha y aprendizaje', companion:'Escucha y aprendizaje',
+  vertical:'Voces', language:'Lenguaje musical', motif:'Lenguaje musical', sound:'Voces', evidence:'Laboratorio' };
+
+const css = (v) => `var(${v})`;
+const fmt = (t) => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const NOTE = ['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
+const noteName = (m) => `${NOTE[m%12]}${Math.floor(m/12)-1}`;
+
+/* ---------- The composition map (SVG) ---------- */
+function mapSvg({ width=1180, focus=null, playhead=null, cues=[], dimExcept=null } = {}) {
+  const L = 210, R = 16, W = width - L - R, x = (t) => L + t / DUR * W;
+  const rowH = 46, top = 74;
+  const rows = [...ELEMENTS.map(e => ({ kind:'el', e })), ...(S.layers.energy ? [{ kind:'energy' }] : [])];
+  const H = top + rows.length * rowH + 36;
+  let s = `<svg viewBox="0 0 ${width} ${H}" width="100%" role="img" aria-label="Mapa de composición de 20:17">`;
+  // time grid every 30 s, labelled each minute (no bars: pulse not stable)
+  for (let t = 0; t <= DUR; t += 30) {
+    s += `<line x1="${x(t)}" x2="${x(t)}" y1="44" y2="${H-26}" stroke="${css('--grid-strong')}" stroke-dasharray="${t%60?'2 4':'3 3'}"/>`;
+    if (t % 60 === 0) s += `<text x="${x(t)}" y="16" text-anchor="middle" class="num">${fmt(t)}</text>`;
+  }
+  // regions band (identity letter + interpreted name)
+  if (S.layers.structure) REGIONS.forEach((r) => {
+    const sel = S.region === r.id;
+    s += `<g data-region="${r.id}" style="cursor:pointer"><rect x="${x(r.start)+1}" y="24" width="${x(r.end)-x(r.start)-2}" height="34" rx="5" fill="${sel?css('--accent-soft'):css('--panel-2')}" stroke="${sel?css('--accent'):css('--border')}"/>`;
+    if (x(r.end)-x(r.start) > 34) s += `<text x="${x(r.start)+8}" y="40" class="lbl" style="font-size:13px;font-weight:600">${S.layers.ideas?r.idea:''}</text>`;
+    if (x(r.end)-x(r.start) > 110) s += `<text x="${x(r.start)+(S.layers.ideas?30:8)}" y="40" style="font-style:italic">${r.name}</text>`;
+    if (r.note && x(r.end)-x(r.start) > 160) s += `<text x="${x(r.start)+8}" y="53" class="lblsub">${r.note}</text>`;
+    s += `</g>`;
+  });
+  rows.forEach((row, i) => {
+    const y = top + i * rowH;
+    const dim = dimExcept && !(row.kind === 'el' && dimExcept.includes(row.e.id));
+    s += `<g opacity="${dim?0.22:1}">`;
+    s += `<rect x="${L}" y="${y+6}" width="${W}" height="${rowH-12}" rx="5" fill="${css('--grid')}" opacity=".55"/>`;
+    if (row.kind === 'el') {
+      const e = row.e, sel = S.selected === e.id;
+      s += `<g data-el="${e.id}" style="cursor:pointer"><text x="0" y="${y+24}" class="lbl" ${sel?'font-weight="600"':''}>${e.name.length>24?e.name.slice(0,23)+'…':e.name}</text>`;
+      s += `<text x="0" y="${y+39}" class="lblsub">${e.fn} · ${e.certainty==='hyp'?'hipótesis':'detección'}</text></g>`;
+      e.spans.forEach(([a,b]) => {
+        const hyp = e.certainty === 'hyp';
+        s += `<rect data-el="${e.id}" x="${x(a)}" y="${y+8}" width="${Math.max(3,x(b)-x(a))}" height="${rowH-16}" rx="5" fill="${css(e.color)}" fill-opacity="${hyp?0.45:0.85}" stroke="${sel?css('--text'):css(e.color)}" stroke-width="${sel?2:1}" ${hyp?'stroke-dasharray="4 3"':''} style="cursor:pointer"/>`;
+      });
+      if (sel) e.spans.forEach(([a],k) => s += `<text x="${x(a)+3}" y="${y+rowH-1}" class="lblsub">${k+1}</text>`);
+    } else {
+      s += `<text x="0" y="${y+24}" class="lbl">Energía</text><text x="0" y="${y+39}" class="lblsub">compuesta · estimación</text>`;
+      const pts = D.energy.map((v,k) => `${x(k*2)},${y+rowH-8-(v*(rowH-16))}`).join(' ');
+      s += `<polygon points="${x(0)},${y+rowH-8} ${pts} ${x(DUR)},${y+rowH-8}" fill="${css('--el-energy')}" fill-opacity=".55"/>`;
+    }
+    s += `</g>`;
+  });
+  if (focus) s += `<rect x="${x(focus.start)}" y="20" width="${x(focus.end)-x(focus.start)}" height="${H-40}" fill="none" stroke="${css('--accent')}" stroke-width="2" rx="6"/>`;
+  cues.forEach((c) => s += `<g><line x1="${x(c.t)}" x2="${x(c.t)}" y1="${H-24}" y2="${H-14}" stroke="${css(c.now?'--accent':'--text-3')}" stroke-width="3"/></g>`);
+  if (playhead != null) s += `<line x1="${x(playhead)}" x2="${x(playhead)}" y1="20" y2="${H-20}" stroke="${css('--playhead')}" stroke-width="1.5"/>`;
+  s += `<text x="${L}" y="${H-4}" class="lblsub">Eje en minutos: el pulso no es estable, así que no se dibujan compases.</text>`;
+  return s + `</svg>`;
+}
+
+function layerChips() {
+  const names = { structure:'Estructura', ideas:'Ideas', energy:'Intensidad', harmony:'Armonía', events:'Acontecimientos', mentor:'Observaciones del mentor' };
+  return `<div class="layers"><span class="m3" style="margin-right:4px">Capas</span>${Object.entries(names).map(([k,n]) =>
+    `<button class="chip" data-layer="${k}" aria-pressed="${S.layers[k]}">${n}</button>`).join('')}</div>`;
+}
+const legend = `<div class="legend">
+  <span><svg width="26" height="12"><rect width="26" height="12" rx="3" fill="${css('--el-piano')}" fill-opacity=".85"/></svg>Presencia detectada</span>
+  <span><svg width="26" height="12"><rect x="1" y="1" width="24" height="10" rx="3" fill="${css('--el-sus')}" fill-opacity=".45" stroke="${css('--el-sus')}" stroke-dasharray="4 3"/></svg>Hipótesis (identidad o presencia incierta)</span>
+  <span><svg width="26" height="12"><rect width="26" height="12" rx="3" fill="${css('--grid')}"/></svg>Sin actividad detectada (no es silencio confirmado)</span>
+  <span><b style="color:var(--text)">A · B · B′</b> misma idea / variante (de la estructura, no del instrumento)</span></div>`;
+
+/* ---------- Screens ---------- */
+function screenMap() {
+  return `<section class="card"><h2>Mapa de composición</h2><div class="sub">Qué permanece, qué aparece y qué vuelve. Selecciona un elemento o una región.</div>
+    ${layerChips()}${mapSvg()}${legend}
+    <p class="note">«20:17» se apoya en una figura de piano casi continua; el elemento grave entra y se retira 12 veces. La forma A·B·B′·C·B·D procede de la segmentación por similitud (12 secciones originales agrupadas en 7 regiones).</p></section>`;
+}
+
+function inspectorElement(e) {
+  const t = D.trackMeta, [a,b] = e.spans[2] || e.spans[0];
+  return `<section class="card insp">
+    <div><h3>Elemento</h3><p style="font-size:16px;font-weight:600">${e.name}</p>
+      <p><span class="k ${e.fnKind}">${e.fn} · ${e.fnKind==='interp'?'interpretación':'hipótesis'}</span> <span class="k ${e.certainty}">${e.certainty==='hyp'?'identidad incierta':'presencia detectada'}</span></p>
+      <p class="meta">${e.why}</p>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary">▶ Escuchar aparición 3 · ${fmt(a)}–${fmt(b)}</button>
+        <button class="btn">En contexto (mezcla)</button><button class="btn">⟳ Bucle</button>
+        <button class="btn">Comparar con otra aparición</button>
+      </div>
+      <p class="m3" style="margin-top:6px">Escucha aislada: stem estimado (Demucs). La música no se detiene al seleccionar.</p></div>
+    <div><h3>Apariciones (${e.spans.length})</h3><ul class="num">${e.spans.slice(0,7).map(([a,b],k) => `<li>${k+1}. ${fmt(a)}–${fmt(b)}</li>`).join('')}${e.spans.length>7?`<li class="m3">… ${e.spans.length-7} más</li>`:''}</ul>
+      <p class="m3" style="margin-top:6px">Región ${e.reg?`${noteName(e.reg.p10)}–${noteName(e.reg.p90)} (predominante)`:'sin notas'}</p></div>
+    <div><h3>Profundizar</h3>
+      <div class="actions" style="flex-direction:column;align-items:flex-start">
+        <button class="btn quiet">Nivel 2 · Región que contiene la aparición →</button>
+        <button class="btn quiet">Nivel 3 · Frase / motivo →</button>
+        <button class="btn quiet">Nivel 4 · Notas y piano roll →</button>
+        <button class="btn quiet" data-go="evidence">Nivel 5 · Fuentes y evidencia →</button></div>
+      <p class="m3">Fuentes: ${e.sources.map(k => `${t[k].label}`).join(', ')}</p></div></section>`;
+}
+function screenElement() {
+  S.selected ||= 'bass';
+  const e = ELEMENTS.find(x => x.id === S.selected);
+  return `<section class="card"><h2>Mapa de composición</h2><div class="sub">«${e.name}» seleccionado: el resto se atenúa, sus apariciones se numeran.</div>
+    ${layerChips()}${mapSvg({ dimExcept:[e.id] })}</section>${inspectorElement(e)}`;
+}
+
+function screenVertical() {
+  const r = REGIONS[2], W = 1180, L = 230, lo = 24, hi = 96, x = (m) => L + (m-lo)/(hi-lo)*(W-L-20);
+  const mode = S.regMode || 'pred';
+  let s = `<svg viewBox="0 0 ${W} ${60+ELEMENTS.length*58}" width="100%" role="img" aria-label="Registro por elemento">`;
+  for (let m = 24; m <= 96; m += 12) s += `<line x1="${x(m)}" x2="${x(m)}" y1="30" y2="${40+ELEMENTS.length*58}" stroke="${css('--grid-strong')}" stroke-dasharray="3 4"/><text x="${x(m)}" y="20" text-anchor="middle" class="lbl">${noteName(m)}</text>`;
+  // shared zone between piano and the mid voice (predominant ranges)
+  const p = ELEMENTS[0].reg, g = ELEMENTS[1].reg, sa = Math.max(p.p10,g.p10), sb = Math.min(p.p90,g.p90);
+  s += `<rect x="${x(sa)}" y="30" width="${x(sb)-x(sa)}" height="${ELEMENTS.length*58}" fill="${css('--text')}" opacity=".05"/>`;
+  ELEMENTS.forEach((e,i) => {
+    const y = 40 + i*58, a = mode==='pred'?e.reg.p10:e.reg.min, b = mode==='pred'?e.reg.p90:e.reg.max;
+    s += `<text x="0" y="${y+22}" class="lbl">${e.name.length>26?e.name.slice(0,25)+'…':e.name}</text><text x="0" y="${y+37}" class="lblsub">${e.reg.n} notas en la región · ${noteName(e.reg.min)}–${noteName(e.reg.max)}</text>`;
+    s += `<rect x="${L}" y="${y}" width="${W-L-20}" height="40" rx="6" fill="${css('--grid')}" opacity=".6"/>`;
+    s += `<rect x="${x(a)}" y="${y+4}" width="${x(b)-x(a)}" height="32" rx="6" fill="${css(e.color)}" fill-opacity="${e.certainty==='hyp'?.45:.85}" ${e.certainty==='hyp'?`stroke="${css(e.color)}" stroke-dasharray="4 3"`:''}/>`;
+  });
+  s += `</svg>`;
+  return `<section class="card"><div class="crumbs"><button data-go="map">Composición</button>›<b>${r.idea} · ${r.name} (${fmt(r.start)}–${fmt(r.end)})</b>›<span>Voces</span></div>
+    <h2 style="margin-top:8px">Convivencia de capas por registro</h2><div class="sub">Región ${r.idea}. Banda = percentiles 10–90 de las notas transcritas (o extensión total).</div>
+    <div class="layers"><span class="seg"><button data-reg="pred" aria-pressed="${mode==='pred'}">Registro predominante</button><button data-reg="full" aria-pressed="${mode==='full'}">Extensión total</button></span>
+    <span class="sp"></span><button class="btn small">▶ Figura de piano</button><button class="btn small">▶ Voz grave‑media</button><button class="btn small">▶ Ambas</button><button class="btn small">▶ Mezcla original</button></div>
+    ${s}<p class="note">La figura de piano y la voz grave‑media comparten ${noteName(sa)}–${noteName(sb)}. Compartir registro <b>no</b> prueba que se enmascaren: es una relación de altura, no una medida espectral. Que compartan casi todo su registro refuerza la hipótesis de que la «voz grave‑media» sea parte del piano.</p></section>`;
+}
+
+function screenLanguage() {
+  const pc = D.pitchClasses, by = S.pcMode || 'duration', vals = pc[by];
+  const white = [0,2,4,5,7,9,11], W = 700, kw = W/7;
+  let s = `<svg viewBox="0 0 ${W} 230" width="100%" role="img" aria-label="Notas presentes por clase de altura">`;
+  white.forEach((n,i) => {
+    const v = vals[n]; s += `<rect x="${i*kw+2}" y="${140-v*110}" width="${kw-8}" height="${v*110}" rx="4" fill="${css('--el-piano')}" fill-opacity="${v<0.05?0.15:0.8}"/>`;
+    s += `<rect x="${i*kw+2}" y="150" width="${kw-4}" height="70" rx="3" fill="${css('--panel-2')}" stroke="${css('--border')}"/><text x="${i*kw+kw/2}" y="210" text-anchor="middle" class="lbl">${NOTE[n]}</text>`;
+  });
+  [1,3,6,8,10].forEach((n) => {
+    const i = [0,1,3,4,5].indexOf([1,3,6,8,10].indexOf(n)) , pos = {1:1,3:2,6:4,8:5,10:6}[n];
+    const v = vals[n]; s += `<rect x="${pos*kw-kw*0.28}" y="${140-v*110}" width="${kw*0.5}" height="${v*110}" rx="4" fill="${css('--el-mid')}" fill-opacity="${v<0.05?0.15:0.85}"/>`;
+    s += `<rect x="${pos*kw-kw*0.3}" y="150" width="${kw*0.6}" height="42" rx="3" fill="${css('--text-3')}"/><text x="${pos*kw}" y="186" text-anchor="middle" style="font-size:10px;fill:var(--ws)">${NOTE[n]}</text>`;
+  });
+  s += `</svg>`;
+  // simplified harmonic map: merge consecutive equal labels inside the first two regions
+  const merged = []; D.chords.filter(c => c.start < 100 && c.label !== 'N').forEach(c => { const l = merged.at(-1); if (l && l.label === c.label) l.end = c.end; else merged.push({...c}); });
+  const HW = 1180, hx = (t) => t/100*HW;
+  let h = `<svg viewBox="0 0 ${HW} 64" width="100%" role="img" aria-label="Mapa armónico simplificado 0:00–1:40">`;
+  merged.forEach(c => { const w = hx(c.end)-hx(c.start); h += `<rect x="${hx(c.start)+1}" y="6" width="${w-2}" height="34" rx="4" fill="${css('--panel-2')}" stroke="${css('--border')}"/>${w>30?`<text x="${hx(c.start)+6}" y="28" class="lbl" style="font-size:13px">${c.label}</text>`:''}`; });
+  for (let t = 0; t <= 100; t += 20) h += `<text x="${hx(t)}" y="58" class="lblsub">${fmt(t)}</text>`;
+  h += `</svg>`;
+  return `<div class="grid2"><section class="card"><h2>Territorio tonal</h2><div class="sub">Clases de altura de la figura de piano (transcripción YourMT3+, toda la pieza).</div>
+    <div class="layers"><span class="seg"><button data-pc="duration" aria-pressed="${by==='duration'}">Por duración</button><button data-pc="count" aria-pressed="${by==='count'}">Por apariciones</button></span></div>${s}
+    <p class="note">Siete notas sostienen la pieza: Do, Re, Mi♭, Fa, Sol, La♭, Si♭ — compatibles con Mi♭ mayor y Do menor. Sol es la más frecuente; Mi♭ y Do ganan peso por duración. <b>Frecuencia no equivale a importancia</b>: la función tonal requiere contexto de frase.</p></section>
+    <section class="card"><h2>Centro tonal</h2><div class="sub">Candidatos del analizador de tonalidad (Krumhansl sobre chroma).</div>
+    <table><tr><th>Candidato</th><th>Ajuste</th><th></th></tr>${D.key.candidates.map((c,i) => `<tr><td>${c.label}</td><td class="num">${c.score.toFixed(2)}</td><td>${i?'<span class="k hyp">alternativa</span>':'<span class="k interp">más compatible</span>'}</td></tr>`).join('')}</table>
+    <p class="note">Mi♭ mayor y Do menor comparten las mismas notas. Para decidir entre ambos conviene escuchar dónde reposan las frases: <button class="btn small">▶ Escuchar finales de frase</button></p></section></div>
+    <section class="card"><h2>Mapa armónico · 0:00–1:40</h2><div class="sub">Acordes candidatos consecutivos iguales fusionados. Las alternativas están en el nivel de evidencia.</div>${h}</section>`;
+}
+
+function screenMotif() {
+  const occ = D.motif.occurrences, A = occ[0], B = occ.find(o => o.start > 150);
+  const notesIn = (o) => D.motifNotes.filter(n => n.s >= o.start - 0.05 && n.s <= o.end + 0.05);
+  const W = 560, H = 200;
+  const roll = (o, title, color) => {
+    const ns = notesIn(o), lo = 52, hi = 84, x = (t) => 40 + (t - o.start) / 2.2 * (W - 60), y = (p) => H - 20 - (p - lo) / (hi - lo) * (H - 40);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title}">`;
+    for (let p = 60; p <= 84; p += 12) s += `<line x1="40" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="${css('--grid-strong')}"/><text x="0" y="${y(p)+4}">${noteName(p)}</text>`;
+    // The motif is read on the melodic line: highest note of each attack, first four attacks of the occurrence.
+    const line = [];
+    [...ns].sort((a,b) => a.s - b.s || b.p - a.p).forEach(n => { const l = line.at(-1); if (l && n.s - l.s < 0.05) { if (n.p > l.p) line[line.length-1] = n; } else line.push(n); });
+    const cell = line.slice(0, 4);
+    ns.filter(n => !cell.includes(n)).forEach(n => s += `<rect x="${x(n.s)}" y="${y(n.p)-4}" width="${Math.max(6, x(n.e)-x(n.s))}" height="8" rx="3" fill="${css('--text-3')}" opacity=".25"/>`);
+    s += `<polyline points="${cell.map(n => `${x(n.s)},${y(n.p)}`).join(' ')}" fill="none" stroke="${css(color)}" stroke-width="2"/>`;
+    cell.forEach(n => s += `<rect x="${x(n.s)}" y="${y(n.p)-6}" width="${Math.max(8, x(n.e)-x(n.s))}" height="12" rx="3" fill="${css(color)}"/><text x="${x(n.s)}" y="${y(n.p)-10}" style="font-size:11px">${noteName(n.p)}</text>`);
+    return s + `</svg>`;
+  };
+  return `<section class="card"><div class="crumbs"><button data-go="map">Composición</button>›<button>B′ Desarrollo largo</button>›<b>Motivo m1</b>›<span>Comparación</span></div>
+    <h2 style="margin-top:8px">Comparar dos apariciones de un motivo</h2><div class="sub">Célula de 4 notas (Sol–Do–Sol–Si♭: −7, +7, +3 semitonos), detectada ${occ.length} veces.</div>
+    <div class="grid2"><div><b>Aparición 1 · ${fmt(A.start)}</b> <span class="k measure">referencia</span>${roll(A,'Aparición 1','--el-piano')}<div class="actions"><button class="btn small">▶ Original</button><button class="btn small">▶ Reconstrucción MIDI</button></div></div>
+    <div><b>Aparición ${occ.indexOf(B)+1} · ${fmt(B.start)}</b> <span class="k interp">variante candidata</span>${roll(B,'Aparición posterior','--el-mid')}<div class="actions"><button class="btn small">▶ Original</button><button class="btn small">▶ Reconstrucción MIDI</button><button class="btn small">▶ A y luego B</button></div></div></div>
+    <table style="margin-top:10px"><tr><th>Dimensión</th><th>Qué cambia</th><th>Estado</th></tr>
+    <tr><td>Contorno</td><td>Se conserva (baja–sube–sube)</td><td><span class="k measure">medición</span></td></tr>
+    <tr><td>Altura</td><td>Transpuesto +${B.transposition} semitonos</td><td><span class="k detect">detección</span></td></tr>
+    <tr><td>Ritmo</td><td>Proporciones iguales; ${B.differences.speedRatio}× de velocidad</td><td><span class="k measure">medición</span></td></tr>
+    <tr><td>¿Transformación compositiva?</td><td>Similitud ${B.similarity.toFixed(2)}. Puede ser una variación real o una diferencia de transcripción.</td><td><span class="k hyp">hipótesis · escuchar</span></td></tr></table>
+    <p class="m3" style="margin-top:6px">En gris, el resto de notas transcritas en ese instante (el piano es polifónico).</p><p class="note">La misma célula aparece en 4 transcripciones del piano («Otros», «Piano», YourMT3+, «Notas de la mezcla»). Aquí se muestra <b>una vez</b>, con las demás como evidencia.</p></section>`;
+}
+
+function screenSound() {
+  const a = D.sound.early, b = D.sound.late, bands = [['Graves','low'],['Medios','mid'],['Agudos','high']];
+  const norm = (v) => Math.max(0.04, (v + 40) / 40);
+  const bars = (o, color) => `<svg viewBox="0 0 300 170" width="100%" style="max-height:200px">${bands.map(([n,k],i) => { const h = norm(o[k])*130; return `<rect x="${20+i*92}" y="${140-h}" width="60" height="${h}" rx="5" fill="${css(color)}"/><text x="${50+i*92}" y="160" text-anchor="middle">${n}</text>`; }).join('')}<line x1="10" x2="290" y1="140" y2="140" stroke="${css('--border-strong')}"/></svg>`;
+  return `<section class="card"><h2>¿Cambia el carácter sonoro?</h2><div class="sub">Distribución de energía por bandas de la mezcla original. Son bandas espectrales, <b>no</b> armónicos.</div>
+    <div class="grid2"><div><b>Momento A · B (0:08–0:48)</b>${bars(a,'--el-piano')}<p class="m3 num">Centroide ${a.centroid} Hz · nivel ${a.rms} dB</p><button class="btn small">▶ Escuchar A</button></div>
+    <div><b>Momento B · B″ (3:58–5:04)</b>${bars(b,'--el-piano')}<p class="m3 num">Centroide ${b.centroid} Hz · nivel ${b.rms} dB</p><button class="btn small">▶ Escuchar B</button> <button class="btn small">▶ A → B</button></div></div>
+    <p style="margin-top:8px"><span class="k measure">medición</span> <b>Sin cambio acústico relevante</b> entre estos dos momentos: el brillo (centroide −65 Hz) y el nivel apenas varían.</p>
+    <p class="note"><span class="k hyp">hipótesis</span> Si percibes otro carácter, puede proceder de la textura o de la entrada del elemento grave, no de un cambio de timbre de la figura de piano. MusicLens no afirma filtros ni efectos a partir de esta medida. <button class="btn small">Nivel 5 · Espectrograma y descriptores →</button></p></section>`;
+}
+
+function screenScene() {
+  const r = REGIONS[3], prev = REGIONS[2], bass = ELEMENTS[2];
+  // Seconds of detected bass activity inside a region: the only claim the scene makes is this measurement.
+  const seconds = (reg) => Math.round(bass.spans.reduce((sum, [a,b]) => sum + Math.max(0, Math.min(b, reg.end) - Math.max(a, reg.start)), 0));
+  const share = (reg) => Math.round(seconds(reg) / (reg.end - reg.start) * 100);
+  return `<section class="card"><h2>Escena · Desarrollo sin sustituir la idea</h2><div class="sub">Preparada por el mentor con present_analysis (presentación declarativa validada).</div>
+    ${mapSvg({ focus:{ start:prev.start, end:r.end }, dimExcept:['piano','bass'] })}
+    <div class="scene" role="dialog" aria-label="Escena pedagógica" style="position:static;width:auto;max-width:640px;margin:10px 0 0 auto"><div class="m3">Paso 2 de 3</div>
+      <p style="font-weight:600;margin:4px 0">La figura de piano permanece; el grave entra y sale</p>
+      <p class="meta">Compara dos regiones con la misma idea. ¿Cambia tu percepción de la figura cuando el grave está presente?</p>
+      <p><span class="k measure">medición</span> Grave activo ${seconds(prev)} s de ${fmt(prev.end-prev.start)} en ${prev.idea} (${share(prev)} %) y ${seconds(r)} s de ${fmt(r.end-r.start)} en ${r.idea} (${share(r)} %).</p>
+      <div class="actions"><button class="btn primary">▶ Escuchar 20 s de ${prev.idea} y 20 s de ${r.idea}</button><button class="btn">Solo el grave</button><button class="btn">Repetir</button></div>
+      <div class="actions" style="margin-top:10px"><button class="btn quiet">← Paso 1</button><span class="sp"></span><button class="btn">Siguiente →</button><button class="btn quiet">Salir y restaurar</button></div></div></section>`;
+}
+
+function screenCompanion() {
+  const now = 236, cues = [{t:20},{t:88},{t:100},{t:236,now:true},{t:242},{t:326},{t:356}];
+  return `<section class="card"><h2>Escucha comentada</h2><div class="sub">Modo continuo: no se detiene la música ni se cambia la fuente, el volumen o el bucle.</div>
+    ${mapSvg({ playhead:now, cues })}
+    <div class="grid2" style="margin-top:10px">
+      <div class="cue now"><span class="k measure">ahora</span><div><b>Termina el desarrollo largo (B′)</b><div class="meta">Durante 2 min 18 s solo la figura de piano y la voz grave‑media sostienen la pieza.</div></div></div>
+      <div class="cue next"><span class="k interp">en 6 s</span><div><b>Atento al grave</b><div class="meta">Vuelve el elemento grave al empezar B″. Escucha la zona baja.</div></div></div></div>
+    <div class="actions" style="margin-top:10px"><button class="btn">Pausar</button><button class="btn">Repetir este momento</button><button class="btn">Escuchar el grave aislado</button><button class="btn">Investigar con el mentor</button><span class="sp"></span><span class="m3">Las explicaciones largas quedan en el cuaderno tras el acontecimiento.</span></div></section>`;
+}
+
+function screenEvidence() {
+  const e = ELEMENTS[1];
+  const rows = ['stem:guitar','stem:piano','mix:yourmt3:0','stem:other'].map(k => { const m = D.trackMeta[k]; return `<tr><td>${m.label}</td><td>${k.startsWith('stem')?'<span class="k detect">stem estimado</span>':'<span class="k detect">transcripción</span>'}</td><td>${m.source}</td><td class="num">${Object.entries(m.noteSources).map(([s,n])=>`${s}: ${n}`).join(', ')||'—'}</td><td class="m3">${m.warnings[0]||''}</td></tr>`; }).join('');
+  return `<section class="card"><div class="crumbs"><button data-go="map">1 Composición</button>›<button>2 B′ Desarrollo largo</button>›<button data-go="element">3 ${e.name}</button>›<button>4 Notas</button>›<b>5 Evidencia</b><span class="sp"></span><button class="btn small" data-go="map">← Volver al mapa (conserva región, selección y posición)</button></div>
+    <h2 style="margin-top:8px">${e.name}</h2><div class="sub">Qué representaciones técnicas sostienen este elemento y con qué limitaciones.</div>
+    <div class="grid2"><div><h3 class="m3" style="font-size:12px">Interpretación actual</h3><p>${e.why}</p>
+      <p><span class="k hyp">hipótesis</span> Nombre neutral hasta que confirmes su identidad.</p>
+      <div class="actions"><button class="btn">Renombrar</button><button class="btn">Unir a «Figura de piano»</button><button class="btn">Confirmar como fuente distinta</button><button class="btn quiet">Ocultar del mapa</button><button class="btn quiet">Restaurar propuesta</button></div>
+      <p class="m3" style="margin-top:6px">Tus decisiones se guardan como overlay versionado: el análisis original no cambia.</p></div>
+    <div><h3 class="m3" style="font-size:12px">Comparar con material parecido</h3><table><tr><th>Indicio</th><th>Con «Figura de piano»</th></tr>
+      <tr><td>Registro compartido</td><td>${noteName(e.reg.p10)}–${noteName(e.reg.p90)} dentro de la figura</td></tr><tr><td>Origen</td><td>Mismo separador (Demucs 6 stems, experimental)</td></tr><tr><td>Coincidencia de notas</td><td class="m3">pendiente de medir (fase 3)</td></tr></table></div></div>
+    <h3 class="m3" style="font-size:12px;margin-top:14px">Resultados originales de los analizadores</h3>
+    <table><tr><th>Etiqueta original</th><th>Tipo</th><th>Modelo</th><th>Notas</th><th>Limitación</th></tr>${rows}</table>
+    <div class="actions" style="margin-top:10px"><button class="btn">Abrir en Laboratorio · Piano roll</button><button class="btn">Abrir en Laboratorio · Hábitat de frecuencias</button><button class="btn">Espectrograma del stem</button></div></section>`;
+}
+
+const RENDER = { map:screenMap, element:screenElement, vertical:screenVertical, language:screenLanguage, motif:screenMotif,
+  sound:screenSound, scene:screenScene, companion:screenCompanion, evidence:screenEvidence };
+
+function render() {
+  document.getElementById('screens').innerHTML = SCREENS.map(([id,n]) => `<button data-screen="${id}" aria-pressed="${S.screen===id}">${n}</button>`).join('');
+  document.getElementById('intents').innerHTML = ['Composición','Voces','Lenguaje musical','Escucha y aprendizaje'].map(n =>
+    `<button aria-current="${INTENT[S.screen]===n?'page':'false'}">${n}</button>`).join('') + `<button class="lab" aria-current="${INTENT[S.screen]==='Laboratorio'?'page':'false'}">Laboratorio</button>`;
+  document.getElementById('ctx').innerHTML = ['element','scene','evidence'].includes(S.screen) ? `<button class="ctxback">↩ Volver al contexto anterior</button>` : '';
+  document.getElementById('clock').textContent = S.screen === 'companion' ? '3:56 / 6:09' : '0:00 / 6:09';
+  document.getElementById('main').innerHTML = RENDER[S.screen]();
+}
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-screen],[data-layer],[data-el],[data-region],[data-go],[data-reg],[data-pc],#theme');
+  if (!t) return;
+  if (t.id === 'theme') { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; }
+  else if (t.dataset.screen) S.screen = t.dataset.screen;
+  else if (t.dataset.layer) S.layers[t.dataset.layer] = !S.layers[t.dataset.layer];
+  else if (t.dataset.el) { S.selected = t.dataset.el; S.screen = 'element'; }
+  else if (t.dataset.region) S.region = S.region === t.dataset.region ? null : t.dataset.region;
+  else if (t.dataset.go) S.screen = t.dataset.go;
+  else if (t.dataset.reg) S.regMode = t.dataset.reg;
+  else if (t.dataset.pc) S.pcMode = t.dataset.pc;
+  render();
+});
+const hash = location.hash.slice(1); if (RENDER[hash]) S.screen = hash;
+if (new URLSearchParams(location.search).has('shots')) document.querySelector('.proto').hidden = true;
+if (new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+render();
+</script>
+</body>
+</html>

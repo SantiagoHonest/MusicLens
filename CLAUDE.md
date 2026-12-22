@@ -11,7 +11,7 @@ Especificación completa: [MusicLens_Documento_Maestro.md](MusicLens_Documento_M
 | `packages/model-runners` | Entorno Python **separado** (torch, demucs, beat-this, basic-pitch, mt3-infer). Un script por modelo, ejecutado como subproceso. |
 | `apps/api/musiclens_api` | FastAPI, SQLite y Alembic, más el worker (`worker.py`, `run_job.py`) y las herramientas compartidas (`tools.py`). |
 | `packages/mcp-server` | Servidor MCP. Reutiliza `tools.py`. |
-| `apps/web` | Vue 3 + Quasar + Pinia + TypeScript. Audio en `src/audio`, timeline en `src/components/timeline`. |
+| `apps/web` | Vue 3 + Quasar + Pinia + TypeScript. Audio en `src/audio`, timeline en `src/components/timeline`, vistas semánticas en `src/composition`, `src/voices` y `src/language`. |
 | `scripts/` | Arranque, descarga de modelos, evaluación, OpenAPI y copia de seguridad. |
 
 ## Reglas que no se negocian
@@ -33,7 +33,13 @@ Especificación completa: [MusicLens_Documento_Maestro.md](MusicLens_Documento_M
 - Vue: `<script setup lang="ts">` en el orden props → emits → stores → estado → computed → métodos → ciclo de vida →
   watchers. Sin lógica de negocio en plantillas. Evita `deep: true` salvo justificación comentada.
 - Colores, espacios y radios solo desde `apps/web/src/styles/tokens.scss`.
-- Canvas para timeline, piano roll y mapa; DOM solo para lo visible (bandas de secciones y acordes).
+- Canvas para timeline, piano roll y minimapa; SVG para las vistas semánticas de baja densidad (mapa de composición,
+  Voces, Lenguaje) con el cursor en un componente aparte; DOM solo para lo visible (bandas de secciones y acordes).
+- Elementos ≠ pistas: la interfaz y el mentor leen los analizadores `composition*` ([docs/SEMANTIC_CONTRACTS.md](docs/SEMANTIC_CONTRACTS.md)).
+  Agrupa solo con evidencia; doblajes y fugas son relaciones. Nunca nombres un instrumento como hecho sin dato nativo.
+- Toda exploración temporal (escucha enfocada, escena, Focus) usa `exploration.begin/restore`: seleccionar no detiene
+  la música y restaurar no deshace correcciones. El estado navegable vive en la URL (`useExplorationUrl`).
+- Si cambia la forma de un resultado de analizador, sube su `version` en `studio/analyzers.py`.
 - Los labs aprovechan el espacio libre del panel: `useLab().fit(alturaBase, max, reservado)` devuelve un multiplicador
   (≥ 1, con tope) y `--lab-scale` agranda el texto en pantallas grandes. Nunca reduce: en paneles pequeños se hace scroll.
 - Python: funciones pequeñas, `ruff` (línea de 120). Mensajes al usuario en español; errores internos en inglés.

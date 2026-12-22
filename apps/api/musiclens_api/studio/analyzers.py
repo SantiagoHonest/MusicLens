@@ -627,6 +627,73 @@ def _register_candidate_checks() -> None:
 
 _register_candidate_checks()
 
+def _register_composition() -> None:
+    """The semantic reading for the main views. It reads other analyzers, hence the late import."""
+    from .composition import (
+        run_composition,
+        run_composition_compare,
+        run_composition_language,
+        run_composition_sound,
+        run_composition_vertical,
+    )
+
+    ANALYZERS["composition"] = Analyzer(
+        "composition", "development", "¿Cómo está construida la pieza: qué elementos, ideas y regiones la forman?",
+        ("tracks", "notes", "activity", "sections", "motifs", "beats", "features"),
+        "Agrupación conservadora de representaciones en elementos, regiones por idea y capas, ideas sin duplicados "
+        "técnicos y acontecimientos filtrados",
+        ("elements", "relations", "regions", "ideas", "events", "meter"),
+        ("Los elementos son una lectura: tus correcciones la ajustan sin tocar el análisis original",),
+        ("composition-map",), "4", dependencies=("energy",), run=run_composition,
+    )
+    ANALYZERS["composition-compare"] = Analyzer(
+        "composition-compare", "development", "¿Qué permanece, aparece, desaparece, regresa o cambia entre dos regiones?",
+        ("notes", "activity"),
+        "Presencia por elemento en cada región y, si suena en ambas, densidad, registro central y alturas medidos "
+        "sobre sus propias notas",
+        ("elements", "energy"),
+        ("Sin cambio medible no significa sin transformación: el sonido y la articulación no se miden aquí",),
+        ("composition-compare",), "1", dependencies=("composition",),
+        parameters={"aStart": "Inicio de A (s)", "aEnd": "Fin de A (s)", "bStart": "Inicio de B (s)",
+                    "bEnd": "Fin de B (s)"},
+        run=run_composition_compare,
+    )
+    ANALYZERS["composition-vertical"] = Analyzer(
+        "composition-vertical", "voices", "¿Cómo conviven los elementos: registro, turnos, movimiento y figura?",
+        ("notes", "activity"),
+        "Registro y densidad por elemento, celdas de actividad de un segundo para coincidencia y turnos, "
+        "solapamiento de registros y tipos de movimiento entre ataques",
+        ("elements", "pairs", "figure"),
+        ("Figura y fondo son una interpretación con sus motivos",),
+        ("composition-voices",), "1", dependencies=("composition",), parameters=REGION,
+        run=run_composition_vertical,
+    )
+    ANALYZERS["composition-sound"] = Analyzer(
+        "composition-sound", "sonority", "¿Cambia el sonido entre dos momentos, y de qué fuente hablamos?",
+        ("audio",),
+        "Descriptores de señal (centroide, nivel, anchura estéreo, planitud y bandas) en dos tramos de la misma fuente: "
+        "pista nativa o stem del elemento, o la mezcla si no tiene audio propio",
+        ("changes", "verdict", "measurements"),
+        ("Sin cambio medible no significa sin transformación",),
+        ("composition-sound",), "1", dependencies=("composition",),
+        parameters={"aStart": "Inicio de A (s)", "aEnd": "Fin de A (s)", "bStart": "Inicio de B (s)",
+                    "bEnd": "Fin de B (s)", "element": "Elemento (opcional; sin él, la mezcla)"},
+        run=run_composition_sound,
+    )
+    ANALYZERS["composition-language"] = Analyzer(
+        "composition-language", "harmony", "¿Con qué material está hecha: alturas, tonalidad, armonía e ideas?",
+        ("notes", "chords", "motifs"),
+        "Clases de altura por número, duración, acento y final de frase; tonalidad por región (Krumhansl); bloques "
+        "armónicos sin cruzar huecos N; apariciones de cada idea con sus notas reales",
+        ("territory", "regionKeys", "harmony", "ideas"),
+        ("Las alturas son transcripciones", "Una nota frecuente no es necesariamente importante"),
+        ("composition-language",), "1", dependencies=("composition",),
+        parameters={**REGION, "element": "Elemento (opcional)"}, run=run_composition_language,
+    )
+
+
+_register_composition()
+
 # Dimensions named in the specification that are served by an analyzer with another id.
 DIMENSION_ALIASES = {"tension": "energy", "density": "layers", "sound": "sonority", "anatomy": "anatomy"}
 
@@ -643,12 +710,12 @@ def resolve(analyzer_id: str) -> Analyzer:
 
 
 def corrections_fingerprint(song: Song) -> str:
-    return ",".join(str(c.id) for c in song.corrections)
+    return getattr(song, "layer_spec", "") + "|" + ",".join(str(c.id) for c in song.corrections)
 
 
 def cache_key(song: Song, analyzer: Analyzer, params: dict) -> str:
     material = json.dumps(
-        [song.run_id, analyzer.id, analyzer.version, params, corrections_fingerprint(song)], sort_keys=True, default=str
+        [song.run_id, song.run.finished_at if song.run else None, analyzer.id, analyzer.version, params, corrections_fingerprint(song)], sort_keys=True, default=str
     )
     return hashlib.sha256(material.encode()).hexdigest()
 
@@ -676,8 +743,11 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
         return {"analyzer": analyzer.id, "kind": "pipeline", "status": stage.get("status", "unknown"),
                 "message": stage.get("message"), "version": analyzer.version}
     params = {k: v for k, v in params.items() if v is not None and k in {*analyzer.parameters, "start", "end"}}
-    key = cache_key(song, analyzer, params)
-    if analyzer.cacheable:
+    # The worker publishes the run id before it writes tracks, features and sections.
+    # A provisional reading must never become the cached result of the completed run.
+    cacheable = analyzer.cacheable and song.run is not None and song.run.finished_at is not None
+    if cacheable:
+        key = cache_key(song, analyzer, params)
         stored = song.session.get(DerivedResult, key)
         if stored is not None:
             return {**stored.payload, "cached": True}
@@ -696,7 +766,10 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
         "limitations": sorted({*analyzer.limitations, *data.get("limitations", [])}),
         "cached": False,
     }
-    if analyzer.cacheable:
+    if getattr(song, "operations", None):
+        envelope["layerSpec"] = song.layer_spec
+        envelope["limitations"].append("Lectura con capas. El audio, la energía y las estimaciones del pipeline conservan su procedencia original.")
+    if cacheable:
         _store(song, key, analyzer, envelope)
     return envelope
 

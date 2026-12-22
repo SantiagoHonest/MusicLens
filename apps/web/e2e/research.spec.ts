@@ -100,6 +100,7 @@ test('scenario B: the mentor prepares the study first, the user records, the inv
   await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
 
   // The association is visible in the research tab; the mentor's expectations wait as suggestions.
+  await page.getByRole('button', { name: 'Abrir panel de estudio' }).click()
   await page.getByRole('tab', { name: 'Investigar' }).click()
   const panel = page.getByTestId('research-panel')
   await expect(panel).toContainText('Says: desarrollo horizontal')
@@ -196,5 +197,63 @@ test('scenario E: the mentor prepares an A/B listening, the user decides when it
     hypotheses: { validations: { kind: string }[] }[]
   }
   expect(stored.hypotheses[0]!.validations[0]!.kind).toBe('auditory-listening')
+  expect(errors).toEqual([])
+})
+
+test('Studio receives a pending MCP lesson and reopens it after the client exits',async ({page})=>{
+  const projectId=await importWithoutContext(page)
+  await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({timeout:90000})
+  const title='¿Cómo cambia el apoyo?'
+  mentor('prepare_presentation',{presentation:{projectId,title,region:{start:1,end:3},interactive:{
+    variables:{bass:36},example:{notes:[{beat:0,duration:1,pitches:[36,64]}]},
+    blocks:[{type:'PianoKeyboard',bind:'bass',audition:true},{type:'TextExplanation',text:'Bajo {bass}'}],
+  }}})
+  await page.reload()
+  await page.getByRole('button',{name:'Studio 1'}).click()
+  const studio=page.getByRole('dialog',{name:'MusicLens Studio'})
+  await studio.getByText('Guardar',{exact:true}).click()
+  await expect(studio.getByText('Guardada')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button',{name:'Studio',exact:true}).click()
+  await studio.getByText('Abrir',{exact:true}).click()
+  await expect(studio.getByText(title)).toBeVisible()
+  await studio.getByRole('button',{name:'La',exact:true}).click()
+  await expect(studio.getByText('Bajo La')).toBeVisible()
+  await studio.getByText('Completar experiencia').click()
+  await expect(studio.getByText('Guardada')).toBeVisible()
+})
+
+test('Studio compares a mentor revision, accepts a subset and deactivates it',async ({page,request})=>{
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('/')
+  await page.getByRole('button',{name:'Importar canción'}).first().click()
+  await page.getByTestId('file-input').setInputFiles(resolve(ROOT,'fixtures/generated/pedagogy/reference.mid'))
+  await page.getByText('Ligero').click()
+  await page.getByRole('button',{name:'Importar y analizar'}).click()
+  await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({timeout:90000})
+  const projectId=page.url().split('/song/')[1]!.split(/[?#]/)[0]!
+  const base='/api/v1/projects/'+projectId
+  const tracks=await (await request.get(base+'/tracks')).json() as {key:string;activeSource:string}[]
+  const trackKey=tracks.find(t=>t.activeSource && t.key!=='original')!.key
+  const path=base+'/notes?track='+encodeURIComponent(trackKey)
+  const before=await (await request.get(path)).json()
+  mentor('save_analysis_layer',{projectId,draft:{title:'Dos cambios',author:'mentor',operations:[
+    {op:'transpose',domain:'notes',trackKey,targets:[before[0].id],semitones:12},
+    {op:'remove',domain:'notes',trackKey,targets:[before[1].id]},
+  ]}})
+  await page.getByRole('button',{name:'Studio',exact:true}).click()
+  const studio=page.getByRole('dialog',{name:'MusicLens Studio'})
+  await studio.getByText('Comparar',{exact:true}).click()
+  await studio.getByText('Superponer').click()
+  await expect(studio.locator('svg')).toHaveCount(2)
+  await studio.getByText('▶ B · MIDI propuesto').click()
+  await expect(studio.getByText('Pausa',{exact:true})).toBeVisible()
+  await studio.getByLabel(/Quitar/).uncheck()
+  await studio.getByText('Aceptar selección (1)').click()
+  await expect(studio.getByText('Desactivar',{exact:true})).toBeVisible()
+  await studio.getByText('Desactivar',{exact:true}).click()
+  await expect(studio.getByText('Con mis correcciones')).toHaveAttribute('aria-pressed','true')
+  expect(await (await request.get(path)).json()).toEqual(before)
   expect(errors).toEqual([])
 })
