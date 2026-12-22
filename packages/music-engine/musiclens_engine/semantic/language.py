@@ -21,7 +21,7 @@ ACCENT_SHARE = 0.25
 
 def _normalise(weights: list[float]) -> list[float]:
     total = sum(weights)
-    return [round(w / total, 3) for w in weights] if total else [0.0] * 12
+    return [w / total for w in weights] if total else [0.0] * 12
 
 
 def _line(notes: list[dict]) -> list[Note]:

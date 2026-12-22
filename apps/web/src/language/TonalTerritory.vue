@@ -27,7 +27,8 @@ const keys = computed(() => centres.map((centre, i) => ({
   black: Number.isInteger(centre),
   left: centre / 7 * 100 + '%',
   height: (values.value[i] ?? 0) / max.value * 100 + '%',
-  share: percent.format(values.value[i] ?? 0),
+  rare: (values.value[i] ?? 0) > 0 && (values.value[i] ?? 0) < max.value * 0.05,
+  share: (values.value[i] ?? 0) > 0 && (values.value[i] ?? 0) < 0.001 ? '< 0,1 %' : percent.format(values.value[i] ?? 0),
 })))
 
 let audio: AudioContext | undefined
@@ -62,7 +63,7 @@ function play(index: number) {
     <div class="instrument" @mouseleave="hover = null">
       <div class="bars" aria-hidden="true">
         <span
-          v-for="(key,i) in keys" :key="i" class="bar" :class="{ active: active === i }"
+          v-for="(key,i) in keys" :key="i" class="bar" :class="{ active: active === i, rare: key.rare }"
           :style="{ left: key.left, height: key.height }" @mouseenter="hover = i" @click="play(i)"
         />
       </div>
@@ -76,6 +77,7 @@ function play(index: number) {
         </button>
       </div>
     </div>
+    <span v-if="keys.some(key => key.rare)" class="meta hint">El punto indica una presencia muy baja. Sin barra ni punto, el valor es cero.</span>
     <p class="readout">
       <span v-if="ranked.length">Destacan <strong>{{ ranked.join(' · ') }}</strong></span>
       <span class="meta">{{ t('language.basedOn', { notes: views.notes, phrases: views.phrases }) }}</span>
@@ -94,6 +96,9 @@ function play(index: number) {
 .bars { height: clamp(90px, 15vh, 156px); margin-bottom: 5px; }
 .bar, .note { position: absolute; transform: translateX(-50%); cursor: pointer; }
 .bar { bottom: 0; width: 5.5%; background: var(--accent); border-radius: 6px 6px 0 0; }
+.bar.rare::after, .hint::before { content: ''; display: inline-block; border-radius: 50%; width: 7px; height: 7px; background: var(--accent); }
+.bar.rare::after { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); background: inherit; }
+.hint::before { margin-right: 6px; }
 .bar.active { background: var(--text); }
 .keyboard { height: clamp(106px, 15vh, 150px); }
 .note { top: 0; width: calc(100% / 7 - 2px); height: 100%; background: #fafbff; color: #242937;

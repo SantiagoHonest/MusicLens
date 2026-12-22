@@ -687,7 +687,7 @@ def _register_composition() -> None:
         "armónicos sin cruzar huecos N; apariciones de cada idea con sus notas reales",
         ("territory", "regionKeys", "harmony", "ideas"),
         ("Las alturas son transcripciones", "Una nota frecuente no es necesariamente importante"),
-        ("composition-language",), "1", dependencies=("composition",),
+        ("composition-language",), "2", dependencies=("composition",),
         parameters={**REGION, "element": "Elemento (opcional)"}, run=run_composition_language,
     )
 

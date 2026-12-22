@@ -287,3 +287,12 @@ def test_language_views_blocks_and_real_idea_notes():
             {"start": 0.5, "end": 0.9, "pitch": 62}, {"start": 1.0, "end": 1.4, "pitch": 65}]
     found = language.ideas_with_notes([idea], {"k": line})[0]["appearances"][0]
     assert [n["pitch"] for n in found["notes"]] == [60, 62, 65] and found["keepsShape"] is False
+
+
+def test_rare_pitch_is_distinct_from_absence():
+    from musiclens_engine.semantic import language
+
+    views = language.pitch_class_views([{"pitch": 60, "start": 0, "end": 100},
+                                       {"pitch": 61, "start": 101, "end": 101.02}])
+    assert 0 < views["duration"][1] < 0.0005
+    assert views["duration"][2] == 0
