@@ -13,7 +13,7 @@ const song = useSongStore()
 const library = useLibraryStore()
 const panelOpen = defineModel<boolean>('panelOpen', { required: true })
 const exploration = useExplorationStore()
-const simple = computed(() => exploration.intent === 'composition')
+const simple = computed(() => exploration.intent === 'composition' || exploration.intent === 'language')
 const { t } = useI18n()
 
 const job = computed(() => library.jobFor(song.id))

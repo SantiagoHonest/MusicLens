@@ -63,16 +63,18 @@ watch(() => idea.value?.id, () => (picked.value = 0))
           <p>{{ keyText }}</p>
           <TonalTerritory v-if="data.territory" :views="data.territory" />
           <p v-else class="meta">{{ t('voices.noRegister') }}</p>
-          <h4 class="label">{{ t('language.regionKeys') }}</h4>
-          <ul class="keys">
-            <li v-for="k in regionKeys" :key="k.region!.id">
-              <button class="key" :aria-pressed="exploration.regionId === k.region!.id" @click="exploration.selectRegion(k.region!.id)">
-                <strong>{{ k.region!.letter }}{{ k.region!.variant ? `·${k.region!.variant + 1}` : '' }}</strong>
-                <span>{{ k.label ?? '—' }}</span>
-                <span v-if="k.ambiguous" class="meta">{{ t('language.ambiguous') }}</span>
-              </button>
-            </li>
-          </ul>
+          <details v-if="regionKeys.length">
+            <summary>{{ t('language.regionKeys') }}</summary>
+            <ul class="keys">
+              <li v-for="k in regionKeys" :key="k.region!.id">
+                <button class="key" :aria-pressed="exploration.regionId === k.region!.id" @click="exploration.selectRegion(k.region!.id)">
+                  <strong>{{ k.region!.letter }}{{ k.region!.variant ? `·${k.region!.variant + 1}` : '' }}</strong>
+                  <span>{{ k.label ?? '—' }}</span>
+                  <span v-if="k.ambiguous" class="meta">{{ t('language.ambiguous') }}</span>
+                </button>
+              </li>
+            </ul>
+          </details>
         </section>
 
         <section class="block">
@@ -107,16 +109,18 @@ watch(() => idea.value?.id, () => (picked.value = 0))
         </details>
       </template>
     </div>
-    <MusicalInspector class="inspector" />
+    <MusicalInspector v-if="exploration.elementId || exploration.ideaId || exploration.regionId" class="inspector" />
   </div>
 </template>
 
 <style scoped lang="scss">
+.language-view:not(:has(.inspector)) { grid-template-columns: minmax(0, 1fr); }
+summary { cursor: pointer; color: var(--text-2); padding: 7px 0; }
 .language-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); flex: 1; min-height: 0; background: var(--ws); }
 .main { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); min-width: 0; overflow: auto; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.block { flex: none; display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--panel); p { margin: 0; } }
-.title { margin: 0; font-size: var(--text-panel); }
+.block { flex: none; grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--space-2); padding: clamp(12px, 2vw, 26px); border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--panel); p { margin: 0; } }
+.title { margin: 0; font-size: 18px; }
 .label { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--text-micro); text-transform: uppercase; letter-spacing: 0.06em; }
 .keys, .appearances, .limits ul { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .appearances { display: grid; gap: 2px; }

@@ -173,6 +173,8 @@ interpretación de figura y fondo, si el margen la sostiene. «Carácter sonoro�
 dos regiones y dice qué fuente midió.
 
 ### Ver el material (Lenguaje musical)
+Cada barra del teclado reúne una nota en todas sus octavas. Pasa el cursor por una tecla para ver su porcentaje o púlsala para oír una referencia sintetizada. La canción conserva su posición. La barra más alta indica el mayor peso según la medida elegida, que puede corresponder a una nota distinta de la tónica.
+
 El territorio tonal se muestra de cuatro maneras (cuántas notas, cuánto duran, cuáles se acentúan y en cuáles
 terminan las frases), porque lo frecuente no siempre es lo importante. Debajo están la armonía por bloques (nunca se
 une a través de un tramo desconocido) y las ideas con sus notas reales.

@@ -118,6 +118,14 @@ test('views keep the selection, the URL restores them, and the lab leads back to
     expect(new URL(page.url()).searchParams.get('el')).toBe(selected)
   }
 
+  const piano = page.locator('.territory')
+  await expect(piano.locator('.note')).toHaveCount(12)
+  await expect(piano.locator('.note.black')).toHaveCount(5)
+  await piano.locator('.note').nth(3).click()
+  await expect(piano.locator('.bar.active')).toHaveCount(1)
+  await piano.getByRole('radio', { name: 'Final de frase' }).click()
+  await expect(page.locator('.clock strong')).toHaveText('0:00.0')
+
   // A reload restores the light navigation state.
   await page.reload()
   await expect(page.getByTestId('intent-language')).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })

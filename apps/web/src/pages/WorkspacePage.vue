@@ -86,7 +86,7 @@ const syntheticNotice = computed(() => song.tracks.find((track) => track.key ===
 const showsStudio = computed(() => exploration.intent === 'lab' || exploration.intent === 'learn')
 
 // The overview opens without the study panel. Preserve the lab's own layout.
-const overview = computed(() => exploration.intent === 'composition')
+const overview = computed(() => exploration.intent === 'composition' || exploration.intent === 'language')
 const overviewPanel = ref(false)
 const panelOpen = computed({
   get: () => overview.value ? overviewPanel.value : workspace.layout.mentorOpen,
