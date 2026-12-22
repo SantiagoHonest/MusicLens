@@ -147,6 +147,7 @@ def test_regions_group_variants_and_respect_layer_changes():
 
 
 def test_meter_states_are_distinguished():
+    assert regions.meter_state({"pulse": {"score": None, "steadyShare": None}}, [], 100)["state"] == "none"
     # Same shape as rhythm.infer_meter_regions: contiguous regions with start and numerator only.
     assert regions.meter_state({}, [{"start": 2, "numerator": 4, "bars": 40}], 100)["state"] == "stable"
     assert regions.meter_state({}, [{"start": 0, "numerator": 4}, {"start": 50, "numerator": 3}], 100)["state"] == "variable"

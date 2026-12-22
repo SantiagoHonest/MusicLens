@@ -715,7 +715,7 @@ def corrections_fingerprint(song: Song) -> str:
 
 def cache_key(song: Song, analyzer: Analyzer, params: dict) -> str:
     material = json.dumps(
-        [song.run_id, analyzer.id, analyzer.version, params, corrections_fingerprint(song)], sort_keys=True, default=str
+        [song.run_id, song.run.finished_at if song.run else None, analyzer.id, analyzer.version, params, corrections_fingerprint(song)], sort_keys=True, default=str
     )
     return hashlib.sha256(material.encode()).hexdigest()
 
@@ -743,8 +743,11 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
         return {"analyzer": analyzer.id, "kind": "pipeline", "status": stage.get("status", "unknown"),
                 "message": stage.get("message"), "version": analyzer.version}
     params = {k: v for k, v in params.items() if v is not None and k in {*analyzer.parameters, "start", "end"}}
-    key = cache_key(song, analyzer, params)
-    if analyzer.cacheable:
+    # The worker publishes the run id before it writes tracks, features and sections.
+    # A provisional reading must never become the cached result of the completed run.
+    cacheable = analyzer.cacheable and song.run is not None and song.run.finished_at is not None
+    if cacheable:
+        key = cache_key(song, analyzer, params)
         stored = song.session.get(DerivedResult, key)
         if stored is not None:
             return {**stored.payload, "cached": True}
@@ -766,7 +769,7 @@ def run_cached(song: Song, analyzer_id: str, params: dict) -> dict:
     if getattr(song, "operations", None):
         envelope["layerSpec"] = song.layer_spec
         envelope["limitations"].append("Lectura con capas. El audio, la energía y las estimaciones del pipeline conservan su procedencia original.")
-    if analyzer.cacheable:
+    if cacheable:
         _store(song, key, analyzer, envelope)
     return envelope
 

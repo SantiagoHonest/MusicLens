@@ -20,11 +20,11 @@ export function isUnmetRequirement(message: string | null | undefined): boolean 
 const memory = new Map<string, Promise<AnalysisEnvelope>>()
 const MEMORY_LIMIT = 60
 
-function remember(key: string, request: Promise<AnalysisEnvelope>): Promise<AnalysisEnvelope> {
-  if (memory.size >= MEMORY_LIMIT) memory.delete(memory.keys().next().value as string)
-  memory.set(key, request)
+function remember(key: string, request: Promise<AnalysisEnvelope>, persist = true): Promise<AnalysisEnvelope> {
+  if (persist && memory.size >= MEMORY_LIMIT) memory.delete(memory.keys().next().value as string)
+  if (persist) memory.set(key, request)
   request.catch((failure) => {
-    memory.delete(key) // a failed request must be retried, not served again
+    if (persist) memory.delete(key) // a failed request must be retried, not served again
     if (failure instanceof ApiError && failure.status === 422) unmetRequirements.add(failure.message)
   })
   return request
@@ -33,7 +33,8 @@ function remember(key: string, request: Promise<AnalysisEnvelope>): Promise<Anal
 export function fetchAnalysis<T>(projectId: string, analyzer: string, params: Record<string, unknown>, version = 0, run: string | null = null): Promise<AnalysisEnvelope<T>> {
   const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined && value !== null))
   const key = `${run}|${layerSpec.value}|${projectId}|${analyzer}|${JSON.stringify(clean)}|${version}`
-  const cached = memory.get(key) ?? remember(key, api.post<AnalysisEnvelope>(`/projects/${projectId}/analyses/${analyzer}`, { params: clean }))
+  const fetch = () => api.post<AnalysisEnvelope>(`/projects/${projectId}/analyses/${analyzer}`, { params: clean })
+  const cached = run ? memory.get(key) ?? remember(key, fetch()) : remember(key, fetch(), false)
   return cached as Promise<AnalysisEnvelope<T>>
 }
 

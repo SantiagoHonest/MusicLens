@@ -18,17 +18,15 @@ const { t } = useI18n()
         {{ t(`intents.${intent}`) }}
       </button>
     </div>
-    <span class="question meta">{{ t(`intents.questions.${exploration.intent}`) }}</span>
     <StudioInbox />
   </nav>
 </template>
 
 <style scoped lang="scss">
 .intents { display: flex; align-items: center; gap: var(--space-4); padding: 0 var(--space-3); border-bottom: 1px solid var(--border); background: var(--surface); }
-.tabs { display: flex; min-width: 0; overflow-x: auto; }
+.tabs { display: flex; margin-right: auto; min-width: 0; overflow-x: auto; }
 .tab { padding: 10px 12px 8px; border: none; border-bottom: 2px solid transparent; background: none; color: var(--text-2); font-size: var(--text-panel); cursor: pointer;
   &[aria-selected='true'] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
   &:hover { color: var(--text); }
   &:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } }
-.question { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

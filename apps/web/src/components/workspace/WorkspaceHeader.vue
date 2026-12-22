@@ -5,13 +5,15 @@ import { useI18n } from 'vue-i18n'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useLibraryStore } from '@/stores/library'
 import { useSongStore } from '@/stores/song'
-import { useWorkspaceStore } from '@/stores/workspace'
+import { useExplorationStore } from '@/stores/exploration'
 import { prettyChord } from '@/utils/music'
 
 defineEmits<{ export: []; reference: []; reanalyse: []; identity: [] }>()
 const song = useSongStore()
 const library = useLibraryStore()
-const workspace = useWorkspaceStore()
+const panelOpen = defineModel<boolean>('panelOpen', { required: true })
+const exploration = useExplorationStore()
+const simple = computed(() => exploration.intent === 'composition')
 const { t } = useI18n()
 
 const job = computed(() => library.jobFor(song.id))
@@ -52,15 +54,18 @@ const tempo = computed(() => song.beatMap?.tempo)
     <StatusBadge :status="status" :progress="running ? job?.progress : null" />
 
     <div class="actions">
-      <button class="btn quiet small" :disabled="Boolean(running)" @click="$emit('reanalyse')"><RotateCw :size="14" />{{ t('workspace.analysis') }}</button>
-      <button class="btn quiet small" @click="$emit('reference')"><FileCheck2 :size="14" />{{ t('workspace.reference') }}</button>
-      <button class="btn small" @click="$emit('export')"><Download :size="14" />{{ t('workspace.export') }}</button>
+      <button v-if="simple" class="btn quiet small" popovertarget="song-tools" aria-label="Opciones de canción">Opciones ▾</button>
+      <div id="song-tools" :popover="simple ? 'auto' : undefined" :class="{ menu: simple }" @click="simple && ($event.currentTarget as HTMLElement).hidePopover()">
+        <button class="btn quiet small" :disabled="Boolean(running)" @click="$emit('reanalyse')"><RotateCw :size="14" />{{ t('workspace.analysis') }}</button>
+        <button class="btn quiet small" @click="$emit('reference')"><FileCheck2 :size="14" />{{ t('workspace.reference') }}</button>
+        <button class="btn small" @click="$emit('export')"><Download :size="14" />{{ t('workspace.export') }}</button>
+      </div>
       <button
-        class="btn quiet small icon" :aria-pressed="workspace.layout.mentorOpen"
-        :aria-label="workspace.layout.mentorOpen ? t('workspace.mentorClose') : t('workspace.mentorOpen')"
-        @click="workspace.layout.mentorOpen = !workspace.layout.mentorOpen"
+        class="btn quiet small" :class="{ icon: !simple }" :aria-pressed="panelOpen"
+        :aria-label="panelOpen ? t('workspace.mentorClose') : t('workspace.mentorOpen')"
+        @click="panelOpen = !panelOpen"
       >
-        <PanelRight :size="15" />
+        <PanelRight :size="15" /><span v-if="simple">Panel de estudio</span>
       </button>
     </div>
   </header>
@@ -132,6 +137,14 @@ const tempo = computed(() => song.beatMap?.tempo)
   }
 }
 
+#song-tools:not(.menu) { display: contents; }
+.menu {
+  position: fixed; inset: 48px 14px auto auto; margin: 0; padding: 6px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 10px 24px #0002;
+  &:popover-open { display: grid; gap: 4px; }
+  .btn { justify-content: flex-start; }
+}
 .actions {
   display: flex;
   gap: 4px;
@@ -140,7 +153,7 @@ const tempo = computed(() => song.beatMap?.tempo)
 
 @media (max-width: 1100px) {
   .facts,
-  .actions .quiet:not(.icon) {
+  .actions #song-tools:not(.menu) .quiet:not(.icon) {
     display: none;
   }
 }

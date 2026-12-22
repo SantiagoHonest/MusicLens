@@ -21,7 +21,7 @@ export type MapLayer = 'structure' | 'ideas' | 'energy' | 'density' | 'register'
 
 export const INTENTS: Intent[] = ['composition', 'voices', 'language', 'learn', 'lab']
 const DEFAULT_LAYERS: MapLayer[] = ['structure', 'energy']
-const LAYERS_KEY = 'musiclens.mapLayers'
+const LAYERS_KEY = 'musiclens.mapLayers.simple'
 
 export interface NavigationState {
   intent: Intent
@@ -143,6 +143,11 @@ export const useExplorationStore = defineStore('exploration', () => {
     localStorage.setItem(LAYERS_KEY, JSON.stringify([...next]))
   }
 
+  function resetLayers(): void {
+    layers.value = new Set(DEFAULT_LAYERS)
+    localStorage.removeItem(LAYERS_KEY)
+  }
+
   function setLayers(next: MapLayer[]): void {
     layers.value = new Set(next)
   }
@@ -229,7 +234,7 @@ export const useExplorationStore = defineStore('exploration', () => {
 
   return {
     intent, depth, elementId, regionId, ideaId, appearance, compare, layers, view, temporary, emphasis, onceUntil, navigation,
-    applyNavigation, openIntent, selectElement, selectRegion, selectIdea, startCompare, clearSelection, goDepth, toggleLayer,
+    applyNavigation, openIntent, selectElement, selectRegion, selectIdea, startCompare, clearSelection, goDepth, toggleLayer, resetLayers,
     setLayers, begin, restore, keep, reset,
   }
 })

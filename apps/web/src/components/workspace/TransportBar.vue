@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Metronome, Pause, Undo2, Play, Repeat, SkipBack, SkipForward, Square, Volume2, ZoomIn, ZoomOut, Maximize2 } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RATES } from '@/audio/engine'
 import { neighbour } from '@/studio/attention'
@@ -18,6 +18,9 @@ const companion = useCompanionStore()
 const exploration = useExplorationStore()
 const { t } = useI18n()
 
+const expanded = ref(false)
+const overview = computed(() => exploration.intent === 'composition')
+const simple = computed(() => overview.value && !expanded.value)
 const bar = computed(() => (song.hasBars ? barPosition(song.beats, player.position) : null))
 const previousCue = computed(() => neighbour(companion.cues, player.position, -1))
 const nextCue = computed(() => neighbour(companion.cues, player.position, 1))
@@ -61,7 +64,8 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       <span class="num meta">{{ bar ? `${bar.bar}.${bar.beat}` : `/ ${formatTime(song.duration)}` }}</span>
     </output>
 
-    <div class="group" data-help="control.loop">
+    <input v-if="simple" class="seek" type="range" min="0" :max="song.duration" step="0.1" :value="player.position" :aria-valuetext="formatTime(player.position)" aria-label="Posición en la canción" @change="player.seek(Number(($event.target as HTMLInputElement).value))">
+    <div v-if="!simple || player.loop" class="group" data-help="control.loop">
       <button
         class="btn quiet small" :aria-pressed="player.loopEnabled" :disabled="!player.loop"
         :title="player.loop ? `${formatTime(player.loop.start, 1)}–${formatTime(player.loop.end, 1)} (L)` : t('transport.loopSet')"
@@ -72,7 +76,10 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       </button>
     </div>
 
-    <div class="segmented" data-help="control.source" role="radiogroup" :aria-label="t('transport.listening')" :title="t('transport.listenHint')">
+    <button v-if="overview" class="btn quiet small" :aria-expanded="expanded" @click="expanded = !expanded">
+      {{ expanded ? 'Menos ajustes' : (song.isSynthetic && player.listening === 'original' ? 'Proyecto MIDI' : modes.find(m => m.value === player.listening)?.label) + ' · ' + player.rate + '×  ▾' }}
+    </button>
+    <div v-if="!simple" class="segmented" data-help="control.source" role="radiogroup" :aria-label="t('transport.listening')" :title="t('transport.listenHint')">
       <button
         v-for="mode in modes" :key="mode.value" role="radio" :aria-checked="player.listening === mode.value"
         :aria-pressed="player.listening === mode.value" :disabled="!mode.enabled" @click="player.listening = mode.value"
@@ -81,7 +88,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
       </button>
     </div>
 
-    <label class="speed" data-help="control.rate" :title="t('transport.speedHint')">
+    <label v-if="!simple" class="speed" data-help="control.rate" :title="t('transport.speedHint')">
       <span class="meta">{{ t('transport.speed') }}</span>
       <select class="input small" :value="player.rate" :disabled="player.preparingRate" @change="player.setRate(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="rate in RATES" :key="rate" :value="rate">{{ rate }}×</option>
@@ -96,14 +103,14 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
     </label>
 
     <button
-      class="btn quiet small icon" :aria-pressed="player.metronome" :disabled="!player.canUseMetronome"
+      v-if="!simple || player.metronome" class="btn quiet small icon" :aria-pressed="player.metronome" :disabled="!player.canUseMetronome"
       :aria-label="t('transport.metronome')" :title="player.canUseMetronome ? t('transport.metronome') : t('transport.metronomeOff')"
       @click="player.metronome = !player.metronome"
     >
       <Metronome :size="15" />
     </button>
 
-    <div class="group zoom" data-help="control.zoom">
+    <div v-if="!overview" class="group zoom" data-help="control.zoom">
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomOut')" :title="`${t('workspace.zoomOut')} (−)`" @click="workspace.zoom(1 / 1.5, undefined, song.duration)"><ZoomOut :size="15" /></button>
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomFit')" :title="t('workspace.zoomFit')" @click="workspace.fit(song.duration)"><Maximize2 :size="14" /></button>
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomIn')" :title="`${t('workspace.zoomIn')} (+)`" @click="workspace.zoom(1.5, undefined, song.duration)"><ZoomIn :size="15" /></button>
@@ -113,6 +120,7 @@ const modes = computed<{ value: Listening; label: string; enabled: boolean }[]>(
 </template>
 
 <style scoped lang="scss">
+.seek { flex: 1; min-width: 90px; accent-color: var(--accent); cursor: pointer; }
 .return {
   flex: none;
   gap: 4px;

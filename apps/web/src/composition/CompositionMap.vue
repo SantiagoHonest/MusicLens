@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<{
   width: number
   /** Elements that stay bright; the rest is dimmed (scenes, selection). */
   emphasis?: string[] | null
+  transitionTime?: number
   /** A region framed by a scene or a cue. */
   frame?: Span | null
   /** Cue marks of the listening companion. */
@@ -39,8 +40,8 @@ const exploration = useExplorationStore()
 const song = useSongStore()
 const { t } = useI18n()
 
-const LABEL_W = 196
-const LABEL_CHARS = 24
+const LABEL_W = 178
+const LABEL_CHARS = 21
 const RIGHT = 12
 const RULER_H = 22
 const REGION_H = 36
@@ -50,13 +51,13 @@ const view = computed<Span>(() => exploration.view ?? { start: 0, end: props.map
 const plotWidth = computed(() => Math.max(100, props.width - LABEL_W - RIGHT))
 const scale = computed(() => makeScale(view.value, LABEL_W, plotWidth.value))
 // Lanes keep room for the subtitle (it tells apart elements with the same register name); only crowded maps compact.
-const laneH = computed(() => (props.elements.length > 12 ? 34 : 44))
+const laneH = computed(() => (props.elements.length > 9 ? 38 : props.elements.length > 6 ? 48 : 58))
 const has = (layer: string) => exploration.layers.has(layer as never)
 const regionTop = RULER_H + 4
-const harmonyTop = computed(() => regionTop + (has('structure') ? REGION_H + 6 : 0))
+const energyTop = computed(() => regionTop + (has('structure') ? REGION_H + 6 : 0))
+const harmonyTop = computed(() => energyTop.value + (has('energy') && props.map.energy ? laneH.value : 0))
 const lanesTop = computed(() => harmonyTop.value + (has('harmony') ? 26 : 0) + (has('ideas') && props.map.ideas.length ? IDEA_H : 0))
-const energyTop = computed(() => lanesTop.value + props.elements.length * laneH.value)
-const height = computed(() => energyTop.value + (has('energy') && props.map.energy ? laneH.value : 0) + 8)
+const height = computed(() => lanesTop.value + props.elements.length * laneH.value + 8)
 
 const tickList = computed(() => ticks(view.value, plotWidth.value, props.map.axis === 'bars' ? props.map.downbeats : []))
 
@@ -66,7 +67,7 @@ const regions = computed(() => props.map.regions.flatMap((region) => {
   const x = scale.value.x(span.start)
   const w = scale.value.x(span.end) - x
   const letter = region.letter ? `${region.letter}${region.variant ? `·${region.variant + 1}` : ''}` : ''
-  return [{ region, x, w, letter, showName: w > 120 && region.name, showLetter: w > 22 }]
+  return [{ region, x, w, letter, showName: w > 122 && region.name, showLetter: w > 12 }]
 }))
 
 const chords = computed(() => song.chords.flatMap((chord) => {
@@ -96,6 +97,7 @@ interface Lane {
   selected: boolean
   blocks: { index: number; x: number; w: number; label: string; selected: boolean }[]
   density: { x: number; w: number; level: number }[]
+  contour: string
   register: string[]
   ideas: { x: number; label: string; kind: string }[]
 }
@@ -129,11 +131,30 @@ const lanes = computed<Lane[]>(() => props.elements.map((element, row) => {
     .filter((a) => a.element === element.id && a.start >= view.value.start && a.start <= view.value.end)
     .map((a) => ({ x: scale.value.x(a.start), label: idea.label.replace(/\D+/g, ''), kind: a.kind }))) : []
   const [head = element.name, ...rest] = element.name.split(' · ')
-  const status = element.provisional ? t('composition.provisional') : t(`composition.certainty.${element.certainty}`)
+  const status = element.provisional ? 'provisional' : hypothesis(element) ? t('composition.hypothesis') : ''
+  const name = element.nameSource === 'neutral' ? head.replace('Figura de registro ', 'Registro ').replace('Acordes de registro medio','Acordes medios') : head
+  // Sparse ticks describe medians, never individual inferred notes. Keep gaps and avoid false continuity.
+  const contour: string[] = []
+  if (element.register && !element.isDrum && !has('register') && !has('density') && !has('ideas')) {
+    const { p10, p90 } = element.register
+    let last = -Infinity
+    props.map.windows.forEach(([a,b],i) => {
+      const pitch = element.profile.medianPitch[i]
+      const x = scale.value.x((a+b)/2)
+      if (pitch == null || x-last < 10) return
+      const block = blocks.find(r => x >= r.x+5 && x <= r.x+r.w-5)
+      if (!block) return
+      const level = p90 === p10 ? .5 : Math.min(1,Math.max(0,(pitch-p10)/(p90-p10)))
+      const top = y+laneH.value/2+(.5-level)*(laneH.value-30)
+      contour.push(`M${(x-3.5).toFixed(1)} ${top.toFixed(1)}h7`)
+      last = x
+    })
+  }
   return {
     element, y, selected, blocks, density, ideas,
-    title: compactTitle(laneH.value > 40 ? head : [head, ...rest].join(' · ')),
-    subtitle: [...rest, status].join(' · '),
+    contour: contour.join(' '),
+    title: compactTitle(name),
+    subtitle: rest.join(' · ') || status,
     dim: Boolean(focus && !focus.includes(element.id)),
     register: segments.map((segment) => segment.map((p) => `${scale.value.x(p.time).toFixed(1)},${(y + 6 + p.y * (laneH.value - 12)).toFixed(1)}`).join(' ')),
   }
@@ -148,7 +169,7 @@ const energy = computed(() => {
     .filter((p) => p.time >= view.value.start && p.time <= view.value.end)
   if (points.length < 2) return null
   const line = points.map((p) => `${scale.value.x(p.time).toFixed(1)},${(top + h - p.value * h).toFixed(1)}`)
-  return { top, polygon: `${scale.value.x(points[0]!.time)},${top + h} ${line.join(' ')} ${scale.value.x(points.at(-1)!.time)},${top + h}` }
+  return { line: line.join(' '), polygon: `${scale.value.x(points[0]!.time)},${top + h} ${line.join(' ')} ${scale.value.x(points.at(-1)!.time)},${top + h}` }
 })
 
 const frameRect = computed(() => {
@@ -156,6 +177,7 @@ const frameRect = computed(() => {
   return span ? { x: scale.value.x(span.start), w: scale.value.x(span.end) - scale.value.x(span.start) } : null
 })
 
+const hovered = ref<string | null>(null)
 const selectedRegion = computed(() => exploration.compare ?? (exploration.regionId ? [exploration.regionId] : []))
 
 // --- Interaction -----------------------------------------------------------------------------------
@@ -218,7 +240,7 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
         <text v-if="map.axis === 'bars'" x="0" :y="RULER_H - 7" class="axis-name">{{ t('composition.bars') }}</text>
         <template v-for="tick in tickList" :key="tick.time">
           <line :x1="scale.x(tick.time)" :x2="scale.x(tick.time)" :y1="RULER_H - 5" :y2="height" class="grid" :class="{ major: tick.major }" />
-          <text v-if="tick.label" :x="scale.x(tick.time) + 3" :y="RULER_H - 8" class="tick num">{{ tick.label }}</text>
+          <text v-if="tick.label && scale.x(tick.time) < width-30" :x="scale.x(tick.time) + 3" :y="RULER_H - 8" class="tick num">{{ tick.label }}</text>
         </template>
       </g>
 
@@ -228,18 +250,24 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
       </rect>
 
       <!-- Regions: letter = identity of the idea, italic name = interpretation -->
+      <text v-if="has('structure')" x="24" :y="regionTop+23" class="lane-name strong">Partes</text>
       <g v-if="has('structure')" role="list" :aria-label="t('composition.regions')">
         <g
           v-for="r in regions" :key="r.region.id" role="listitem" class="region" tabindex="0"
           :aria-label="`${r.letter} ${r.region.name ?? ''} ${formatRange(r.region)}`" :aria-pressed="selectedRegion.includes(r.region.id)"
+          @mouseenter="hovered = r.region.id" @mouseleave="hovered = null"
+          @focus="hovered = r.region.id" @blur="hovered = null"
           @click="emit('selectRegion', r.region.id)" @keydown.enter.prevent="emit('selectRegion', r.region.id)"
         >
+          <title>{{ [r.letter, r.region.name, formatRange(r.region)].filter(Boolean).join(' · ') }}</title>
           <rect :x="r.x + 1" :y="regionTop" :width="Math.max(1, r.w - 2)" :height="REGION_H" rx="6" class="region-box" :class="{ selected: selectedRegion.includes(r.region.id) }" />
-          <text v-if="r.showLetter" :x="r.x + 9" :y="regionTop + 22" class="region-letter">{{ r.letter }}</text>
+          <text v-if="r.showLetter" :x="r.x + (r.showName ? 10 : r.w/2)" :text-anchor="r.showName ? 'start' : 'middle'" :y="regionTop + 23" class="region-letter">{{ r.w < 26 ? r.region.letter : r.letter }}</text>
           <text v-if="r.showName" :x="r.x + 9 + r.letter.length * 9 + 8" :y="regionTop + 22" class="region-name">{{ r.region.name }}</text>
-          <text v-if="r.region.long && r.w > 200" :x="r.x + r.w - 8" :y="regionTop + 22" text-anchor="end" class="region-note">{{ t('composition.longRegion') }}</text>
+          <text v-if="!r.letter && r.region.long && r.w > 200" :x="r.x + r.w - 8" :y="regionTop + 22" text-anchor="end" class="region-note">{{ t('composition.longRegion') }}</text>
         </g>
       </g>
+
+      <path v-if="transitionTime != null && transitionTime >= view.start && transitionTime < view.end" :transform="`translate(${scale.x(transitionTime)},${regionTop-2})`" d="M-5 -6H5L0 0Z" fill="var(--accent)" pointer-events="none" />
 
       <!-- Harmony: candidate chords, gaps without detection stay empty -->
       <g v-if="has('harmony')" class="harmony">
@@ -247,6 +275,13 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
         <template v-for="c in chords" :key="c.id">
           <rect :x="c.x + 0.5" :y="harmonyTop" :width="Math.max(1, c.w - 1)" height="20" rx="3" class="chord" />
           <text v-if="c.w > 26" :x="c.x + 4" :y="harmonyTop + 14" class="chord-label">{{ c.label }}</text>
+        </template>
+      </g>
+
+      <g v-if="has('structure')" pointer-events="none">
+        <template v-for="r in regions" :key="r.region.id">
+          <rect v-if="selectedRegion.includes(r.region.id) || hovered === r.region.id" :x="r.x" :y="regionTop + REGION_H" :width="r.w" :height="height - regionTop - REGION_H" fill="var(--accent-soft)" />
+          <line v-if="r.x > LABEL_W" :x1="r.x" :x2="r.x" :y1="regionTop + REGION_H" :y2="height-8" class="boundary" />
         </template>
       </g>
 
@@ -261,8 +296,8 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
             <rect x="0" :y="lane.y + 4" :width="LABEL_W - 12" :height="laneH - 8" rx="6" class="label-hit" :class="{ selected: lane.selected }" />
             <rect x="6" :y="lane.y + laneH / 2 - 5" width="10" height="10" rx="3" :fill="colour(lane.element)" :fill-opacity="hypothesis(lane.element) ? 0.5 : 1" />
             <title>{{ lane.element.name }}</title>
-            <text x="24" :y="lane.y + laneH / 2 + (laneH > 40 ? -2 : 4)" class="lane-name" :class="{ strong: lane.selected }">{{ lane.title }}</text>
-            <text v-if="laneH > 40" x="24" :y="lane.y + laneH / 2 + 13" class="lane-sub">{{ lane.subtitle.length > 34 ? `${lane.subtitle.slice(0, 33)}…` : lane.subtitle }}</text>
+            <text x="24" :y="lane.y + laneH / 2 + (lane.subtitle ? -2 : 5)" class="lane-name" :class="{ strong: lane.selected }">{{ lane.title }}</text>
+            <text v-if="lane.subtitle" x="24" :y="lane.y + laneH / 2 + 13" class="lane-sub">{{ lane.subtitle.length > 26 ? `${lane.subtitle.slice(0, 25)}…` : lane.subtitle }}</text>
           </g>
           <rect
             v-for="block in lane.blocks" :key="block.index" class="block" :class="{ hypothesis: hypothesis(lane.element), selected: block.selected }"
@@ -270,6 +305,7 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
             :fill="colour(lane.element)" :stroke="colour(lane.element)"
             @click="emit('selectElement', lane.element.id, block.index)"
           ><title>{{ block.label }}</title></rect>
+          <path v-if="lane.contour" :d="lane.contour" class="contour" />
           <rect v-for="(step, index) in lane.density" :key="`d${index}`" :x="step.x" :y="lane.y + 8" :width="step.w" :height="laneH - 16" class="density" :opacity="0.55 * (1 - step.level)" />
           <polyline v-for="(points, index) in lane.register" :key="`r${index}`" :points="points" class="register" />
           <g v-for="(idea, index) in lane.ideas" :key="`i${index}`" class="idea-mark">
@@ -281,14 +317,24 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
 
       <!-- Energy: composite estimate, never a measure of emotion -->
       <g v-if="energy" class="energy">
-        <text x="24" :y="energyTop + laneH / 2 - 2" class="lane-name">{{ t('composition.energy') }}</text>
-        <text x="24" :y="energyTop + laneH / 2 + 13" class="lane-sub">{{ t('composition.estimate') }}</text>
+        <title>{{ t('composition.layerHelp.energy') }}</title>
+        <text x="24" :y="energyTop + laneH / 2 + 5" class="lane-name">{{ t('composition.energy') }}</text>
         <polygon :points="energy.polygon" class="energy-area" />
+        <polyline :points="energy.line" fill="none" stroke="var(--element-5)" stroke-width="1.5" />
+        <rect :x="LABEL_W" :y="energyTop" :width="plotWidth" :height="laneH" fill="transparent" cursor="pointer" @click="onRulerClick">
+          <title>Ir a este momento</title>
+        </rect>
       </g>
+
+      <line
+        v-if="transitionTime != null && transitionTime >= view.start && transitionTime < view.end"
+        :x1="scale.x(transitionTime)" :x2="scale.x(transitionTime)" :y1="regionTop" :y2="height-8"
+        stroke="var(--accent)" stroke-dasharray="3 3" pointer-events="none"
+      />
 
       <!-- Significant events -->
       <g v-for="item in markedEvents" :key="item.event.id" class="event" :class="item.event.significance" tabindex="-1" @click="emit('selectEvent', item.event.id)">
-        <line :x1="item.x" :x2="item.x" :y1="lanesTop - 4" :y2="energyTop" />
+        <line :x1="item.x" :x2="item.x" :y1="lanesTop - 4" :y2="height - 8" />
         <circle :cx="item.x" :cy="lanesTop - 5" r="3.5" />
         <title>{{ item.event.title }}</title>
       </g>
@@ -309,9 +355,11 @@ text { fill: var(--text-2); font-size: var(--text-small); }
 .tick { fill: var(--text-3); font-size: var(--text-micro); }
 .axis-name { fill: var(--text-3); font-size: var(--text-micro); text-transform: uppercase; letter-spacing: 0.06em; }
 .ruler { cursor: pointer; }
-.grid { stroke: var(--grid); stroke-width: 1; &.major { stroke: var(--grid-strong); } }
+.grid { stroke: var(--grid); stroke-width: 1; opacity: .4; pointer-events: none; }
+.boundary { stroke: var(--text-3); stroke-opacity: .45; stroke-dasharray: 4 5; pointer-events: none; }
+.contour { stroke: white; stroke-width: 3; opacity: .85; pointer-events: none; }
 .region { cursor: pointer; outline: none; }
-.region-box { fill: var(--region-band); stroke: var(--border); transition: fill var(--motion-fast); &.selected { fill: var(--region-band-selected); stroke: var(--accent); } }
+.region-box { fill: color-mix(in srgb,var(--text) 7%,var(--ws)); stroke: none; transition: fill var(--motion-fast); &.selected { fill: var(--region-band-selected); stroke: var(--accent); } }
 .region:hover .region-box { stroke: var(--border-strong); }
 .region:focus-visible .region-box { stroke: var(--focus); stroke-width: 2; }
 .region-letter { fill: var(--text); font-weight: 600; font-size: var(--text-panel); }
@@ -324,11 +372,11 @@ text { fill: var(--text-2); font-size: var(--text-small); }
 .label-hit { fill: transparent; &.selected { fill: var(--accent-soft); } }
 .lane-label:hover .label-hit { fill: var(--raised); }
 .lane-label:focus-visible .label-hit { stroke: var(--focus); stroke-width: 2; }
-.lane-name { fill: var(--text); font-size: var(--text-panel); &.strong { font-weight: 600; } }
+.lane-name { fill: var(--text); font-size: 14px; font-weight: 500; &.strong { font-weight: 600; } }
 .lane-sub { fill: var(--text-3); font-size: var(--text-micro); }
-.block { fill-opacity: 0.88; stroke-width: 1; cursor: pointer; transition: fill-opacity var(--motion-fast);
+.block { fill-opacity: 0.9; stroke-width: 1; cursor: pointer; transition: fill-opacity var(--motion-fast);
   &:hover { fill-opacity: 1; }
-  &.hypothesis { fill-opacity: 0.4; stroke-dasharray: 4 3; }
+  &.hypothesis { fill-opacity: 0.55; stroke-dasharray: 4 3; }
   &.selected { stroke: var(--text); stroke-width: 2; }
 }
 .density { fill: var(--ws); pointer-events: none; }

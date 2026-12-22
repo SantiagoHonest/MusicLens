@@ -97,57 +97,8 @@ watch(() => props.element.id, () => (renaming.value = false))
       <h3 v-else class="name">{{ element.name }}</h3>
       <button v-if="!renaming" class="btn quiet small" @click="startRename">{{ t('composition.rename') }}</button>
     </header>
-    <p class="meta">{{ certaintyText }}</p>
-    <p v-if="element.nameSource === 'neutral'" class="meta">{{ t('composition.neutralName') }}</p>
-
-    <dl class="facts">
-      <dt>{{ t('composition.presence') }}</dt>
-      <dd class="num">{{ t('composition.presenceValue', { count: element.appearances.length, seconds: Math.round(presence) }) }}</dd>
-      <template v-if="register">
-        <dt>{{ t('composition.register') }}</dt><dd class="num">{{ register }}</dd>
-      </template>
-      <template v-if="element.functions.length">
-        <dt>{{ t('composition.functions') }}</dt>
-        <dd>{{ element.functions.map((f) => t(`functions.${f.id}`)).join(' · ') }}</dd>
-      </template>
-      <template v-if="element.instrumentCandidates.length">
-        <dt>{{ t('composition.instrument') }}</dt>
-        <dd>
-          {{ element.instrumentConfirmed ?? element.instrumentCandidates.map((c) => c.name).join(' / ') }}
-          <span v-if="!element.instrumentConfirmed" class="meta">({{ t('composition.candidate') }})</span>
-        </dd>
-      </template>
-    </dl>
-
     <h4 class="label">{{ t('composition.listen') }}</h4>
     <PlaybackActions :span="span" :elements="[element]" :label="appearance ? `${element.name} · ${t('composition.appearance')} ${exploration.appearance! + 1}` : element.name" />
-
-    <h4 class="label">{{ t('composition.appearances') }}</h4>
-    <ol class="appearances">
-      <li v-for="(a, index) in element.appearances" :key="index">
-        <button class="link num" :aria-pressed="exploration.appearance === index" @click="pickAppearance(index)">
-          {{ formatRange(a) }}<span v-if="a.punctual" class="meta"> · {{ t('composition.punctual') }}</span>
-        </button>
-      </li>
-    </ol>
-
-    <template v-if="relations.length">
-      <h4 class="label">{{ t('composition.relations') }}</h4>
-      <ul class="plain">
-        <li v-for="r in relations" :key="r.type + r.other?.id">
-          {{ t(`composition.relationTypes.${r.type}`, { other: r.other?.name ?? '—' }) }}
-          <span class="meta">{{ r.reasons[0] }}</span>
-        </li>
-      </ul>
-    </template>
-
-    <template v-if="suggestions.length">
-      <h4 class="label">{{ t('composition.suggestions') }}</h4>
-      <div v-for="(s, index) in suggestions" :key="index" class="suggestion">
-        <p class="meta">{{ s.reasons[0] }}</p>
-        <button class="btn quiet small" @click="join(s.elements)">{{ t('composition.joinSuggested') }}</button>
-      </div>
-    </template>
 
     <h4 class="label">{{ t('composition.depth') }}</h4>
     <div class="row">
@@ -155,6 +106,59 @@ watch(() => props.element.id, () => (renaming.value = false))
       <button class="btn quiet small" @click="exploration.goDepth(5)">{{ t('composition.toEvidence') }}</button>
     </div>
 
+    <details class="corrections">
+      <summary>Perfil y procedencia</summary>
+      <p class="meta">{{ certaintyText }}</p>
+      <p v-if="element.nameSource === 'neutral'" class="meta">{{ t('composition.neutralName') }}</p>
+
+      <dl class="facts">
+        <dt>{{ t('composition.presence') }}</dt>
+        <dd class="num">{{ t('composition.presenceValue', { count: element.appearances.length, seconds: Math.round(presence) }) }}</dd>
+        <template v-if="register">
+          <dt>{{ t('composition.register') }}</dt><dd class="num">{{ register }}</dd>
+        </template>
+        <template v-if="element.functions.length">
+          <dt>{{ t('composition.functions') }}</dt>
+          <dd>{{ element.functions.map((f) => t(`functions.${f.id}`)).join(' · ') }}</dd>
+        </template>
+        <template v-if="element.instrumentCandidates.length">
+          <dt>{{ t('composition.instrument') }}</dt>
+          <dd>
+            {{ element.instrumentConfirmed ?? element.instrumentCandidates.map((c) => c.name).join(' / ') }}
+            <span v-if="!element.instrumentConfirmed" class="meta">({{ t('composition.candidate') }})</span>
+          </dd>
+        </template>
+      </dl>
+    </details>
+    <details class="corrections">
+      <summary>Apariciones y relaciones ({{ element.appearances.length }})</summary>
+      <h4 class="label">{{ t('composition.appearances') }}</h4>
+      <ol class="appearances">
+        <li v-for="(a, index) in element.appearances" :key="index">
+          <button class="link num" :aria-pressed="exploration.appearance === index" @click="pickAppearance(index)">
+            {{ formatRange(a) }}<span v-if="a.punctual" class="meta"> · {{ t('composition.punctual') }}</span>
+          </button>
+        </li>
+      </ol>
+
+      <template v-if="relations.length">
+        <h4 class="label">{{ t('composition.relations') }}</h4>
+        <ul class="plain">
+          <li v-for="r in relations" :key="r.type + r.other?.id">
+            {{ t(`composition.relationTypes.${r.type}`, { other: r.other?.name ?? '—' }) }}
+            <span class="meta">{{ r.reasons[0] }}</span>
+          </li>
+        </ul>
+      </template>
+
+      <template v-if="suggestions.length">
+        <h4 class="label">{{ t('composition.suggestions') }}</h4>
+        <div v-for="(s, index) in suggestions" :key="index" class="suggestion">
+          <p class="meta">{{ s.reasons[0] }}</p>
+          <button class="btn quiet small" @click="join(s.elements)">{{ t('composition.joinSuggested') }}</button>
+        </div>
+      </template>
+    </details>
     <details class="corrections">
       <summary>{{ t('composition.correct') }}</summary>
       <div class="row">

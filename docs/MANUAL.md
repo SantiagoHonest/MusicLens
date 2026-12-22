@@ -100,7 +100,7 @@ técnicas.
 
 ### Paso 4. Elige cómo seguir
 
-- **Sin saber por dónde empezar** → ve a **Aprendizaje guiado** (sección 7). Te lleva paso a paso.
+- **Para empezar** → pulsa **Escuchar el cambio** si el mapa propone un punto de escucha. Para seguir un itinerario, abre **Escucha y aprendizaje**.
 - **Con una pregunta concreta** → usa las herramientas de la barra izquierda (sección 6) o pregunta al mentor.
 - **Solo escuchar** → pulsa Espacio y selecciona partes arrastrando sobre las pistas.
 
@@ -132,9 +132,17 @@ elementos, no uno solo. Los nombres son neutrales («Figura de registro medio ·
 nativo o lo cambies tú.
 
 ### Ver la estructura general
-Abre la canción. El mapa muestra las regiones arriba y un carril por elemento. Activa o desactiva capas (ideas,
-densidad, registro, acontecimientos, armonía) con los botones de encima del mapa. ⌘ + rueda acerca, y los botones de
-lupa ajustan el zoom.
+Lee el mapa de izquierda a derecha. Las letras indican partes con material similar. Cada fila de color muestra
+cuándo suena un elemento. Las rayas resumen la altura en cada tramo de esa fila. La curva de energía bajo las letras
+muestra los cambios de intensidad. Púlsala para ir a ese momento.
+
+Si hay varias partes, **Escuchar el cambio** reproduce unos segundos antes y después de la marca.
+Intenta responder a la pregunta de oído. Pulsa **Ver qué cambia** para contrastarlo con el análisis
+o usa las flechas para probar otro punto.
+
+**Resumen** abre una lectura general. **Capas y guía** permite mostrar ideas, densidad, registro,
+acontecimientos, armonía y elementos secundarios. Pulsa **Vista sencilla** para recuperar las capas iniciales.
+Para ampliar una parte, selecciónala y usa las lupas. También puedes usar ⌘ + rueda.
 
 ### Escuchar algo concreto sin perder el sitio
 Pulsa un carril o un bloque. **Seleccionar no detiene la música.** En el inspector, «Escuchar» o «En bucle»

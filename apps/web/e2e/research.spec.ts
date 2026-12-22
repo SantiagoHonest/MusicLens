@@ -100,6 +100,7 @@ test('scenario B: the mentor prepares the study first, the user records, the inv
   await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
 
   // The association is visible in the research tab; the mentor's expectations wait as suggestions.
+  await page.getByRole('button', { name: 'Abrir panel de estudio' }).click()
   await page.getByRole('tab', { name: 'Investigar' }).click()
   const panel = page.getByTestId('research-panel')
   await expect(panel).toContainText('Says: desarrollo horizontal')

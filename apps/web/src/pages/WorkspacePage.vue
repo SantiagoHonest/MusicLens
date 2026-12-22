@@ -85,7 +85,22 @@ const explorationUrl = useExplorationUrl()
 const syntheticNotice = computed(() => song.tracks.find((track) => track.key === 'original')?.warnings[0] ?? t('track.reconstruction'))
 const showsStudio = computed(() => exploration.intent === 'lab' || exploration.intent === 'learn')
 
+// The overview opens without the study panel. Preserve the lab's own layout.
+const overview = computed(() => exploration.intent === 'composition')
+const overviewPanel = ref(false)
+const panelOpen = computed({
+  get: () => overview.value ? overviewPanel.value : workspace.layout.mentorOpen,
+  set: (open: boolean) => {
+    if (overview.value) overviewPanel.value = open
+    else workspace.layout.mentorOpen = open
+  },
+})
+watch(() => studio.currentScene, scene => {
+  if (loaded.value && overview.value) overviewPanel.value = Boolean(scene)
+})
+
 async function load(): Promise<void> {
+  overviewPanel.value = false
   loaded.value = false
   loadError.value = null
   player.resetForSong()
@@ -94,6 +109,9 @@ async function load(): Promise<void> {
   composition.reset()
   try {
     await Promise.all([song.open(props.id), studio.openProject(props.id)])
+    // The last stage may finish during the initial parallel reads, before the job watcher is active.
+    if (!song.loadedRun && ['succeeded', 'partial'].includes(job.value?.status ?? '')) await song.refresh()
+    overviewPanel.value = false
     exploration.reset()
     explorationUrl.apply()
     void composition.load()
@@ -210,10 +228,10 @@ watch(() => job.value?.status, (status, previous) => {
   <div v-else-if="!loaded" class="state"><p class="meta">{{ t('common.loading') }}</p></div>
 
   <div v-else class="workspace" :class="{ compact }" :style="{ '--header-width': compact ? '132px' : '220px' }">
-    <WorkspaceHeader @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" @identity="editingIdentity = true" />
-    <TransportBar />
+    <WorkspaceHeader v-model:panel-open="panelOpen" @export="exporting = true" @reference="referencing = true" @reanalyse="analysing = true" @identity="editingIdentity = true" />
+    <TransportBar :class="{ docked: overview && !compact }" />
     <AnalysisBanner @retry="retry" @analyse="analysing = true" />
-    <TourInvite />
+    <TourInvite v-if="exploration.intent === 'learn'" />
     <IntentNav />
 
     <div class="body">
@@ -275,7 +293,7 @@ watch(() => job.value?.status, (status, previous) => {
           <DetailPanel />
         </div>
       </div>
-      <template v-if="workspace.layout.mentorOpen">
+      <template v-if="panelOpen">
         <ResizeHandle
           direction="horizontal" :label="t('workspace.mentorOpen')" :min="280" :max="560" :value="workspace.layout.mentorWidth" invert
           @resize="(value) => (workspace.layout.mentorWidth = value)"
@@ -300,6 +318,7 @@ watch(() => job.value?.status, (status, previous) => {
   min-height: 0;
 }
 
+.docked { order: 1; flex: none; border-top: 1px solid var(--border); min-height: 60px; padding: 0 22px; }
 .state {
   display: grid;
   justify-items: start;

@@ -59,10 +59,12 @@ export const useSongStore = defineStore('song', () => {
   }
 
   /** Reload results, for example when a stage finishes or after a correction. */
+  let refreshId = 0
   async function refresh(): Promise<void> {
+    const request = ++refreshId
     const base = `/projects/${id.value}`
     const next = await api.get<Project>(base)
-    if (next.id !== id.value) return
+    if (request !== refreshId || next.id !== id.value) return
     if (next.activeRunId !== loadedRun.value) layerSpec.value = ''
     project.value = next
     const [loadedTracks, loadedBeats, loadedHarmony, loadedSections, loadedEvents, loadedMotifs, loadedManifest, loadedHistory] =
@@ -71,6 +73,7 @@ export const useSongStore = defineStore('song', () => {
         api.get<Section[]>(`${base}/sections`), api.get<SongEvent[]>(`${base}/events`), api.get<Motif[]>(`${base}/motifs`),
         api.get<Manifest>(`${base}/manifest`), api.get<CorrectionState>(`${base}/corrections`),
       ])
+    if (request !== refreshId || next.id !== id.value) return
     tracks.value = loadedTracks
     beatMap.value = loadedBeats
     harmony.value = loadedHarmony
@@ -79,7 +82,10 @@ export const useSongStore = defineStore('song', () => {
     motifs.value = loadedMotifs
     manifest.value = loadedManifest
     history.value = loadedHistory
-    loadedRun.value = project.value.activeRunId
+    // A run keeps its id from the first stage to the last. Publish it only with final data.
+    const run = loadedManifest.run
+    loadedRun.value = run && run.id === next.activeRunId && ['succeeded', 'partial'].includes(run.status)
+      && ['succeeded', 'partial'].includes(next.analysisStatus) ? run.id : null
     await Promise.all([loadNotes(), loadPeaks(), loadAnnotations(), loadQuestions()])
   }
 

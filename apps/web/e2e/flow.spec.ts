@@ -30,7 +30,14 @@ test('import, analyse and study an audio file', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await importFile(page, AUDIO, 'Estudio E2E')
-  await waitForAnalysis(page)
+  // A fresh run should reveal its transitions without a reload.
+  await expect(page.getByText(/Analizada|Parcial/).first()).toBeVisible({ timeout: 90_000 })
+  await page.getByRole('button', { name: 'Escuchar el cambio' }).click({ timeout: 10_000 })
+  await page.getByTestId('return-context').click()
+  await page.getByRole('button', { name: 'Ver qué cambia' }).click()
+  await expect(page.locator('.region[aria-pressed="true"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Cerrar detalle' }).click()
+  await page.getByTestId('intent-lab').click()
 
   // Sections and chords come from the real pipeline.
   const sectionB = page.getByRole('listitem', { name: /Sección B/ })

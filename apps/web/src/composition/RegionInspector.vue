@@ -36,22 +36,8 @@ function zoomToRegion(): void {
       <h3 class="name">{{ label }}</h3>
       <span class="meta num">{{ formatRange(region) }}</span>
     </header>
-    <p v-if="region.nameKind === 'interpretation'" class="meta">{{ t('composition.regionNameHelp') }}</p>
-    <p v-if="region.long" class="meta">{{ t('composition.longRegionHelp') }}</p>
-    <p class="meta">{{ t('composition.regionSections', { list: region.sectionLabels.join(', ') }) }}</p>
-
     <h4 class="label">{{ t('composition.listen') }}</h4>
     <PlaybackActions :span="region" :label="label" />
-
-    <h4 class="label">{{ t('composition.activeElements') }}</h4>
-    <ul class="chips">
-      <li v-for="e in active" :key="e.id">
-        <button class="chip-btn" @click="exploration.selectElement(e.id)">
-          <span class="swatch" :style="{ background: `var(--element-${e.colorIndex})` }" />{{ e.name }}
-        </button>
-      </li>
-      <li v-if="!active.length" class="meta">{{ t('composition.noActive') }}</li>
-    </ul>
 
     <template v-if="added.length || removed.length">
       <h4 class="label">{{ t('composition.onEntry') }}</h4>
@@ -64,6 +50,22 @@ function zoomToRegion(): void {
       <button v-if="previous" class="btn quiet small" @click="exploration.startCompare(previous.id, region.id)">{{ t('composition.comparePrevious') }}</button>
       <button v-if="next" class="btn quiet small" @click="exploration.startCompare(region.id, next.id)">{{ t('composition.compareNext') }}</button>
     </div>
+    <details>
+      <summary>Elementos y secciones</summary>
+      <h4 class="label">{{ t('composition.activeElements') }}</h4>
+      <ul class="chips">
+        <li v-for="e in active" :key="e.id">
+          <button class="chip-btn" @click="exploration.selectElement(e.id)">
+            <span class="swatch" :style="{ background: `var(--element-${e.colorIndex})` }" />{{ e.name }}
+          </button>
+        </li>
+        <li v-if="!active.length" class="meta">{{ t('composition.noActive') }}</li>
+      </ul>
+
+      <p v-if="region.nameKind === 'interpretation'" class="meta">{{ t('composition.regionNameHelp') }}</p>
+      <p v-if="region.long" class="meta">{{ t('composition.longRegionHelp') }}</p>
+      <p class="meta">{{ t('composition.regionSections', { list: region.sectionLabels.join(', ') }) }}</p>
+    </details>
   </section>
 </template>
 

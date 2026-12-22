@@ -42,6 +42,19 @@ test('from the map to the notes and back, listening in context, without losing t
   await expect(lanes(page).first()).toBeVisible()
   await expect(page.locator('.piano canvas')).toHaveCount(0)
 
+  const close = page.getByRole('button', { name: 'Cerrar detalle' })
+  await expect(close).toBeHidden()
+  await page.getByRole('button', { name: 'Resumen', exact: true }).click()
+  await close.click()
+  const layers = page.getByRole('button', { name: 'Capas y guía' })
+  await layers.click()
+  const harmony = page.locator('.layers').getByText('Armonía', { exact: true })
+  await expect(harmony).toHaveAttribute('aria-pressed', 'false')
+  await harmony.click()
+  await page.getByRole('button', { name: 'Vista sencilla' }).click()
+  await expect(harmony).toHaveAttribute('aria-pressed', 'false')
+  await layers.click()
+
   // Selecting an element never stops the music.
   await page.getByRole('button', { name: 'Reproducir' }).click()
   await lanes(page).first().click()

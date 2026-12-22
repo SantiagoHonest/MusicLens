@@ -23,7 +23,7 @@ def meter_state(summary: dict, meter_regions: list[dict], duration: float) -> di
         state, text = "stable", "Métrica estable: el eje se muestra en compases."
     elif meter_regions:
         state, text = "variable", "La métrica solo es fiable en parte de la pieza: el eje se muestra en minutos."
-    elif pulse.get("score", 0) >= 0.5 or pulse.get("steadyShare", 0) >= 0.5:
+    elif (pulse.get("score") or 0) >= 0.5 or (pulse.get("steadyShare") or 0) >= 0.5:
         state, text = "uncertain", f"Hay pulso, pero no es estable ({pulse.get('reason', 'sin motivo')}): eje en minutos."
     else:
         state, text = "none", "No se detecta un pulso regular: eje en minutos."
