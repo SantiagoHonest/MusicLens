@@ -24,7 +24,7 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
 | 4 · Horizontal | Hecha | `composition-compare` (permanece/cambia/aparece/regresa/desaparece/indeterminado) con escucha A/B; capas reales; zoom; acontecimientos con ausencia adaptativa (65 → 51 en «20:17») y texturas como menores |
 | 5 · Vertical | Hecha | `composition-vertical`: registro, actividad, coincidencia/turnos/relevo, registro compartido ≠ identidad, movimiento entre ataques, figura/fondo como interpretación. Vista Voces |
 | 6 · Lenguaje y sonido | Hecha | `composition-language` (4 ponderaciones, tonalidad por región, bloques sin cruzar N, ideas con notas reales de la representación que las detectó) y `composition-sound` (fuente explícita; silencio → indeterminado). Vista Lenguaje |
-| 7 · Aprendizaje y MCP | Pendiente | |
+| 7 · Aprendizaje y MCP | Hecha | Escenas con `view` validado contra la lectura (mapa, Voces, Lenguaje; resalte y capas; se restauran). Focus del companion unificado con la instantánea de exploración. MCP: `get_composition_map`, `analyze_coexistence`, `analyze_material`, `compare_sound`; `compare_regions` ampliado. 174 herramientas por introspección. Flujo de mentor externo y caso nativo A probados |
 | 8 · Laboratorio | Pendiente | |
 | 9 · Consolidación | Pendiente | |
 
@@ -37,7 +37,7 @@ mandato de implementación autónoma (2026-12-22), [AUDIT.md](AUDIT.md), [PROPOS
   proyectos y la caché de la canción a la carpeta temporal de la sesión y se arranca otra instancia en el puerto 8790.
   La instancia del usuario (8765) no se toca.
 - `listening.remember/restore` y la pila de escenas se unifican en la instantánea de exploración
-  (`stores/exploration.ts`). Pendiente: el Focus del companion (fase 7) aún guarda su propia instantánea.
+  (`stores/exploration.ts`). El Focus del companion también (fase 7).
 - Voces y Lenguaje muestran, hasta las fases 5–6, accesos reales a los labs que responden esa pregunta.
 
 - Hallazgo con «20:17»: el tramo central de 0:08–0:48 del stem de piano está casi en silencio (−86.8 dB). La

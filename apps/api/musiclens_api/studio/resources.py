@@ -83,6 +83,22 @@ refinar → principio compositivo. Una hipótesis (create_musical_hypothesis) pa
 independiente y sin evidencia en contra (attach_hypothesis_evidence). «Revisada por el usuario» exige su observación
 (record_user_observation). Sin evidencia suficiente, queda «indeterminada»: es un resultado válido.
 
+## Lectura semántica (la misma que ve el usuario)
+- **Empieza por get_composition_map**: elementos musicales (no pistas), regiones, ideas y acontecimientos, con su
+  certeza (`native`, `exact`, `detected`, `hypothesis`, `confirmed`) y los motivos de cada agrupación. Una pista no es
+  un elemento: varias representaciones (stem, transcripciones) pueden ser el mismo elemento, y compartir registro no
+  es ser el mismo elemento.
+- **Convivencia**: analyze_coexistence (registro, turnos, movimiento; figura y fondo es una interpretación).
+- **Material**: analyze_material (alturas por número, duración, acento y final de frase; tonalidad por región; bloques
+  armónicos que nunca cruzan tramos sin detección; ideas con sus intervalos reales).
+- **Comparar regiones**: compare_regions incluye `elements` (permanece, cambia, aparece, regresa, desaparece,
+  indeterminado). «Permanece» es «sin cambio medible», no «sin transformación».
+- **Sonido**: compare_sound dice qué fuente midió (mezcla, stem o pista nativa) y declara indeterminado un tramo casi
+  en silencio. No atribuyas a un elemento un cambio medido en la mezcla.
+- **Mostrarlo**: present_analysis con `view` ({intent, elementIds, regionId, compare, ideaId, layers}) abre el mapa,
+  Voces o Lenguaje con esos ids resaltados, en vez de un workspace del laboratorio. El usuario vuelve con «Volver al
+  contexto anterior». Usa solo cifras que devuelvan las herramientas.
+
 ## Flujos semánticos
 - **Identidad de un motivo**: get_motifs → find_similar_patterns → compare_regions (A vs B). Si el motivo cambia de
   registro o timbre, ¿es el mismo? Abre una hipótesis con las regiones y contradicciones; valida de oído.

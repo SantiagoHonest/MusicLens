@@ -111,6 +111,22 @@ class Action(Strict):
     args: dict = {}
 
 
+ElementId = Annotated[str, Field(pattern=r"^el-\d{1,3}$")]
+RegionId = Annotated[str, Field(pattern=r"^region-\d{1,3}$")]
+
+
+class SceneView(Strict):
+    """Show the scene on the semantic views (map, Voces, Lenguaje) instead of a lab workspace."""
+    intent: Literal["composition", "voices", "language"] = "composition"
+    depth: int = Field(1, ge=1, le=5)
+    elementIds: list[ElementId] = Field([], max_length=8)
+    regionId: RegionId | None = None
+    compare: tuple[RegionId, RegionId] | None = None
+    ideaId: str | None = Field(None, pattern=r"^idea-\d{1,3}$")
+    layers: list[Literal["structure", "ideas", "energy", "density", "register", "events", "harmony"]] = Field(
+        [], max_length=7)
+
+
 class AnalysisPresentation(Strict):
     version: Literal["1"] = "1"
     id: str | None = Field(None, max_length=36)
@@ -134,6 +150,7 @@ class AnalysisPresentation(Strict):
     explanations: list[Explanation] = Field([], max_length=8)
     actions: list[Action] = Field([], max_length=8)
     inspector: Literal["element", "relationships", "evidence", "explanations", "learning"] | None = "explanations"
+    view: SceneView | None = None
 
 
 def song_context(song: Song) -> dict:
@@ -202,6 +219,10 @@ def validate(song: Song, presentation: AnalysisPresentation) -> tuple[list[str],
                 )
             except catalog.ParamError as error:
                 errors.append(f"experiment: {error}")
+    if presentation.view:
+        errors += _view_errors(song, presentation.view)
+        if presentation.workspace:
+            warnings.append("Con view, la escena se muestra en las vistas semánticas: workspace se ignora.")
     known = _evidence_ids(song)
     cited = [*presentation.evidenceIds, *[e for x in presentation.explanations for e in x.evidenceIds]]
     missing = [e for e in cited if e not in known and ":" not in e]
@@ -213,6 +234,25 @@ def validate(song: Song, presentation: AnalysisPresentation) -> tuple[list[str],
         warnings.append("La secuencia de escucha queda preparada: suena solo cuando el usuario la inicia "
                         "o permitió la reproducción del mentor.")
     return errors, warnings
+
+
+def _view_errors(song: Song, view: SceneView) -> list[str]:
+    """Element, region and idea ids must exist in the current composition reading."""
+    from . import analyzers
+
+    try:
+        reading = analyzers.run_cached(song, "composition", {})["data"]
+    except analyzers.AnalyzerError as error:
+        return [f"view: {error}"]
+    elements = {e["id"] for e in reading["elements"]}
+    regions = {r["id"] for r in reading["regions"]}
+    ideas = {i["id"] for i in reading["ideas"]}
+    errors = [f"view.elementIds: «{e}» no existe (usa get_composition_map)." for e in view.elementIds if e not in elements]
+    wanted_regions = [view.regionId, *(view.compare or ())]
+    errors += [f"view: región «{r}» no existe." for r in wanted_regions if r and r not in regions]
+    if view.ideaId and view.ideaId not in ideas:
+        errors.append(f"view.ideaId: «{view.ideaId}» no existe.")
+    return errors
 
 
 def schema() -> dict:

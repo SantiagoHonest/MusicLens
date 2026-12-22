@@ -85,6 +85,7 @@ function selectEvent(id: string): void {
         <p v-else-if="composition.error" class="notice error pad" role="alert">{{ composition.error }}</p>
         <CompositionMap
           v-else-if="composition.map && width" :map="composition.map" :elements="composition.visibleElements" :width="width" :cues="cues"
+          :emphasis="exploration.emphasis"
           :frame="player.loopEnabled ? player.loop : null"
           @select-element="selectElement" @select-region="selectRegion" @select-event="selectEvent" @seek="(time) => player.seek(time)"
         />

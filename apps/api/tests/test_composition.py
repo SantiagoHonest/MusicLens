@@ -59,3 +59,53 @@ def test_region_comparison_statuses(song):
     statuses = {"stays", "transforms", "appears", "disappears", "returns", "undetermined"}
     assert all(row["status"] in statuses for row in result["elements"])
     assert any("Permanece" in item for item in result["limitations"])
+
+
+# --- Mentor tools and scenes on the semantic views -------------------------------------------------
+
+from musiclens_api.tools import TOOLS, ToolContext, call_tool  # noqa: E402
+
+
+def tool(name: str, arguments: dict) -> dict:
+    def no_window(*_args):
+        return {"available": False, "delivered": False, "presented": False}
+
+    with session_scope() as session:
+        return call_tool(ToolContext(session, no_window, lambda _id: {"available": False}), name, arguments)
+
+
+def test_composition_tools_share_the_interface_reading(song):
+    reading_ids = [e["id"] for e in reading(song["id"])["elements"] if e["visibility"] != "hidden"]
+    result = tool("get_composition_map", {"projectId": song["id"]})
+    payload = result.get("data", result)
+    assert [e["id"] for e in payload["elements"]] == reading_ids
+    assert {"analyze_coexistence", "analyze_material", "compare_sound", "get_composition_map"} <= set(TOOLS)
+    duration = reading(song["id"])["duration"]
+    compared = tool("compare_regions", {"projectId": song["id"], "a": [0, duration / 2], "b": [duration / 2, duration]})
+    assert "elements" in compared.get("data", compared)
+
+
+def test_scene_view_ids_are_checked(song):
+    data = reading(song["id"])
+    element, region = data["elements"][0]["id"], data["regions"][0]["id"]
+    base = {"projectId": song["id"], "title": "Mapa"}
+    good = tool("validate_presentation", {"presentation": {**base, "view": {"elementIds": [element], "regionId": region}}})
+    assert good["valid"], good
+    bad = tool("validate_presentation", {"presentation": {**base, "view": {"elementIds": ["el-99"]}}})
+    assert not bad["valid"] and any("el-99" in e for e in bad["errors"])
+
+
+def test_external_mentor_flow_on_the_map(song):
+    """Read the map, compare two regions element by element, then show it with a view: never claims it was shown."""
+    data = tool("get_composition_map", {"projectId": song["id"]})
+    data = data.get("data", data)
+    regions = data["regions"]
+    a, b = (regions[0], regions[-1]) if len(regions) > 1 else (regions[0], regions[0])
+    compared = tool("compare_regions", {"projectId": song["id"], "a": [a["start"], a["end"]], "b": [b["start"], b["end"]]})
+    rows = compared.get("data", compared)["elements"]
+    emphasis = [row["element"] for row in rows][:2] or [data["elements"][0]["id"]]
+    presentation = {"projectId": song["id"], "title": "Qué cambia", "view": {
+        "intent": "composition", "elementIds": emphasis, "compare": [a["id"], b["id"]] if a is not b else None}}
+    result = tool("present_analysis", {"presentation": presentation})
+    assert result["persisted"] is True
+    assert result.get("presented") is not True  # no window in the test: the scene is stored, not shown

@@ -10,6 +10,7 @@ vi.mock('@/api/client', () => ({
 const { applyCommand, applyScene, restoreScene } = await import('@/studio/orchestrator')
 const { useStudioStore } = await import('@/stores/studio')
 const { useListeningStore } = await import('@/stores/listening')
+const { useExplorationStore } = await import('@/stores/exploration')
 
 const catalog = {
   version: '1',
@@ -55,6 +56,29 @@ describe('scene orchestrator', () => {
     expect(restoreScene().ok).toBe(true)
     expect(studio.workspaceId).toBe('arrangement')
     expect(studio.highlights).toEqual([])
+  })
+
+  it('shows a scene with a view on the composition map and returns to the previous context', async () => {
+    const studio = useStudioStore()
+    const exploration = useExplorationStore()
+    studio.projectId = 'p'
+    studio.openWorkspace('arrangement')
+    exploration.applyNavigation({ intent: 'voices', regionId: 'region-2' })
+    const outcome = await applyScene({
+      projectId: 'p', title: 'El grave', workspace: 'layers',
+      view: { intent: 'composition', elementIds: ['el-3'], regionId: 'region-4', layers: ['structure', 'register'] },
+    })
+    expect(outcome.status).toBe('applied')
+    expect(studio.workspaceId).toBe('arrangement') // the view wins over the workspace
+    expect(exploration.intent).toBe('composition')
+    expect(exploration.elementId).toBe('el-3')
+    expect(exploration.emphasis).toEqual(['el-3'])
+    expect([...exploration.layers]).toEqual(['structure', 'register'])
+    expect(restoreScene().ok).toBe(true)
+    await vi.waitFor(() => expect(exploration.intent).toBe('voices'))
+    expect(exploration.regionId).toBe('region-2')
+    expect(exploration.emphasis).toBeNull()
+    expect(exploration.layers.has('register')).toBe(false)
   })
 
   it('prepares listening instead of playing without permission', async () => {

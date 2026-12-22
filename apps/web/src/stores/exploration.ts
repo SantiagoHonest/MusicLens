@@ -51,6 +51,8 @@ export interface TemporarySnapshot {
   position: number
   wasPlaying: boolean
   navigation: NavigationState
+  layers: MapLayer[]
+  view: Span | null
   studio: StudioSnapshot
 }
 
@@ -78,6 +80,8 @@ export const useExplorationStore = defineStore('exploration', () => {
   /** Visible time range of the map (zoom); null shows the whole piece. */
   const view = ref<Span | null>(null)
   const temporary = ref<TemporarySnapshot | null>(null)
+  /** Elements a scene or the mentor brings forward on the map; the rest is dimmed. */
+  const emphasis = ref<string[] | null>(null)
   /** Focused listening that plays a span once stops at its end. */
   const onceUntil = ref<number | null>(null)
 
@@ -116,6 +120,7 @@ export const useExplorationStore = defineStore('exploration', () => {
   }
 
   function clearSelection(): void {
+    emphasis.value = null
     applyNavigation({ elementId: null, regionId: null, ideaId: null, appearance: null, compare: null, depth: 1 })
   }
 
@@ -160,7 +165,8 @@ export const useExplorationStore = defineStore('exploration', () => {
     }
     temporary.value = {
       label, kind, mix: captureMix(), position: player.position, wasPlaying: player.playing,
-      navigation: JSON.parse(JSON.stringify(navigation.value)), studio: studio.snapshot(),
+      navigation: JSON.parse(JSON.stringify(navigation.value)), layers: [...layers.value],
+      view: view.value ? { ...view.value } : null, studio: studio.snapshot(),
     }
   }
 
@@ -170,6 +176,7 @@ export const useExplorationStore = defineStore('exploration', () => {
     if (!saved) return false
     temporary.value = null
     onceUntil.value = null
+    emphasis.value = null
     player.pause()
     player.listening = saved.mix.listening
     player.soloKeys(saved.mix.soloed)
@@ -181,7 +188,11 @@ export const useExplorationStore = defineStore('exploration', () => {
     if (player.loopEnabled !== saved.mix.loopEnabled) await player.toggleLoop()
     // Studio first: its workspace change moves the intent, then the saved navigation puts the right one back.
     studio.applySnapshot(saved.studio)
-    if (options.navigation !== false) applyNavigation(saved.navigation)
+    if (options.navigation !== false) {
+      applyNavigation(saved.navigation)
+      layers.value = new Set(saved.layers)
+      view.value = saved.view
+    }
     await player.seek(saved.position)
     if (options.resume !== false && saved.wasPlaying) await player.play(saved.position)
     return true
@@ -217,7 +228,7 @@ export const useExplorationStore = defineStore('exploration', () => {
   })
 
   return {
-    intent, depth, elementId, regionId, ideaId, appearance, compare, layers, view, temporary, onceUntil, navigation,
+    intent, depth, elementId, regionId, ideaId, appearance, compare, layers, view, temporary, emphasis, onceUntil, navigation,
     applyNavigation, openIntent, selectElement, selectRegion, selectIdea, startCompare, clearSelection, goDepth, toggleLayer,
     setLayers, begin, restore, keep, reset,
   }

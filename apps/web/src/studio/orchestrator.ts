@@ -5,14 +5,14 @@
  */
 import { api } from '@/api/client'
 import { useExperimentsStore } from '@/stores/experiments'
-import { useExplorationStore } from '@/stores/exploration'
+import { useExplorationStore, type Depth } from '@/stores/exploration'
 import { useListeningStore } from '@/stores/listening'
 import { useLearningStore } from '@/stores/learning'
 import { usePlayerStore } from '@/stores/player'
 import { useSongStore } from '@/stores/song'
 import { useStudioStore } from '@/stores/studio'
 import { useWorkspaceStore } from '@/stores/workspace'
-import type { CommandOutcome, ExperimentRecord, Highlight, ListenStep, Presentation, Source, UiCommand } from './types'
+import type { CommandOutcome, ExperimentRecord, Highlight, ListenStep, Presentation, SceneView, Source, UiCommand } from './types'
 
 type Args = Record<string, unknown>
 
@@ -60,6 +60,19 @@ function applyMix(mix: NonNullable<Presentation['mix']>): Args {
 }
 
 /** Apply a whole scene. The previous view is pushed on the scene stack so `scene.restore` can bring it back. */
+/** A scene on the semantic views: the same map and inspector the user works with, with the scene's emphasis. */
+function applyView(view: SceneView): SceneView {
+  const exploration = useExplorationStore()
+  exploration.applyNavigation({
+    intent: view.intent ?? 'composition', depth: Math.min(5, Math.max(1, view.depth ?? 1)) as Depth,
+    elementId: view.elementIds?.length === 1 ? view.elementIds[0]! : null, regionId: view.regionId ?? null,
+    compare: view.compare ?? null, ideaId: view.ideaId ?? null, appearance: null,
+  })
+  if (view.layers?.length) exploration.setLayers(view.layers)
+  exploration.emphasis = view.elementIds?.length ? view.elementIds : null
+  return view
+}
+
 export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
   const { studio, workspace, player, experiments } = stores()
   const applied: Args = {}
@@ -69,7 +82,8 @@ export async function applyScene(scene: Presentation): Promise<CommandOutcome> {
     id: scene.id ?? null, title: scene.title, objective: scene.objective ?? '',
     explanations: scene.explanations ?? [], questions: scene.questions ?? [], actions: scene.actions ?? [],
   }
-  if (scene.workspace && studio.openWorkspace(scene.workspace)) applied.workspace = scene.workspace
+  if (scene.view) applied.view = applyView(scene.view)
+  else if (scene.workspace && studio.openWorkspace(scene.workspace)) applied.workspace = scene.workspace
   if (scene.panes?.length) {
     studio.setLayout(scene.split ?? (scene.panes.length > 1 ? 'horizontal' : 'single'), scene.panes)
     applied.panes = scene.panes.map((pane) => pane.visualization)

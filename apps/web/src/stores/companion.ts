@@ -7,12 +7,13 @@
  * overwriting corrections or edits made meanwhile, and without starting sound that was not playing.
  */
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api } from '@/api/client'
 import { direct, neighbour, cueEntry, type CompanionStyle, type ListeningCue } from '@/studio/attention'
 import { insightScene } from '@/studio/insightScene'
 import { applyScene } from '@/studio/orchestrator'
 import type { Presentation } from '@/studio/types'
+import { useExplorationStore } from './exploration'
 import { useInsightsStore } from './insights'
 import { useListeningStore } from './listening'
 import { usePlayerStore } from './player'
@@ -37,16 +38,9 @@ export interface ListeningScriptRecord {
 
 export type ReturnOption = 'interrupt' | 'current' | 'after' | 'repeat' | 'start'
 
+/** The cue being investigated. The listening state itself lives in the exploration snapshot (one for the app). */
 interface FocusSnapshot {
   cueId: string
-  position: number
-  playing: boolean
-  listening: 'original' | 'stems' | 'midi'
-  soloed: string[]
-  muted: string[]
-  rate: number
-  loop: { start: number; end: number } | null
-  loopEnabled: boolean
   /** Whether a scene was pushed (so the view returns through the orchestrator's own stack). */
   pushedScene: boolean
 }
@@ -56,6 +50,7 @@ export const useCompanionStore = defineStore('companion', () => {
   const song = useSongStore()
   const studio = useStudioStore()
   const listening = useListeningStore()
+  const exploration = useExplorationStore()
   const insights = useInsightsStore()
 
   const scripts = ref<ListeningScriptRecord[]>([])
@@ -187,11 +182,8 @@ export const useCompanionStore = defineStore('companion', () => {
 
   function remember(cue: ListeningCue, pushedScene: boolean): void {
     if (snapshot.value) return // already investigating: keep the first point of interruption
-    snapshot.value = {
-      cueId: cue.id, position: player.position, playing: player.playing, listening: player.listening,
-      soloed: [...player.soloed], muted: [...player.muted], rate: player.rate,
-      loop: player.loop ? { ...player.loop } : null, loopEnabled: player.loopEnabled, pushedScene,
-    }
+    exploration.begin(cue.title, 'investigate')
+    snapshot.value = { cueId: cue.id, pushedScene }
     mode.value = 'focus'
   }
 
@@ -248,20 +240,18 @@ export const useCompanionStore = defineStore('companion', () => {
     }
     const cue = cues.value.find((item) => item.id === saved.cueId)
     const current = player.position
+    const before = exploration.temporary
+    const position = before?.position ?? current
+    const playing = before?.wasPlaying ?? false
     listening.clear()
     if (saved.pushedScene) studio.restoreScene()
-    player.listening = saved.listening
-    player.soloKeys(saved.soloed)
-    player.muted = new Set(saved.muted)
-    if (player.rate !== saved.rate) await player.setRate(saved.rate)
-    await player.setLoop(saved.loop)
-    if (player.loopEnabled !== saved.loopEnabled) await player.toggleLoop()
-    const target = {
-      interrupt: saved.position, current, after: cue?.loop.end ?? current, repeat: cue?.context.start ?? saved.position, start: 0,
-    }[option]
     snapshot.value = null
     mode.value = 'flow'
-    if (saved.playing) await player.play(target)
+    await exploration.restore({ resume: false })
+    const target = {
+      interrupt: position, current, after: cue?.loop.end ?? current, repeat: cue?.context.start ?? position, start: 0,
+    }[option]
+    if (playing) await player.play(target)
     else {
       player.pause()
       await player.seek(target)
@@ -276,6 +266,14 @@ export const useCompanionStore = defineStore('companion', () => {
     mode.value = 'flow'
     browsing.value = null
   }
+
+  // «Volver al contexto anterior» in the transport ends the investigation too: no stale focus mode remains.
+  watch(() => exploration.temporary, (current) => {
+    if (!current && snapshot.value) {
+      snapshot.value = null
+      mode.value = 'flow'
+    }
+  })
 
   return {
     scripts, script, mode, anticipation, narration, seen, hidden, revealed, pinned, browsing, snapshot, busy, error,
