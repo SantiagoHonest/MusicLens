@@ -22,3 +22,9 @@ fixtures/generated/
 *.ckpt
 *.th
 *.sqlite3*
+
+# Redesign prototype: data derived from personal or commercial recordings stays local
+docs/design/prototype/data-*.json
+docs/design/prototype/index.html
+docs/design/prototype/shots/
+docs/redesign/shots-local/
