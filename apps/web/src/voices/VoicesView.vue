@@ -92,7 +92,7 @@ function listenPair(pair: VerticalPair): void {
           <SoundCharacter />
         </section>
 
-        <details class="block limits">
+        <details v-if="limitations.length" class="block limits">
           <summary>{{ t('composition.compare.limits') }}</summary>
           <ul><li v-for="item in limitations" :key="item" class="meta">{{ item }}</li></ul>
         </details>
@@ -115,7 +115,8 @@ function listenPair(pair: VerticalPair): void {
 .who { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 9px; height: 9px; border-radius: 2px; }
 .pad { padding: var(--space-3); }
-.limits summary { cursor: pointer; color: var(--text-3); }
+.limits { padding-block: var(--space-2); }
+.limits summary { color: var(--text-3); }
 .inspector { border-left: 1px solid var(--border); background: var(--panel); }
 @media (width <= 1100px) { .voices-view { grid-template-columns: 1fr; } }
 </style>

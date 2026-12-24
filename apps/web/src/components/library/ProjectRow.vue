@@ -46,7 +46,7 @@ function open(): void {
     </span>
     <span role="cell" class="meta">{{ formatDate(project.openedAt) }}</span>
     <span role="cell" @click.stop>
-      <button class="btn quiet small icon" :aria-label="`Acciones de ${project.displayTitle}`">
+      <button class="btn quiet small icon" :aria-label="t('library.actionsFor', { title: project.displayTitle })">
         <Ellipsis :size="16" />
         <q-menu auto-close anchor="bottom right" self="top right">
           <div class="menu">

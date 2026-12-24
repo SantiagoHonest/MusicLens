@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
+import { regionTitle } from '@/composition/labels'
 
 const composition = useCompositionStore()
 const exploration = useExplorationStore()
@@ -12,7 +13,7 @@ const { t } = useI18n()
 const parts = computed(() => {
   const region = composition.region(exploration.regionId)
   const element = composition.element(exploration.elementId)
-  return [region ? [region.letter, region.name].filter(Boolean).join(' · ') : t('studio.context.piece'), element?.name].filter(Boolean)
+  return [region ? regionTitle(region) : t('studio.context.piece'), element?.name].filter(Boolean)
 })
 </script>
 

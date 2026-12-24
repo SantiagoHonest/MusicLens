@@ -644,7 +644,7 @@ def _register_composition() -> None:
         "técnicos y acontecimientos filtrados",
         ("elements", "relations", "regions", "ideas", "events", "meter"),
         ("Los elementos son una lectura: tus correcciones la ajustan sin tocar el análisis original",),
-        ("composition-map",), "4", dependencies=("energy",), run=run_composition,
+        ("composition-map",), "5", dependencies=("energy",), run=run_composition,
     )
     ANALYZERS["composition-compare"] = Analyzer(
         "composition-compare", "development", "¿Qué permanece, aparece, desaparece, regresa o cambia entre dos regiones?",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { api, layerSpec, followStudio } from '@/api/client'
 import { useSongStore } from '@/stores/song'
 import { usePlayerStore } from '@/stores/player'
@@ -17,6 +18,7 @@ interface Diff { operations:{op:string;domain:string;targets:string[]}[]; change
 const song = useSongStore()
 const player = usePlayerStore()
 const exploration = useExplorationStore()
+const { t } = useI18n()
 const root = computed(() => '/projects/'+song.id+'/studio')
 const dialog = ref<HTMLDialogElement>()
 const inbox = ref<Inbox>({scenes:[],layers:[],audio:[]})
@@ -33,6 +35,7 @@ const pending = computed(() => inbox.value.scenes.filter(s=>!s.saved && ['prepar
 const token = (l:Layer) => l.id+'@'+l.revision
 const active = computed(() => layerSpec.value.split(',').filter(Boolean))
 const origin: Record<string,string> = { ai:'Propuesta IA',user:'Confirmada por ti',external:'Contexto externo',educational:'Ejemplo pedagógico' }
+const launchHint = computed(() => pending.value ? t('studio.inbox.launchPending', { n: pending.value }, pending.value) : t('studio.inbox.launchHint'))
 const label = computed(() => active.value.map(k=>k==='original'?'Original':inbox.value.layers.find(l=>token(l)===k)?.title ?? 'Capa').join(' + '))
 let timer = 0
 let applied = false
@@ -58,6 +61,7 @@ async function decide(id:string,status:string) {
 }
 function show() {
   if (!dialog.value?.open) {
+    error.value = ''
     previous = layerSpec.value
     dialog.value?.showModal()
   }
@@ -105,7 +109,7 @@ async function open(item:Scene,listen=false) {
       await player.play(p.region.start)
       if (player.playing) await state(item.id,'playing')
     }
-  } catch(e) { fail(e); await state(item.id,'error') }
+  } catch(e) { fail(e); await state(item.id,'error').catch(fail) }
 }
 async function save(id:string) { await api.post('/presentations/'+id+'/save'); await refresh() }
 function demo() {
@@ -189,13 +193,15 @@ async function finish() {
 </script>
 
 <template>
-  <button class="launch" @click="show();refresh().catch(fail)">Studio {{ pending || '' }} <span v-if="label">· {{ label }}</span></button>
+  <button class="launch" :title="launchHint" @click="show();refresh().catch(fail)">
+    {{ t('studio.inbox.launch') }} <span v-if="pending" class="badge">{{ pending }}</span> <span v-if="label" class="layer">· {{ label }}</span>
+  </button>
   <Teleport to="body">
-    <dialog ref="dialog" aria-label="MusicLens Studio" @keydown.stop @keydown.esc.prevent="dialog?.close()" @close="back">
+    <dialog ref="dialog" :aria-label="t('studio.inbox.title')" @keydown.stop @keydown.esc.prevent="dialog?.close()" @close="back">
       <div class="controls studio-header">
-        <button v-if="scene || layer" @click="back">← Bandeja</button>
-        <strong>MusicLens Studio</strong>
-        <button style="margin-left:auto" @click="dialog?.close()">Volver a la canción ×</button>
+        <button v-if="scene || layer" @click="back">← {{ t('studio.inbox.back') }}</button>
+        <strong>{{ t('studio.inbox.title') }}</strong>
+        <button class="close" @click="dialog?.close()">{{ t('studio.inbox.close') }} ×</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <template v-if="scene?.interactive">
@@ -221,7 +227,7 @@ async function finish() {
           <template v-for="key in (['before','after'] as const)" :key="key">
             <svg v-if="mode!=='A/B'||side===(key==='after')" viewBox="0 0 100 100" preserveAspectRatio="none" :aria-label="key">
               <template v-for="c in changedNotes" :key="c.id">
-                <rect v-if="c[key]" :x="100*(c[key]!.start!-bounds.start)/(bounds.end-bounds.start)" :y="4+87*(bounds.high-c[key]!.pitch!)/Math.max(1,bounds.high-bounds.low)" :width="100*(c[key]!.end!-c[key]!.start!)/(bounds.end-bounds.start)" height="6" :fill="key==='before'?'#cf873b':'var(--accent)'" opacity=".8" />
+                <rect v-if="c[key]" :x="100*(c[key]!.start!-bounds.start)/(bounds.end-bounds.start)" :y="4+87*(bounds.high-c[key]!.pitch!)/Math.max(1,bounds.high-bounds.low)" :width="100*(c[key]!.end!-c[key]!.start!)/(bounds.end-bounds.start)" height="6" :fill="key==='before'?'var(--warning)':'var(--accent)'" opacity=".8" />
               </template>
             </svg>
           </template>
@@ -269,14 +275,18 @@ async function finish() {
 </template>
 
 <style scoped>
-.launch{white-space:nowrap;max-width:23vw;overflow:hidden;text-overflow:ellipsis;color:var(--accent);border:0;background:none;font-weight:650;cursor:pointer}
-dialog{width:min(920px,94vw);max-height:94vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:0 24px 24px;font:inherit;overflow-wrap:anywhere}
-dialog::backdrop{background:#10141c99}
+.launch{display:inline-flex;align-items:center;gap:var(--space-1);white-space:nowrap;max-width:23vw;overflow:hidden;color:var(--accent);border:0;border-radius:var(--radius-m);background:none;font-weight:650;cursor:pointer;padding:4px 6px}
+.launch:hover{background:var(--raised)}
+.launch .layer{overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--text-2)}
+.badge{min-width:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:var(--text-micro);line-height:18px;text-align:center}
+.close{margin-left:auto}
+dialog{width:min(920px,94vw);max-height:94vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-l);padding:0 24px 24px;font:inherit;overflow-wrap:anywhere}
+dialog::backdrop{background:color-mix(in srgb,var(--ws) 60%,transparent)}
 .studio-header{position:sticky;top:0;background:var(--surface);z-index:2;padding:14px 0;border-bottom:1px solid var(--border)}
 h2,h3{line-height:1.3;font-weight:620;letter-spacing:normal;margin:22px 0 12px}h2{font-size:24px}h3{font-size:18px}
 dialog :deep(.controls),.rowitem{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .rowitem,.pair{padding:14px 0;border-bottom:1px solid var(--border)}.rowitem strong{margin-right:auto}
-dialog :deep(button){border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--surface);color:var(--text);padding:7px 12px;font:inherit}
+dialog :deep(button){border:1px solid var(--border);border-radius:var(--radius-m);cursor:pointer;background:var(--surface);color:var(--text);padding:7px 12px;font:inherit}
 dialog :deep(button:hover),dialog :deep(button[aria-pressed=true]),dialog :deep(.primary){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 17%,var(--surface))}
 p{color:var(--text-2);margin:12px 0}label{display:block;margin:10px 0}details{margin:12px 0}
 .pair,.rolls{display:flex;gap:12px}.pair span,.rolls svg{flex:1;min-width:0}

@@ -80,7 +80,7 @@ async function reanalyse(project: Project): Promise<void> {
     <header>
       <div>
         <h1 class="music">{{ t('library.title') }}</h1>
-        <p class="meta">{{ t('library.subtitle', { n: library.projects.length }) }}</p>
+        <p class="meta">{{ t('library.subtitle', { n: library.projects.length }, library.projects.length) }}</p>
       </div>
       <div class="actions">
         <button class="btn" @click="recording = true"><Mic :size="16" />{{ t('library.record') }}</button>

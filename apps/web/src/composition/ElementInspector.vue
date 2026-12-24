@@ -107,7 +107,7 @@ watch(() => props.element.id, () => (renaming.value = false))
     </div>
 
     <details class="corrections">
-      <summary>Perfil y procedencia</summary>
+      <summary>{{ t('composition.elementProfile') }}</summary>
       <p class="meta">{{ certaintyText }}</p>
       <p v-if="element.nameSource === 'neutral'" class="meta">{{ t('composition.neutralName') }}</p>
 

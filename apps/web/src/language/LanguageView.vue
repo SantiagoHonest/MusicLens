@@ -13,6 +13,7 @@ import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { formatRange } from '@/utils/time'
+import { regionLetter } from '@/composition/labels'
 
 const composition = useCompositionStore()
 const exploration = useExplorationStore()
@@ -68,7 +69,7 @@ watch(() => idea.value?.id, () => (picked.value = 0))
             <ul class="keys">
               <li v-for="k in regionKeys" :key="k.region!.id">
                 <button class="key" :aria-pressed="exploration.regionId === k.region!.id" @click="exploration.selectRegion(k.region!.id)">
-                  <strong>{{ k.region!.letter }}{{ k.region!.variant ? `·${k.region!.variant + 1}` : '' }}</strong>
+                  <strong>{{ regionLetter(k.region!) }}</strong>
                   <span>{{ k.label ?? '—' }}</span>
                   <span v-if="k.ambiguous" class="meta">{{ t('language.ambiguous') }}</span>
                 </button>
@@ -103,7 +104,7 @@ watch(() => idea.value?.id, () => (picked.value = 0))
           <p v-else class="meta">{{ t('language.noIdeas') }}</p>
         </section>
 
-        <details class="block limits">
+        <details v-if="limitations.length" class="block limits">
           <summary>{{ t('composition.compare.limits') }}</summary>
           <ul><li v-for="item in limitations" :key="item" class="meta">{{ item }}</li></ul>
         </details>
@@ -131,7 +132,8 @@ summary { cursor: pointer; color: var(--text-2); padding: 7px 0; }
 .toggle { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--text-3); cursor: pointer;
   &[aria-selected='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); } }
 .pad { padding: var(--space-3); }
-.limits summary { cursor: pointer; color: var(--text-3); }
+.limits { padding-block: var(--space-2); }
+.limits summary { color: var(--text-3); }
 .limits ul { display: grid; }
 .inspector { border-left: 1px solid var(--border); background: var(--panel); }
 @media (width <= 1100px) { .language-view { grid-template-columns: 1fr; } }

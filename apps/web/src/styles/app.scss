@@ -59,6 +59,37 @@ a {
   outline-offset: 2px;
 }
 
+/* Disclosures: the native marker disappears with flex layouts and resets, so every summary draws its own chevron. */
+summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker { display: none; }
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    margin: 0 3px 0 1px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--motion-fast) var(--ease);
+  }
+
+  &:hover { color: var(--text); }
+}
+
+details[open] > summary::before { transform: rotate(45deg); }
+
+/* Tabs keep one line; narrow tablists scroll sideways instead of wrapping labels. */
+[role='tab'] { white-space: nowrap; flex: none; }
+[role='tablist'] { overflow-x: auto; scrollbar-width: thin; }
+
 .num,
 .mono {
   font-family: var(--font-mono);

@@ -121,6 +121,14 @@ Lista (secuencia §25):
   estados y fuentes que faltaban). Orígenes de confianza para SynthMate publicado en https, con aviso de intentos
   rechazados. Ajustes se refresca cada 5 s. E2E que falla si aparece una clave i18n sin traducir.
 
+- 2026-12-24 · Auditoría UI/UX y bugs (capturas reales a 1440, 1024 y 390). Corregido: «(None)» en el texto de pulso
+  (analizador `composition` v5); temporizador de «Alternar A/B» que seguía vivo al cerrar el panel o cambiar regiones;
+  nombre de región unificado en `composition/labels.ts` (antes «A·2» y «A′» a la vez); Voces pasa al modo overview
+  (transporte abajo como Composición y Lenguaje); chevron en todos los `<details>` y límites vacíos ocultos; pestañas
+  en una línea; estado vacío del piano roll sin pistas con notas; plurales («1 canciones»); textos fijos de Composición
+  a i18n; botón Studio con contador y descripción, colores y radios desde tokens. Pendiente: `StudioInbox.vue` sigue
+  con textos fijos y estilo compacto, merece una refactorización propia.
+
 ## Limitaciones conocidas
 
 - `state.patch` no se aplica: MusicLens pide un snapshot nuevo (resync), que es correcto pero más pesado.

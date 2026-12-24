@@ -14,6 +14,7 @@ import MapPlayhead from './MapPlayhead.vue'
 import { useExplorationStore } from '@/stores/exploration'
 import { useSongStore } from '@/stores/song'
 import { formatRange } from '@/utils/time'
+import { regionLetter } from './labels'
 import { prettyChord } from '@/utils/music'
 
 const props = withDefaults(defineProps<{
@@ -66,7 +67,7 @@ const regions = computed(() => props.map.regions.flatMap((region) => {
   if (!span) return []
   const x = scale.value.x(span.start)
   const w = scale.value.x(span.end) - x
-  const letter = region.letter ? `${region.letter}${region.variant ? `·${region.variant + 1}` : ''}` : ''
+  const letter = regionLetter(region)
   return [{ region, x, w, letter, showName: w > 122 && region.name, showLetter: w > 12 }]
 }))
 
@@ -250,7 +251,7 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
       </rect>
 
       <!-- Regions: letter = identity of the idea, italic name = interpretation -->
-      <text v-if="has('structure')" x="24" :y="regionTop+23" class="lane-name strong">Partes</text>
+      <text v-if="has('structure')" x="24" :y="regionTop+23" class="lane-name strong">{{ t('composition.overview.partsLane') }}</text>
       <g v-if="has('structure')" role="list" :aria-label="t('composition.regions')">
         <g
           v-for="r in regions" :key="r.region.id" role="listitem" class="region" tabindex="0"
@@ -322,7 +323,7 @@ const hypothesis = (element: MusicalElement) => element.certainty === 'hypothesi
         <polygon :points="energy.polygon" class="energy-area" />
         <polyline :points="energy.line" fill="none" stroke="var(--element-5)" stroke-width="1.5" />
         <rect :x="LABEL_W" :y="energyTop" :width="plotWidth" :height="laneH" fill="transparent" cursor="pointer" @click="onRulerClick">
-          <title>Ir a este momento</title>
+          <title>{{ t('composition.overview.goToMoment') }}</title>
         </rect>
       </g>
 

@@ -296,3 +296,10 @@ def test_rare_pitch_is_distinct_from_absence():
                                        {"pitch": 61, "start": 101, "end": 101.02}])
     assert 0 < views["duration"][1] < 0.0005
     assert views["duration"][2] == 0
+
+
+def test_uncertain_meter_text_never_quotes_a_missing_reason():
+    clear = regions.meter_state({"pulse": {"score": 0.9, "reason": None}}, [], 100)["text"]
+    assert "None" not in clear and "métrica" in clear
+    unsteady = regions.meter_state({"pulse": {"score": 0.9, "reason": "La distancia entre pulsos varía demasiado."}}, [], 100)
+    assert "la distancia entre pulsos varía demasiado." in unsteady["text"]

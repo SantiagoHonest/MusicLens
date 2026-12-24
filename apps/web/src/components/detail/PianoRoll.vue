@@ -274,7 +274,8 @@ watch(usedRows, () => {
 
 <template>
   <div class="piano">
-    <div class="toolbar">
+    <p v-if="!tracksWithNotes.length" class="meta empty">{{ t('detail.noTracks') }}</p>
+    <div v-else class="toolbar">
       <label class="field inline">
         <span>{{ t('detail.track') }}</span>
         <select class="input" :value="track?.key" @change="workspace.detailTrackKey = ($event.target as HTMLSelectElement).value">
@@ -290,8 +291,8 @@ watch(usedRows, () => {
         {{ selectedNote.corrected ? t('track.sources.user') : selectedNote.source }}
       </span>
     </div>
-    <p v-if="!track || !notes.length" class="meta empty">{{ track ? t('detail.noNotes') : t('detail.chooseTrack') }}</p>
-    <template v-else>
+    <p v-if="tracksWithNotes.length && (!track || !notes.length)" class="meta empty">{{ track ? t('detail.noNotes') : t('detail.chooseTrack') }}</p>
+    <template v-else-if="track && notes.length">
       <div ref="scroller" class="scroll" :class="{ aligned }">
         <canvas
           ref="canvas" tabindex="0" :class="{ editing }" data-help="chart.piano-roll" :data-ctx-track="track.key" :style="{ width: `${width}px`, height: `${height}px` }" role="img" :aria-label="description"

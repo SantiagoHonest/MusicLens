@@ -19,6 +19,11 @@ const LAYERS: MapLayer[] = ['structure', 'ideas', 'energy', 'density', 'register
 
 const duration = computed(() => composition.map?.duration ?? 0)
 const hidden = computed(() => composition.elements.filter((e) => e.visibility === 'secondary').length)
+const counts = computed(() => {
+  const parts = composition.regions.length
+  const elements = composition.visibleElements.length
+  return `${t('composition.overview.parts', { n: parts }, parts)} · ${t('composition.overview.elements', { n: elements }, elements)}`
+})
 
 function zoom(factor: number): void {
   const view = exploration.view ?? { start: 0, end: duration.value }
@@ -29,11 +34,11 @@ function zoom(factor: number): void {
 
 <template>
   <div class="toolbar" role="toolbar" :aria-label="t('composition.toolbar')">
-    <h2 v-if="!selected">Estructura de la canción</h2>
-    <span v-if="!selected" class="meta">{{ composition.regions.length }} {{ composition.regions.length === 1 ? 'parte' : 'partes' }} · {{ composition.visibleElements.length }} {{ composition.visibleElements.length === 1 ? 'elemento' : 'elementos' }}</span>
+    <h2 v-if="!selected">{{ t('composition.overview.title') }}</h2>
+    <span v-if="!selected" class="meta">{{ counts }}</span>
     <span class="spacer" />
-    <button v-if="!selected" class="btn quiet small" :aria-pressed="summary" @click="$emit('summary')">Resumen</button>
-    <button class="btn quiet small" :aria-expanded="expanded" @click="expanded = !expanded"><SlidersHorizontal :size="15" /> Capas y guía</button>
+    <button v-if="!selected" class="btn quiet small" :aria-pressed="summary" @click="$emit('summary')">{{ t('composition.overview.summary') }}</button>
+    <button class="btn quiet small" :aria-expanded="expanded" @click="expanded = !expanded"><SlidersHorizontal :size="15" /> {{ t('composition.overview.layersAndGuide') }}</button>
     <div v-if="expanded || selected || exploration.view" class="zoom" role="group" :aria-label="t('composition.zoom')">
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomOut')" @click="zoom(0.67)"><ZoomOut :size="15" /></button>
       <button class="btn quiet small icon" :aria-label="t('workspace.zoomFit')" :disabled="!exploration.view" @click="exploration.view = null"><Maximize2 :size="14" /></button>
@@ -52,9 +57,9 @@ function zoom(factor: number): void {
     <button v-if="hidden" class="btn quiet small" :aria-pressed="composition.showSecondary" @click="composition.showSecondary = !composition.showSecondary">
       {{ composition.showSecondary ? t('composition.hideSecondary') : t('composition.showSecondary', { count: hidden }) }}
     </button>
-    <button class="btn quiet small" @click="exploration.resetLayers(); composition.showSecondary = false">Vista sencilla</button>
+    <button class="btn quiet small" @click="exploration.resetLayers(); composition.showSecondary = false">{{ t('composition.overview.simpleView') }}</button>
     <MapLegend />
-    <span class="meta">Las letras repetidas indican material similar. En cada fila, cuanto más alta está la raya, más agudo es el sonido.</span>
+    <span class="meta">{{ t('composition.overview.legendHint') }}</span>
   </div>
 </template>
 

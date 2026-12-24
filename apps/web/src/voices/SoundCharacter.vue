@@ -11,6 +11,7 @@ import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
 import { useAnalysis } from '@/studio/useAnalysis'
 import { formatRange } from '@/utils/time'
+import { regionLetter } from '@/composition/labels'
 
 const composition = useCompositionStore()
 const exploration = useExplorationStore()
@@ -23,7 +24,7 @@ const elementId = ref<string>('')
 
 const regionLabel = (id: string) => {
   const r = composition.region(id)
-  return r ? `${r.letter ?? ''}${r.variant ? `·${r.variant + 1}` : ''} ${formatRange(r)}` : ''
+  return r ? `${regionLetter(r)} ${formatRange(r)}`.trim() : ''
 }
 const a = computed(() => composition.region(regionA.value))
 const b = computed(() => composition.region(regionB.value))

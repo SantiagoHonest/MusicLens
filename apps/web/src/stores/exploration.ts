@@ -20,6 +20,8 @@ export type Depth = 1 | 2 | 3 | 4 | 5
 export type MapLayer = 'structure' | 'ideas' | 'energy' | 'density' | 'register' | 'events' | 'harmony'
 
 export const INTENTS: Intent[] = ['composition', 'voices', 'language', 'learn', 'lab']
+/** Semantic views: docked transport, simple header and no study panel by default. */
+const OVERVIEW_INTENTS: Intent[] = ['composition', 'voices', 'language']
 const DEFAULT_LAYERS: MapLayer[] = ['structure', 'energy']
 const LAYERS_KEY = 'musiclens.mapLayers.simple'
 
@@ -70,6 +72,7 @@ export const useExplorationStore = defineStore('exploration', () => {
   const studio = useStudioStore()
 
   const intent = ref<Intent>('composition')
+  const isOverview = computed(() => OVERVIEW_INTENTS.includes(intent.value))
   const depth = ref<Depth>(1)
   const elementId = ref<string | null>(null)
   const regionId = ref<string | null>(null)
@@ -233,7 +236,7 @@ export const useExplorationStore = defineStore('exploration', () => {
   })
 
   return {
-    intent, depth, elementId, regionId, ideaId, appearance, compare, layers, view, temporary, emphasis, onceUntil, navigation,
+    intent, isOverview, depth, elementId, regionId, ideaId, appearance, compare, layers, view, temporary, emphasis, onceUntil, navigation,
     applyNavigation, openIntent, selectElement, selectRegion, selectIdea, startCompare, clearSelection, goDepth, toggleLayer, resetLayers,
     setLayers, begin, restore, keep, reset,
   }

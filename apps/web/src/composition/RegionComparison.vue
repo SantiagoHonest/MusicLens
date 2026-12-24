@@ -48,7 +48,7 @@ const energyText = computed(() => {
       </div>
       <p v-if="!groups.length" class="meta">{{ t('composition.compare.nothing') }}</p>
       <p v-if="energyText" class="meta">{{ energyText }}</p>
-      <details class="limits">
+      <details v-if="limitations.length" class="limits">
         <summary>{{ t('composition.compare.limits') }}</summary>
         <ul><li v-for="item in limitations" :key="item" class="meta">{{ item }}</li></ul>
       </details>

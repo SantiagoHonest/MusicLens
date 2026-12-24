@@ -11,6 +11,7 @@ import { usePlaybackFocus } from '@/composables/usePlaybackFocus'
 import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
 import { formatRange } from '@/utils/time'
+import { regionTitle } from './labels'
 
 const props = defineProps<{ a: CompositionalRegion; b: CompositionalRegion }>()
 
@@ -19,7 +20,7 @@ const exploration = useExplorationStore()
 const focus = usePlaybackFocus()
 const { t } = useI18n()
 
-const name = (r: CompositionalRegion) => [`${r.letter ?? ''}${r.variant ? `·${r.variant + 1}` : ''}`, r.name].filter(Boolean).join(' · ') || formatRange(r)
+const name = (r: CompositionalRegion) => regionTitle(r)
 const labels = computed<[string, string]>(() => [name(props.a), name(props.b)])
 const elementsOf = (ids: string[]) => ids.map((id) => composition.element(id)).filter((e): e is MusicalElement => Boolean(e))
 

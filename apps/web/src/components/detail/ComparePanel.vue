@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftRight, Play } from '@lucide/vue'
 import { Notify } from 'quasar'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '@/api/client'
 import type { CompareItem, Comparison, Range } from '@/api/types'
@@ -97,7 +97,12 @@ function stopAlternate(): void {
   player.pause()
 }
 
+// Leaving the panel stops the alternation; the region already playing finishes on its own.
+onBeforeUnmount(() => clearInterval(alternateTimer))
+
 watch(() => [workspace.compareA, workspace.compareB, alignment.value], () => {
+  // The alternation was timed for the previous pair of regions.
+  if (alternating.value) stopAlternate()
   result.value = null
   if (ready.value) void compare()
 }, { immediate: true })

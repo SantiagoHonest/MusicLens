@@ -3,6 +3,7 @@
 import { useI18n } from 'vue-i18n'
 import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
+import { regionLetter } from '@/composition/labels'
 
 const composition = useCompositionStore()
 const exploration = useExplorationStore()
@@ -16,7 +17,7 @@ const { t } = useI18n()
       v-for="r in composition.regions" :key="r.id" role="radio" class="toggle" :aria-checked="exploration.regionId === r.id"
       :title="r.name ?? undefined" @click="exploration.selectRegion(r.id)"
     >
-      {{ r.letter ?? '·' }}{{ r.variant ? `·${r.variant + 1}` : '' }}
+      {{ regionLetter(r) || '·' }}
     </button>
   </div>
 </template>

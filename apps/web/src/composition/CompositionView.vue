@@ -18,7 +18,8 @@ import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore, type Depth } from '@/stores/exploration'
 import { usePlayerStore } from '@/stores/player'
 import { useWidth } from '@/studio/useLab'
-import { formatRange, formatTime } from '@/utils/time'
+import { formatTime } from '@/utils/time'
+import { regionTitle } from './labels'
 
 const composition = useCompositionStore()
 const exploration = useExplorationStore()
@@ -60,21 +61,21 @@ const transitionIndex = computed(() => {
 const transition = computed(() => composition.regions[transitionIndex.value])
 const question = computed(() => {
   const changes = transition.value?.changes
-  if (changes?.added.length && !changes.removed.length) return '¿Qué sonido se suma a los que ya estaban?'
-  if (changes?.removed.length && !changes.added.length) return '¿Qué dejas de oír en la siguiente parte?'
-  return '¿Qué sigue sonando y qué cambia?'
+  if (changes?.added.length && !changes.removed.length) return t('composition.guide.questionAdded')
+  if (changes?.removed.length && !changes.added.length) return t('composition.guide.questionRemoved')
+  return t('composition.guide.questionChanged')
 })
 watch(() => song.loadedRun, () => { changeIndex.value = null })
 function listenAcross() {
   const at = transition.value?.start
   if (at === undefined) return
   void focus.listen({ start: Math.max(0, at - 5), end: Math.min(song.duration, at + 7) },
-    { source: 'context', label: 'Cambio de parte · ' + formatTime(at) })
+    { source: 'context', label: t('composition.guide.focusLabel', { time: formatTime(at) }) })
 }
 const showDeep = computed(() => Boolean(element.value && exploration.depth >= 4))
 const crumbs = computed(() => {
   const list: { label: string; depth: Depth }[] = [{ label: t('composition.crumbs.piece'), depth: 1 }]
-  if (region.value) list.push({ label: [[region.value.letter, region.value.variant ? region.value.variant + 1 : null].filter(Boolean).join('·'), region.value.name].filter(Boolean).join(' · ') || formatRange(region.value), depth: 2 })
+  if (region.value) list.push({ label: regionTitle(region.value), depth: 2 })
   if (element.value) list.push({ label: element.value.name, depth: 3 })
   if (showDeep.value) list.push({ label: t(exploration.depth === 4 ? 'composition.crumbs.notes' : 'composition.crumbs.evidence'), depth: exploration.depth })
   return list
@@ -130,26 +131,26 @@ function selectEvent(id: string): void {
       <div v-if="composition.map && !selected" class="guide">
         <template v-if="transition">
           <div class="prompt">
-            <span class="meta">Escucha guiada · {{ formatTime(transition.start) }}</span>
+            <span class="meta">{{ t('composition.guide.label', { time: formatTime(transition.start) }) }}</span>
             <strong>{{ question }}</strong>
           </div>
-          <button class="btn primary" @click="listenAcross"><Headphones :size="16" /> Escuchar el cambio</button>
-          <button class="btn quiet" @click="selectRegion(transition.id)">Ver qué cambia</button>
+          <button class="btn primary" @click="listenAcross"><Headphones :size="16" /> {{ t('composition.guide.listen') }}</button>
+          <button class="btn quiet" @click="selectRegion(transition.id)">{{ t('composition.guide.inspect') }}</button>
           <div v-if="composition.regions.length > 2" class="steps">
-            <button class="btn quiet small icon" aria-label="Cambio anterior" :disabled="transitionIndex <= 1" @click="changeIndex = transitionIndex - 1"><ChevronLeft :size="16" /></button>
-            <button class="btn quiet small icon" aria-label="Cambio siguiente" :disabled="transitionIndex >= composition.regions.length - 1" @click="changeIndex = transitionIndex + 1"><ChevronRight :size="16" /></button>
+            <button class="btn quiet small icon" :aria-label="t('composition.guide.previous')" :disabled="transitionIndex <= 1" @click="changeIndex = transitionIndex - 1"><ChevronLeft :size="16" /></button>
+            <button class="btn quiet small icon" :aria-label="t('composition.guide.next')" :disabled="transitionIndex >= composition.regions.length - 1" @click="changeIndex = transitionIndex + 1"><ChevronRight :size="16" /></button>
           </div>
         </template>
-        <span v-else>Sin divisiones claras. Sigue las entradas y salidas de cada sonido.</span>
+        <span v-else>{{ t('composition.guide.noDivisions') }}</span>
       </div>
-      <p v-if="composition.map && !composition.visibleElements.length" class="meta pad">No se distinguen elementos principales. Consulta el resumen para revisar las fuentes.</p>
+      <p v-if="composition.map && !composition.visibleElements.length" class="meta pad">{{ t('composition.overview.noElements') }}</p>
       <div v-if="showDeep && element" class="deep">
         <ElementNotes v-if="exploration.depth === 4 && focusSpan" :element="element" :span="focusSpan" />
         <EvidencePanel v-else-if="exploration.depth === 5" :element="element" />
       </div>
     </div>
     <div v-if="inspecting" class="inspector">
-      <button class="btn quiet small close" aria-label="Cerrar detalle" @click="closeInspector"><X :size="15" /> Volver al mapa</button>
+      <button class="btn quiet small close" :aria-label="t('composition.overview.closeDetail')" @click="closeInspector"><X :size="15" /> {{ t('studio.context.backToMap') }}</button>
       <MusicalInspector />
     </div>
   </div>

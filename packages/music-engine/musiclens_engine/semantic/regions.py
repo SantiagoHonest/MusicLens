@@ -24,10 +24,17 @@ def meter_state(summary: dict, meter_regions: list[dict], duration: float) -> di
     elif meter_regions:
         state, text = "variable", "La métrica solo es fiable en parte de la pieza: el eje se muestra en minutos."
     elif (pulse.get("score") or 0) >= 0.5 or (pulse.get("steadyShare") or 0) >= 0.5:
-        state, text = "uncertain", f"Hay pulso, pero no es estable ({pulse.get('reason', 'sin motivo')}): eje en minutos."
+        state, text = "uncertain", _uncertain_pulse_text(pulse.get("reason"))
     else:
         state, text = "none", "No se detecta un pulso regular: eje en minutos."
     return {"state": state, "text": text, "meterShare": round(share, 2), "tempo": summary.get("tempo")}
+
+
+def _uncertain_pulse_text(reason: str | None) -> str:
+    """The pulse may be clear while no meter could be derived: then there is no reason to quote."""
+    if not reason:
+        return "Hay pulso, pero no se pudo derivar la métrica: el eje se muestra en minutos."
+    return f"Hay pulso, pero no es estable: {reason.rstrip('.').lower()}. El eje se muestra en minutos."
 
 
 def _base(label: str) -> str:

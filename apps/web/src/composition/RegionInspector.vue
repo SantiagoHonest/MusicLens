@@ -7,6 +7,7 @@ import PlaybackActions from './PlaybackActions.vue'
 import { useCompositionStore } from '@/stores/composition'
 import { useExplorationStore } from '@/stores/exploration'
 import { formatRange } from '@/utils/time'
+import { regionTitle } from './labels'
 
 const props = defineProps<{ region: CompositionalRegion }>()
 
@@ -21,8 +22,7 @@ const removed = computed(() => elementsOf(props.region.changes.removed))
 const index = computed(() => composition.regions.findIndex((r) => r.id === props.region.id))
 const previous = computed(() => composition.regions[index.value - 1] ?? null)
 const next = computed(() => composition.regions[index.value + 1] ?? null)
-const title = computed(() => `${props.region.letter ?? ''}${props.region.variant ? `·${props.region.variant + 1}` : ''}`)
-const label = computed(() => [title.value, props.region.name].filter(Boolean).join(' · ') || formatRange(props.region))
+const label = computed(() => regionTitle(props.region))
 
 function zoomToRegion(): void {
   const margin = (props.region.end - props.region.start) * 0.08
@@ -51,7 +51,7 @@ function zoomToRegion(): void {
       <button v-if="next" class="btn quiet small" @click="exploration.startCompare(region.id, next.id)">{{ t('composition.compareNext') }}</button>
     </div>
     <details>
-      <summary>Elementos y secciones</summary>
+      <summary>{{ t('composition.regionDetails') }}</summary>
       <h4 class="label">{{ t('composition.activeElements') }}</h4>
       <ul class="chips">
         <li v-for="e in active" :key="e.id">

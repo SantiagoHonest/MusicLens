@@ -19,7 +19,7 @@ const exploration = useExplorationStore()
 const { t } = useI18n()
 
 const expanded = ref(false)
-const overview = computed(() => exploration.intent === 'composition' || exploration.intent === 'language')
+const overview = computed(() => exploration.isOverview)
 const simple = computed(() => overview.value && !expanded.value)
 const bar = computed(() => (song.hasBars ? barPosition(song.beats, player.position) : null))
 const previousCue = computed(() => neighbour(companion.cues, player.position, -1))
