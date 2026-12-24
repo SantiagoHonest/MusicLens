@@ -70,3 +70,12 @@ def test_native_pipeline_skips_models_and_keeps_scenes(tmp_path, snapshot):
     assert {"sm:base", "sm:pulso"} <= set(state.tracks)
     assert state.tracks["original"].label == "Síntesis de MusicLens"
     assert state.sections[0].label == "Intro"
+
+
+def test_sound_label_is_text_for_preset_objects(snapshot):
+    layer = {"preset": {"id": "fagot", "name": "Fagot", "source": "factory"}, "instrumentId": "base:fagot"}
+    assert native.sound_label(layer) == "Fagot"
+    assert native.sound_label({"preset": "fagot"}) == "fagot"
+    assert native.sound_label({"instrumentId": "base:fagot"}) == "base:fagot"
+    labels = [track["soundLabel"] for track in native.build_timeline(snapshot)["tracks"]]
+    assert all(label is None or isinstance(label, str) for label in labels)

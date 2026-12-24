@@ -234,7 +234,7 @@ class Pipeline:
             self._add_track(
                 TrackResult(
                     item["key"], "hybrid" if stem and notes else "audio" if stem else "midi", item["name"], "synthmate",
-                    instrument=item.get("preset") or item.get("instrumentId"), audio_path=stem, notes=notes,
+                    instrument=item.get("soundLabel"), audio_path=stem, notes=notes,
                     is_drum=item["isDrum"],
                 )
             )

@@ -34,6 +34,14 @@ def native_function(layer: dict) -> str | None:
     return LEGACY_ROLES.get(assigned)
 
 
+def sound_label(layer: dict) -> str | None:
+    """Readable name of the layer's sound: the preset ({id, name, source} or a bare id) or the instrument id."""
+    preset = layer.get("preset")
+    if isinstance(preset, dict):
+        preset = preset.get("name") or preset.get("id")
+    return preset or layer.get("instrumentId")
+
+
 @dataclass(frozen=True)
 class TempoMap:
     """Piecewise-constant tempo: `changes` are (tick, bpm) sorted by tick, the first at tick 0."""
@@ -195,6 +203,7 @@ def build_timeline(snapshot: dict, assets: list[dict] | None = None) -> dict:
             "isDrum": layer.get("type") == "rhythm",
             "instrumentId": layer.get("instrumentId"),
             "preset": layer.get("preset"),
+            "soundLabel": sound_label(layer),
             "assignedFunction": layer.get("assignedFunction"),
             "function": native_function(layer),
             "timbre": FUNCTION_TIMBRES.get(native_function(layer) or "", "piano"),
